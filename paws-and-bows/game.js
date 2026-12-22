@@ -17,8 +17,8 @@ drop:ic('<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="#7cc8f2
 bow:ic('<path d="M12 12L4 7v10zM12 12l8-5v10z" fill="#f59bb6"/><circle cx="12" cy="12" r="2.500" fill="#e9604f"/>'),
 win:ic('<rect x="3" y="4" width="18" height="16" rx="1.500" fill="#c9ecf7"/><path d="M12 4v16M3 12h18"/>'),
 walk:ic('<path d="M3 17c4 0 5-3 6-8l5 1 1 4 6 2v3H3z" fill="#e9604f"/>'),bag:ic('<path d="M5 8h14l1 12H4z" fill="#ffd45c"/><path d="M8.500 8a3.500 3.500 0 0 1 7 0"/>'),
-heart:ic('<path d="M12 20S3.500 14.500 3.500 8.800A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8.500 2.100C20.500 14.500 12 20 12 20z" fill="#f0607a"/>'),eye:ic('<circle cx="10" cy="10" r="6" fill="#c9ecf7"/><path d="M15 15l6 6"/>'),
-ball:ic('<circle cx="12" cy="12" r="9" fill="#7cc8f2"/><path d="M4 8c5 3 11 3 16 0M4 16c5-3 11-3 16 0"/>'),ask:ic('<path d="M3 4h18v12H11l-5 4v-4H3z" fill="#fff"/><path d="M8 10h8"/>')};
+bin:ic('<path d="M5 8h14l-1.500 12h-11z" fill="#b9c7d3"/><path d="M4 8h16M9 8V5h6v3M10 11.500v5M14 11.500v5"/>'),vet:ic('<path d="M4 9h16v11H4z" fill="#fff"/><path d="M9 9V5h6v4"/><path d="M12 11.500v6M9 14.500h6" stroke="#e9604f" stroke-width="3"/>'),heart:ic('<path d="M12 20S3.500 14.500 3.500 8.800A4.500 4.500 0 0 1 12 6.700a4.500 4.500 0 0 1 8.500 2.100C20.500 14.500 12 20 12 20z" fill="#f0607a"/>'),eye:ic('<circle cx="10" cy="10" r="6" fill="#c9ecf7"/><path d="M15 15l6 6"/>'),
+ball:ic('<circle cx="12" cy="12" r="9" fill="#7cc8f2"/><path d="M4 8c5 3 11 3 16 0M4 16c5-3 11-3 16 0"/>'),bowl:ic('<path d="M3 12h18l-2.500 7h-13z" fill="#e9604f"/><path d="M6 12c0-4 3-5 6-5s6 1 6 5" fill="#b77b4a"/>'),ask:ic('<path d="M3 4h18v12H11l-5 4v-4H3z" fill="#fff"/><path d="M8 10h8"/>')};
 const html=(e,s)=>{e.innerHTML=s};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
@@ -31,10 +31,10 @@ const atl=(c,n,k,x,y,w,h)=>{const a=ATLAS[n][k];if(ready(n))c.drawImage(IM[n].m,
 /* ---------- Saved game ---------- */
 const KEY='paws-and-bows-v1';
 let S;
-const blank=()=>({coins:20,pets:[],own:[],ups:[],book:{},mute:false,seen:{},id:1,done:false});
+const blank=()=>({coins:20,food:5,toys:3,treats:5,trash:0,pets:[],own:[],ups:[],book:{},mute:false,seen:{},id:1,done:false});
 function read(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.pets)){o.pets=o.pets.filter(p=>SPECIES[p.sp]);return Object.assign(blank(),o)}}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const up=i=>S.ups.includes(i),maxLead=()=>up('leash')?5:3,maxTreat=()=>up('bag')?10:5,ROOM=12;
+const up=i=>S.ups.includes(i),maxLead=()=>up('leash')?5:3,has=q=>!q.p||S.own.includes(q.id),ROOM=12;
 const rec=i=>S.book[i]||(S.book[i]={r:0,a:0});
 
 /* ---------- Sound ---------- */
@@ -65,7 +65,13 @@ function neckwear(c,sp,k,a){const n=NECKS[sp.i],cx=(n[0]+n[1])/2,w=n[1]-n[0],dip
  if(k===12){const z=C(w*.62,sp.d*1.05,sp.d*1.6)/a[2];c.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],cx-a[2]*z/2,n[3]+8-a[3]*z*.4,a[2]*z,a[3]*z);return}
  if(k===14){const W=w*.94,h=C(W*.42,50,92);c.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],cx-W/2,n[2]+4,W,h+Math.max(0,dip)*.5);return}
  const f=front(k,a),W=w+8,zx=W/a[2],zy=C(zx,.62,k===13?1.05:.95),rim=k===13?48:51;c.drawImage(f,cx-W/2,n[3]+2-rim*zy,W,a[3]*zy)}
-function thing(c,sp,id){const q=THINGS.find(a=>a.id===id);if(!q||q.a===undefined||!ready('acc'))return;const a=ATLAS.acc[q.a],d=sp.d,cx=sp.ex;let w,x,y,rot=0;
+function newer(c,sp,q){if(!ready(q.s))return;const a=ATLAS[q.s][q.a],d=sp.d,n=NECKS[sp.i],im=IM[q.s].m;
+ if(q.m==='neck'){const w=n[1]-n[0],W=w*q.w+6,zx=W/a[2],zy=C(zx,.6,q.z);c.drawImage(im,a[0],a[1],a[2],a[3],(n[0]+n[1])/2-W/2,n[3]+3-q.r*zy,W,a[3]*zy);return}
+ if(q.m==='eyes'){const w=a[2]*d/q.e*1.03,h=w*a[3]/a[2];c.drawImage(im,a[0],a[1],a[2],a[3],sp.ex-w/2,sp.ey-h/2+(q.y||0)*d/q.e,w,h);return}
+ const w=d*q.w,H=q.cut||a[3],h=w*H/a[2];if(q.m==='side'){c.save();c.translate(sp.ex+d*.74,sp.top+d*.12);c.rotate(.2);c.drawImage(im,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);c.restore();return}
+ const x=sp.ex-w/2,y=sp.top+d*q.k-h;if(!q.cut){c.drawImage(im,a[0],a[1],a[2],a[3],x,y,w,h);return}
+ c.save();c.beginPath();c.moveTo(x-9,y-9);c.lineTo(x+w+9,y-9);c.lineTo(x+w+9,y+h);c.lineTo(x+w,y+h);c.quadraticCurveTo(x+w/2,y+h-w*.24,x,y+h);c.closePath();c.clip();c.drawImage(im,a[0],a[1],a[2],H,x,y,w,h);c.strokeStyle='#2f5c2c';c.lineWidth=7;c.beginPath();c.moveTo(x,y+h);c.quadraticCurveTo(x+w/2,y+h-w*.24,x+w,y+h);c.stroke();c.restore()}
+function thing(c,sp,id){const q=THINGS.find(a=>a.id===id);if(!q||q.a===undefined)return;if(q.s)return newer(c,sp,q);if(!ready('acc'))return;const a=ATLAS.acc[q.a],d=sp.d,cx=sp.ex;let w,x,y,rot=0;
  const put=()=>{const h=w*a[3]/a[2];c.save();c.translate(x,y);if(rot)c.rotate(rot);c.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);c.restore()},H=()=>w*a[3]/a[2];
  if(q.a<3){w=d*1.45;x=cx+d*.72;y=sp.top+d*.12;rot=.24}
  else if(q.a===3){w=d*2.15;x=cx;y=sp.top+d*.2}
@@ -102,7 +108,7 @@ const burst=(k,x,y,n,o={})=>{for(let i=0;i<n;i++)bit(k,x+R(-30,30),y+R(-30,30),{
 let tipT=0;
 const untip=()=>{tipT=0;$('tip').classList.add('off')};
 function tip(s,d=4){$('tip').textContent=s;$('tip').classList.remove('off');tipT=d}
-function hud(){html($('coins'),I.coin+S.coins);const n=mode==='city'?foll.length+' of '+maxLead():S.pets.length+' of '+ROOM;html($('lead'),I.paw+n);html($('snd'),S.mute?I.off:I.on);$('snd').setAttribute('aria-pressed',!S.mute)}
+function hud(){const tr=$('trash');tr.hidden=!(mode==='city'&&S.trash);if(S.trash){html(tr,pic('extra',6,30)+S.trash);pics(tr)}html($('coins'),I.coin+S.coins);const of=vw<480?'/':' of ',n=mode==='city'?foll.length+of+maxLead():S.pets.length+of+ROOM;html($('lead'),I.paw+n);html($('snd'),S.mute?I.off:I.on);$('snd').setAttribute('aria-pressed',!S.mute)}
 function open(s,wide){html($('card'),s);$('card').classList.toggle('wide',!!wide);$('veil').hidden=false;$('card').scrollTop=0;const b=$('card').querySelector('button');if(b&&matchMedia('(hover:hover)').matches)b.focus()}
 function close(){$('veil').hidden=true;html($('card'),'')}
 const isOpen=()=>!$('veil').hidden;
@@ -115,7 +121,9 @@ function picOf(c,p,o={}){const x=c.getContext('2d'),k=c.width;x.clearRect(0,0,k,
 
 /* ==================== THE CITY ==================== */
 const P={x:1432,y:600,dir:0,flip:false,walk:0,moving:false,hist:[]};
-let foll=[],strays=[],peds=[],treats=5,tossed=null,target=null,stuck=0,keys={},near=null,cam={x:0,y:0,z:1},ptr=null,seekT=0;
+let litter=[],job=null,jobT=16;
+const crowd=()=>S.pets.length+foll.filter(p=>!p.client&&!S.pets.includes(p)).length;
+let foll=[],strays=[],peds=[],tossed=null,target=null,stuck=0,keys={},near=null,cam={x:0,y:0,z:1},ptr=null,seekT=0;
 const DOOR={x:1432,y:560};
 const pondHit=(x,y,m=0)=>((x-POND[0])/(POND[2]+m))**2+((y-POND[1])/(POND[3]+m))**2<1;
 function solid(x,y,r=22){if(x<40||x>W-40||y<578||y>H-20)return true;if(pondHit(x,y,r*.6))return true;
@@ -142,23 +150,25 @@ function spot(sp){for(let i=0;i<300;i++){let x,y;
   else{const z=pick((sp.kind==='hop'||sp.kind==='small'||sp.i===17)?PARK:ZONES);x=z[0]+R(z[2]);y=z[1]+R(z[3])}
   if(!grid)makeGrid();if(!solid(x,y,34)&&!grid[cell(x,y)]&&D(x,y,P.x,P.y)>420&&!strays.some(s=>D(s.x,s.y,x,y)<230))return[x,y]}return null}
 function newStray(){const have=new Set(strays.map(s=>s.p.sp).concat(foll.map(p=>p.sp)));let l=SPECIES.filter(s=>!have.has(s.i));const fresh=l.filter(s=>!S.book[s.i]);if(fresh.length&&R()<.7)l=fresh;const sp=pick(l);
- const p={id:S.id++,sp:sp.i,name:freeName(),seed:Math.floor(R(1e9))|1,dirty:true,wear:{},win:false},r=R();let how=!S.seen.first?'sit':sp.home==='water'?(r<.6?'sit':'shy'):r<.34?'sit':r<.67?'shy':'hide';
+ const p={id:S.id++,sp:sp.i,name:freeName(),seed:Math.floor(R(1e9))|1,dirty:true,hungry:true,wear:{},win:false},r=R();let how=!S.seen.first?'sit':sp.home==='water'?(r<.6?'sit':'shy'):r<.34?'sit':r<.67?'shy':'hide';
  if(how==='hide'){const l=PROPS.filter(q=>q.hide&&D(q.x,q.y,P.x,P.y)>420&&!strays.some(s=>s.prop===q||D(s.x,s.y,q.x,q.y)<200));if(l.length){const q=pick(l);strays.push({p,x:q.x,y:q.y+4,how,prop:q,t:R(9),love:0});return}how='sit'}
  let a=spot(sp);if(!S.seen.first&&!strays.length)a=[1130,615];if(a)strays.push({p,x:a[0],y:a[1],hx:a[0],hy:a[1],how,t:R(9),love:0,run:0,vx:0,vy:0,tired:0})}
 function freeName(){const u=new Set(S.pets.map(p=>p.name).concat(foll.map(p=>p.name),strays.map(s=>s.p.name)));return pick(NAMES.filter(n=>!u.has(n)))||'Buddy'}
-function toCity(){mode='city';close();bar('');foll=[];strays=[];bits=[];tossed=null;target=null;P.x=DOOR.x;P.y=606;P.dir=0;P.hist=[];treats=maxTreat();for(let i=0;i<9;i++)newStray();
+function toCity(){mode='city';close();bar('');foll=[];strays=[];bits=[];tossed=null;target=null;P.x=DOOR.x;P.y=606;P.dir=0;P.hist=[];evict();for(let i=0;i<9;i++)newStray();litter=[];for(let i=0;i<14;i++)drop();
  peds=[[300,600,0],[2700,612,1],[700,875,2],[2500,880,5],[900,1430,6],[2300,1690,7],[1580,1100,4]].map(([x,y,k],i)=>({x,y,k,d:i%2?1:-1,v:R(34,52),t:R(9),up:i===6}));
  $('hud').hidden=false;$('pads').hidden=false;pads();hud();snapCam();tip(S.seen.first?'Find lost animals and lead them to your shop.':'Touch where you want to walk. Follow the paw to find a lost pet!',7)}
-function pads(){html($('treat'),I.bone+'Treat '+treats);$('treat').disabled=!treats}
+function drop(){for(let i=0;i<60;i++){const z=pick(ZONES),x=z[0]+R(z[2]),y=z[1]+R(z[3]);if(!grid)makeGrid();if(!grid[cell(x,y)]&&D(x,y,P.x,P.y)>170&&!litter.some(q=>D(q.x,q.y,x,y)<150)){litter.push({x,y,k:Math.floor(R(6)),r:R(-.4,.4)});return}}}
+function dump(b){const n=S.trash*TRASH_PAY;tip(`You threw away ${S.trash} ${S.trash===1?'piece':'pieces'} of trash and earned ${n} coins. The city looks great!`,5);S.trash=0;earn(n);hiss(.25,.05,700);burst('star',b.x,b.y-60,10)}
+function pads(){html($('treat'),I.bone+'Treat '+S.treats);$('treat').disabled=!S.treats;html($('map'),I.bag+'Stores')}
 function snapCam(){const z=cam.z=C(Math.sqrt(vw*vh)/860,.62,1.5);cam.x=C(P.x-vw/2/z,0,Math.max(0,W-vw/z));cam.y=C(P.y-60-vh/2/z,60,Math.max(60,H-vh/z));if(vw/z>W)cam.x=(W-vw/z)/2}
 function befriend(s){strays.splice(strays.indexOf(s),1);foll.push(s.p);const sp=SPECIES[s.p.sp],b=rec(sp.i),first=!b.r;b.r++;S.seen.first=1;fx.call(sp.kind);setTimeout(fx.yay,220);burst('heart',s.x,s.y-60,9);save();hud();
  tip(foll.length>=maxLead()?`${s.p.name} is coming too! That is all you can lead. Go back to your shop.`:first?`New friend! You found ${/^[AO]/.test(sp.name)?'an':'a'} ${sp.name}. This is ${s.p.name}.`:`${s.p.name} the ${sp.name} wants to come with you!`,5)}
-const full=()=>foll.length>=maxLead()||foll.length+S.pets.length>=ROOM;
+const full=()=>foll.length>=maxLead()||crowd()>=ROOM;
 function sayFull(){if(t-seekT<4)return;seekT=t;tip(foll.length>=maxLead()?'You are leading '+foll.length+' animals. Take them to your shop first!':'Your shop is full. Find homes for some pets first!',4)}
-function act(){if(mode!=='city'||!near||isOpen())return;wake();if(near.door)return goIn();const s=near.s;if(s&&s.how==='hide'){if(full())return sayFull();burst('puff',s.x,s.y-30,8);fx.pop();s.how='sit';s.x+=0;s.y+=26;s.prop=null;s.love=.75;s.hx=s.x;s.hy=s.y}}
-function toss(){if(mode!=='city'||isOpen()||!treats||tossed)return;wake();const s=strays.filter(s=>s.how!=='hide').sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];treats--;pads();fx.pop();let a=s&&D(s.x,s.y,P.x,P.y)<460?Math.atan2(s.y-P.y,s.x-P.x):[Math.PI/2,-Math.PI/2,P.flip?Math.PI:0][P.dir],q=s?Math.min(170,D(s.x,s.y,P.x,P.y)*.55):130;
+function act(){if(mode!=='city'||!near||isOpen())return;wake();if(near.bin)return dump(near.bin);if(near.door)return near.door==='home'?goIn():toStore(near.door);const s=near.s;if(s&&s.how==='hide'){if(full())return sayFull();burst('puff',s.x,s.y-30,8);fx.pop();s.how='sit';s.x+=0;s.y+=26;s.prop=null;s.love=.75;s.hx=s.x;s.hy=s.y}}
+function toss(){if(mode!=='city'||isOpen()||!S.treats||tossed)return;wake();const s=strays.filter(s=>s.how!=='hide').sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y))[0];S.treats--;save();pads();if(!S.treats)tip('That was your last treat! Buy more at the pet food store.',5);fx.pop();let a=s&&D(s.x,s.y,P.x,P.y)<460?Math.atan2(s.y-P.y,s.x-P.x):[Math.PI/2,-Math.PI/2,P.flip?Math.PI:0][P.dir],q=s?Math.min(170,D(s.x,s.y,P.x,P.y)*.55):130;
  let x=P.x+Math.cos(a)*q,y=P.y+Math.sin(a)*q;if(solid(x,y,14)){x=P.x+Math.cos(a)*50;y=P.y+Math.sin(a)*50}tossed={x0:P.x,y0:P.y-60,x,y,t:0,s:s&&D(s.x,s.y,P.x,P.y)<460?s:null};if(tossed.s)tossed.s.want=true}
-function goIn(){if(S.pets.length+foll.length>ROOM)return sayFull();const n=foll.length;S.pets.push(...foll);foll=[];strays=[];save();toShop();if(n)tip(n===1?'Time for a bath! Tap your new pet.':'Time for baths! Tap a pet to begin.',6)}
+function goIn(){if(crowd()>ROOM)return sayFull();const back=job;job=null;foll=foll.filter(p=>!p.client);const add=foll.filter(p=>!S.pets.includes(p)),n=add.length;for(const p of S.pets)if(!p.win&&!foll.includes(p)&&R()<.45)p.hungry=true;S.pets.push(...add);foll=[];strays=[];save();toShop();if(n)tip(n===1?'Time for a bath! Tap your new pet.':'Time for baths! Tap a pet to begin.',6);if(back)walkDone(back)}
 function slide(o,dx,dy,r){let m=false;if(!solid(o.x+dx,o.y,r)){o.x+=dx;m=m||Math.abs(dx)>.01}if(!solid(o.x,o.y+dy,r)){o.y+=dy;m=m||Math.abs(dy)>.01}return m}
 function stepCity(dt){
  if(isOpen())return;
@@ -177,12 +187,17 @@ function stepCity(dt){
  near=null;
  for(const s of strays.slice()){s.t+=dt;const d=D(s.x,s.y,P.x,P.y);
   if(s.how==='hide'){if(d<125&&(!near||d<near.d))near={s,d};if(Math.floor(s.t/3)!==Math.floor((s.t-dt)/3)&&d<420){s.shake=.6;hiss(.12,.02,2500)}s.shake=Math.max(0,(s.shake||0)-dt);continue}
-  if(s.how==='shy'&&!s.want){if(d<185&&P.moving&&s.tired<3&&!s.run){const a=Math.atan2(s.y-P.y,s.x-P.x)+R(-.5,.5);s.run=.85;s.vx=Math.cos(a)*300;s.vy=Math.sin(a)*300;s.tired++;fx.call(SPECIES[s.p.sp].kind);if(!S.seen.shy){S.seen.shy=1;tip('This one is shy! Toss a treat to make friends.',6)}}
+  if(s.how==='shy'&&!s.want){if(d<185&&P.moving&&s.tired<3&&!s.run){const a=Math.atan2(s.y-P.y,s.x-P.x)+R(-.5,.5);s.run=.85;s.vx=Math.cos(a)*300;s.vy=Math.sin(a)*300;s.tired++;fx.call(SPECIES[s.p.sp].kind);if(!S.seen.shy){S.seen.shy=1;tip('This one is shy! Toss a treat, or stand very still nearby.',6)}}
    if(s.run>0){s.run-=dt;if(!slide(s,s.vx*dt,s.vy*dt,24)){s.vx*=-1;s.vy=R(-200,200)}s.walk=(s.walk||0)+dt*14;if(s.run<=0){s.run=0;if(s.tired>=3)s.how='sit'}}
+   else if(d<150&&!P.moving&&!full()){s.love+=dt*.55;if(s.love>=1)befriend(s)}/* shy pets warm up when she stands still */
    else if(s.love>0)s.love=Math.max(0,s.love-dt*.2);continue}
   if(d<140){if(full()){sayFull();continue}s.love+=dt*.95;if(Math.floor(s.love*5)!==Math.floor((s.love-dt*.95)*5)){tone(500+s.love*400,.07,.05);bit('heart',s.x+R(-20,20),s.y-90,{s:7})}if(s.love>=1)befriend(s)}else s.love=Math.max(0,s.love-dt*.3)}
- if(D(P.x,P.y,DOOR.x,DOOR.y)<125)near={door:true};
- const a=$('act');a.hidden=!near;if(near){const w=near.door?'door':'look';if(a.dataset.w!==w){a.dataset.w=w;html(a,near.door?I.house+'Go in':I.eye+'Look')}}
+ for(const d of DOORS){const q=D(P.x,P.y,d.x,d.y);if(q<120&&(!near||!near.door||q<near.d))near={door:d.id,d:q}}
+ if(S.trash&&(!near||!near.door&&full()))for(const b of PROPS)if(b.k===9&&D(b.x,b.y,P.x,P.y)<135)near={bin:b};
+ for(const q of litter.slice())if(D(q.x,q.y,P.x,P.y)<48){if(S.trash>=10){if(t-seekT>4){seekT=t;tip('Your trash bag is full. Find a trash can!',4)}continue}litter.splice(litter.indexOf(q),1);S.trash++;save();hud();fx.pop();burst('star',q.x,q.y-20,4);if(!S.seen.trash){S.seen.trash=1;tip('You picked up trash! Throw it in a trash can to earn coins.',6)}}
+ if(litter.length<10&&R()<dt*.12)drop();
+ if(job&&job.at<job.spots.length){const q=job.spots[job.at];if(D(q[0],q[1],P.x,P.y)<80){job.at++;fx.yay();burst('heart',q[0],q[1]-60,10);const l=job.spots.length-job.at;tip(l?`${job.p.name} loved it here! ${l} more ${l===1?'place':'places'} to visit.`:`Great walk! Take ${job.p.name} back to your shop to get paid.`,6)}}
+ const a=$('act');a.hidden=!near;if(near){const w=near.bin?'bin':near.door||'look';if(a.dataset.w!==w){a.dataset.w=w;html(a,near.bin?I.bin+'Throw away':near.door?I.house+(w==='home'?'Go home':'Go in'):I.eye+'Look')}}
  if(strays.length<8&&R()<dt*.25)newStray();
  for(const p of peds){p.t+=dt;if(D(p.x,p.y,P.x,P.y)<80)continue;if(p.up){p.y+=p.d*p.v*dt;if(p.y>1360)p.d=-1;if(p.y<880)p.d=1}else{p.x+=p.d*p.v*dt;if(p.x>W-120)p.d=-1;if(p.x<120)p.d=1}}
  const tx=C(P.x-vw/2/cam.z,0,Math.max(0,W-vw/cam.z)),ty=C(P.y-50-vh/2/cam.z,60,Math.max(60,H-vh/cam.z)),k=1-Math.exp(-dt*7);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;stepBits(dt)}
@@ -206,19 +221,21 @@ function ground(c){
  c.fillStyle='#b5a28d';for(const[x,y,w]of[[0,652,W],[0,1640,W]])c.fillRect(x,y,w,8);for(const[x,y,w]of[[0,820,1640],[1800,820,W-1800],[0,1472,1640],[1800,1472,W-1800]])c.fillRect(x,y,w,8);for(const x of[1632,1800])c.fillRect(x,820,8,660);
  c.fillStyle='#fffaf0';for(const x of[1380,2050])for(const y of[668,1488])for(let i=0;i<5;i++)c.fillRect(x+4,y+4+i*30,104,18);for(const y of[850,1380])for(let i=0;i<5;i++)c.fillRect(1650+i*30,y,18,86);
  for(const b of BUILD){c.fillStyle='#4a2c2326';c.beginPath();c.moveTo(b.x+6,b.y+8);c.lineTo(b.x+b.w*.84,b.y+10);c.lineTo(b.x+b.w+26,b.y-50);c.lineTo(b.x+b.w,b.y-90);c.lineTo(b.x+6,b.y-40);c.fill()}
- c.fillStyle='#e9604f';c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.roundRect(DOOR.x-46,DOOR.y+2,92,30,8);c.fill();c.stroke()}
+ c.strokeStyle=INK;c.lineWidth=4;for(const d of DOORS){c.fillStyle={home:'#e9604f',food:'#f2a33a',clothes:'#b48ad6',toy:'#2aa79b',hats:'#f08bb0'}[d.id];c.beginPath();c.roundRect(d.x-46,d.y+2,92,30,8);c.fill();c.stroke()}}
 let big=null;
 function tile(i,j){const k=i+','+j;if(tiles[k])return tiles[k];const q=C(cam.z*dpr,1,1.500),c=canv(Math.ceil((TS+8)*q),Math.ceil((TS+8)*q)),x=c.getContext('2d');c.u=c.width/q;x.scale(q,q);x.translate(4-i*TS,4-j*TS);ground(x);return tiles[k]=c}
 function drawCity(){const z=cam.z,px=z*dpr;const camx=Math.round(cam.x*px)/px,camy=Math.round(cam.y*px)/px,V=[cam.x-20,cam.y-20,cam.x+vw/z+20,cam.y+vh/z+20];g.save();g.scale(z,z);g.translate(-camx,-camy);
  if(cam.x<0){g.fillStyle='#a8d672';g.fillRect(cam.x,cam.y,vw/z,vh/z)}
  for(let i=Math.max(0,Math.floor(V[0]/TS));i*TS<Math.min(V[2],W);i++)for(let j=Math.max(0,Math.floor(V[1]/TS));j*TS<Math.min(V[3],H);j++){const c=tile(i,j);g.drawImage(c,i*TS-4,j*TS-4,c.u,c.u)};
  const L=[];
- for(const b of BUILD)if(b.x<V[2]&&b.x+b.w>V[0]&&b.y-b.h<V[3]&&b.y>V[1]-40)L.push([b.y,()=>atl(g,'build',b.k,b.x,b.y-b.h,b.w)]);
+ for(const b of BUILD)if(b.x<V[2]&&b.x+b.w>V[0]&&b.y-b.h<V[3]&&b.y>V[1]-40)L.push([b.y,()=>atl(g,b.s,b.k,b.x,b.y-b.h,b.w)]);
  for(const q of PROPS){const a=ATLAS.props[q.k],w=a[2]*q.s,h=a[3]*q.s;if(q.x+w<V[0]||q.x-w>V[2]||q.y<V[1]-20||q.y-h>V[3])continue;const s=strays.find(s=>s.prop===q),sh=s&&s.shake?Math.sin(t*46)*5*s.shake:0;
   L.push([q.y,()=>{shadow(g,q.x,q.y-4,w*(q.k<3?.32:.44));atl(g,'props',q.k,q.x-w/2+sh,q.y-h,w);if(s){const y=q.y-h-14+Math.sin(t*5)*4;bubble(q.x,y,'!')}}])}
  for(const s of strays)if(s.how!=='hide'){const m=s.run>0||s.want&&tossed&&tossed.t>1,o=m?hop(s.walk||0,16):{y:0,sy:1+Math.sin(s.t*3)*.012,sx:1};L.push([s.y,()=>{shadow(g,s.x,s.y,32);pet(g,s.p,s.x,s.y+o.y,.205,{...o,r:s.how==='shy'&&!m?Math.sin(t*22)*.012:0});
    const y=s.y-SPECIES[s.p.sp].h*.205-26;if(s.love>0){g.save();g.translate(s.x,y);heartP(g,17);g.fillStyle='#fff';g.fill();g.save();g.clip();g.fillStyle='#f0607a';g.fillRect(-30,16-34*C(s.love,0,1),60,40);g.restore();g.lineWidth=3;g.strokeStyle=INK;heartP(g,17);g.stroke();g.restore()}else if(s.how==='shy')bubble(s.x,y,'?')}])}
  foll.forEach((p,i)=>{const h=P.hist[Math.min(P.hist.length-1,(i+1)*8)]||[P.x,P.y],o=P.moving?hop(t*9+i,13):{y:0,sy:1+Math.sin(t*3+i)*.012,sx:1};p._x=p._x===undefined?h[0]:p._x+(h[0]-p._x)*.25;p._y=p._y===undefined?h[1]:p._y+(h[1]-p._y)*.25;L.push([p._y-1,()=>{shadow(g,p._x,p._y,30);pet(g,p,p._x,p._y+o.y,.19,o)}])});
+ for(const q of litter)L.push([q.y-6,()=>{const a=ATLAS.extra[q.k];shadow(g,q.x,q.y,17);g.save();g.translate(q.x,q.y-14);g.rotate(q.r);atl(g,'extra',q.k,-a[2]*.09,-a[3]*.09,a[2]*.18);g.restore()}]);
+ if(job)job.spots.forEach((q,i)=>{if(i>=job.at)L.push([q[1],()=>{const a=ATLAS.extra[7],z=.5+(i===job.at?Math.sin(t*4)*.03:0);shadow(g,q[0],q[1],20);if(i!==job.at)g.globalAlpha=.55;atl(g,'extra',7,q[0]-15,q[1]-a[3]*z,a[2]*z);g.globalAlpha=1}])});
  for(const p of peds)L.push([p.y,()=>{const a=ATLAS.folk[p.k],h=a[3]*.27,o=D(p.x,p.y,P.x,P.y)<80?{y:0,sx:1,sy:1}:hop(p.t*7,5);shadow(g,p.x,p.y,24);g.save();g.translate(p.x,p.y+o.y);g.rotate(Math.sin(p.t*7)*.035);g.scale(o.sx,o.sy);atl(g,'folk',p.k,-a[2]*.135,-h,a[2]*.27);g.restore()}]);
  L.push([P.y,()=>girl(g,P.x,P.y,.44,P.dir,P.moving?P.walk:0,P.flip)]);
  L.sort((a,b)=>a[0]-b[0]);
@@ -227,10 +244,12 @@ function drawCity(){const z=cam.z,px=z*dpr;const camx=Math.round(cam.x*px)/px,ca
  if(tossed){const k=C(tossed.t,0,1);bone(g,tossed.x0+(tossed.x-tossed.x0)*k,tossed.y0+(tossed.y-tossed.y0)*k-Math.sin(k*Math.PI)*90,k*7)}
  drawBits(g);g.restore();
  /* paw arrow to the nearest lost animal, house arrow to the shop */
- let s=null,b=1e9;if(foll.length<maxLead())for(const q of strays){const d=D(q.x,q.y,P.x,P.y);if(d<b){b=d;s=q}}
- if(s)point(s.x,s.y-40,'paw');if(foll.length)point(DOOR.x,DOOR.y-60,'house')}
+ const on=job&&job.at<job.spots.length;if(on)point(job.spots[job.at][0],job.spots[job.at][1]-50,'flag');
+ let s=null,b=1e9;if(foll.length<maxLead()&&!on)for(const q of strays){const d=D(q.x,q.y,P.x,P.y);if(d<b){b=d;s=q}}
+ if(s)point(s.x,s.y-40,'paw');if(foll.length&&!on&&!foll.every(p=>p.sick&&S.pets.includes(p)))point(DOOR.x,DOOR.y-60,'house');else if(foll.length&&!on)point(DOORS[5].x,DOORS[5].y-60,'vet')}
 function point(x,y,k){const sx=(x-cam.x)*cam.z,sy=(y-cam.y)*cam.z,m=52,T=132,B=vh-60;if(sx>20&&sx<vw-20&&sy>90&&sy<vh-20)return;const cx=vw/2,cy=vh/2,a=Math.atan2(sy-cy,sx-cx),q=Math.min((sx>cx?vw-m-cx:cx-m)/Math.max(.001,Math.abs(Math.cos(a))),(sy>cy?B-cy:cy-T)/Math.max(.001,Math.abs(Math.sin(a)))),px=cx+Math.cos(a)*q,py=cy+Math.sin(a)*q,s=1+Math.sin(t*5)*.05;
- g.save();g.translate(px,py);g.scale(s,s);g.save();g.rotate(a);g.fillStyle=k==='paw'?'#ffd45c':'#fff';g.strokeStyle=INK;g.lineWidth=3.500;g.beginPath();g.moveTo(42,0);g.lineTo(22,-17);g.arc(0,0,28,-.65,.65,true);g.lineTo(22,17);g.closePath();g.fill();g.stroke();g.restore();if(k==='paw')paw(g,13);else{g.fillStyle='#e9604f';g.lineWidth=3;g.beginPath();g.moveTo(-15,0);g.lineTo(0,-14);g.lineTo(15,0);g.lineTo(11,0);g.lineTo(11,13);g.lineTo(-11,13);g.lineTo(-11,0);g.closePath();g.fill();g.stroke()}g.restore()}
+ g.save();g.translate(px,py);g.scale(s,s);g.save();g.rotate(a);g.fillStyle=k==='paw'?'#ffd45c':'#fff';g.strokeStyle=INK;g.lineWidth=3.500;g.beginPath();g.moveTo(42,0);g.lineTo(22,-17);g.arc(0,0,28,-.65,.65,true);g.lineTo(22,17);g.closePath();g.fill();g.stroke();g.restore();if(k==='paw')paw(g,13);else if(k==='flag')atl(g,'extra',7,-13,-19,24);else if(k==='vet'){g.fillStyle='#4f9bd6';heartP(g,13);g.fill();paw2()}else{g.fillStyle='#e9604f';g.lineWidth=3;g.beginPath();g.moveTo(-15,0);g.lineTo(0,-14);g.lineTo(15,0);g.lineTo(11,0);g.lineTo(11,13);g.lineTo(-11,13);g.lineTo(-11,0);g.closePath();g.fill();g.stroke()}g.restore()}
+function paw2(){g.fillStyle='#fff';g.fillRect(-2,-7,4,12);g.fillRect(-6,-3,12,4)}
 function paw(c,s){c.fillStyle='#e9604f';c.beginPath();c.ellipse(0,s*.45,s*.72,s*.56,0,0,TAU);for(const[x,y]of[[-.85,-.2],[-.33,-.72],[.33,-.72],[.85,-.2]]){c.moveTo(x*s+s*.27,y*s);c.arc(x*s,y*s,s*.27,0,TAU)}c.fill()}
 function bubble(x,y,s){g.save();g.translate(x,y);g.fillStyle='#fff';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(0,0,17,0,TAU);g.fill();g.stroke();g.fillStyle='#e9604f';g.font='700 25px Fredoka,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,1);g.restore()}
 function bone(c,x,y,r){c.save();c.translate(x,y);c.rotate(r);c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.roundRect(-13,-5,26,10,4);c.stroke();for(const[a,b]of[[-13,-5],[-13,5],[13,-5],[13,5]]){c.beginPath();c.arc(a,b,6,0,TAU);c.stroke()}for(const[a,b]of[[-13,-5],[-13,5],[13,-5],[13,5]]){c.beginPath();c.arc(a,b,5.500,0,TAU);c.fill()}c.fillRect(-13,-4,26,8);c.restore()}
@@ -238,38 +257,94 @@ function girl(c,x,y,z,dir,walk,flip){const f=walk?1+Math.floor(walk)%2:0,a=ATLAS
 
 /* ==================== ROOMS ==================== */
 let rm={s:1,x:0,y:0,h:0};
-function room(n,K,need,pin){const ui=$('bar').hidden?0:$('bar').offsetHeight,hh=vh-ui,s=Math.max(vw/1520,Math.min(hh/K,vw/need)),x=(vw-1520*s)/2;let y=hh-K*s;if(pin)y=Math.min(y,20);if(n==='shop')y=Math.max(y,-Math.min(400*s,C(700-hh,0,400)*s*2+(hh>560?1e4:0)));if(y>0&&!pin)y=Math.min(y,hh*.12);rm={s,x,y,h:hh};
- if(!ready(n)){g.fillStyle='#fdebd0';g.fillRect(0,0,vw,vh);return}const m=IM[n].m;if(y>0)g.drawImage(m,0,1,1520,2,x,0,1520*s,y+1);const b=y+1140*s;if(b<vh)g.drawImage(m,0,1136,1520,2,x,b-1,1520*s,vh-b+2);g.drawImage(m,x,y,1520*s,1140*s)}
+function room(n,K,need,pin){const ui=$('bar').hidden?0:$('bar').offsetHeight,hh=vh-ui,s=Math.max(vw/1520,Math.min(hh/K,vw/need)),x=(vw-1520*s)/2;let y=hh-K*s;if(pin)y=Math.min(y,20);if(n==='shop')y=Math.max(y,-Math.min(400*s,C(700-hh,0,400)*s*2+(hh>560?1e4:0)));if(y>0&&!pin)y=Math.min(y,hh*.12);if(n[0]==='s'&&n!=='shop')y=Math.max(y,-318*s);rm={s,x,y,h:hh};
+ if(!ready(n)){load(n);g.fillStyle='#fdebd0';g.fillRect(0,0,vw,vh);return}const m=IM[n].m;if(y>0)g.drawImage(m,0,1,1520,2,x,0,1520*s,y+1);const b=y+1140*s;if(b<vh)g.drawImage(m,0,1136,1520,2,x,b-1,1520*s,vh-b+2);g.drawImage(m,x,y,1520*s,1140*s)}
 const X=v=>rm.x+v*rm.s,Y=v=>rm.y+v*rm.s;
 
 /* ---------- Pet shop ---------- */
 let boxes=[],passer=null,visitT=6,me={x:400};
 function toShop(){mode='shop';untip();$('pads').hidden=true;$('hud').hidden=false;bits=[];passer=null;visitT=Math.max(visitT,3.500);close();
- bar(`<div class="row"><button class="go" id="out">${I.walk}Go outside</button><button id="buyB">${I.bag}Buy things</button></div>`);on('out',toCity);on('buyB',buy);hud();const n=S.pets.length;
+ shopBar();hud();const n=S.pets.length;
  if(!n)tip('Your shop is empty. Go outside and rescue an animal!',6)}
+function shopBar(){bar(`<div class="row"><span class="stock" aria-label="${S.food} meals">${pic('goods',11)}Food ${S.food}</span><span class="stock" aria-label="${S.toys} toy plays">${pic('goods',4)}Toys ${S.toys}</span><span class="stock" aria-label="${S.treats} treats">${pic('goods',2)}Treats ${S.treats}</span><button class="go" id="out">${I.walk}Go outside</button><button id="stB">${I.bag}Stores</button></div>`);pics($('bar'));on('out',()=>toCity());on('stB',places)}
 const WX=[545,760,975];
 function drawShop(){room('shop',1140,900,vh>vw);const s=rm.s;
  if(passer){g.save();g.beginPath();for(const[a,b]of[[420,208],[646,230],[894,204]])g.rect(X(a),Y(353),b*s,Y(550)-Y(353));g.clip();const a=ATLAS.folk[passer.k],z=.44*s;g.translate(X(passer.x),Y(585)-Math.abs(Math.sin(t*7))*5*s);if(passer.stop)g.rotate(Math.sin(t*3)*.03);atl(g,'folk',passer.k,-a[2]*z/2,-a[3]*z,a[2]*z);g.restore()}
  boxes=[];const win=S.pets.filter(p=>p.win),fl=S.pets.filter(p=>!p.win);
  win.forEach((p,i)=>{const z=.4*s,x=X(WX[i]),y=Y(645),o={sy:1+Math.sin(t*2.500+i)*.012,r:Math.sin(t*1.700+i*2)*.02};pet(g,p,x,y,z,o);boxes.push([p,x-110*z*1.500,y-SPECIES[p.sp].h*z,330*z,SPECIES[p.sp].h*z])});
  girl(g,X(395),Y(815),.88*s,0,0,false);
- const top=Y(845),h=rm.h-top-8,cols=C(Math.floor(vw/112),3,6),rows=Math.max(1,Math.ceil(fl.length/cols)),per=Math.ceil(fl.length/rows),ch=Math.min(h/Math.max(rows,1.150),230),cw=Math.min(vw/per,ch*1.150);
+ const top=Y(vh<520?722:845),h=rm.h-top-8,cols=C(Math.floor(vw/112),3,6),rows=Math.max(1,Math.ceil(fl.length/cols)),per=Math.ceil(fl.length/rows),ch=Math.min(h/Math.max(rows,1.150),230),cw=Math.min(vw/per,ch*1.150);
  fl.forEach((p,i)=>{const r=Math.floor(i/per),n=Math.min(per,fl.length-r*per),x=vw/2+(i%per-(n-1)/2)*cw,y=top+ch*(r+.96),z=Math.min(ch*.92/545,cw/420),q=hopAt(p),o={...q,r:Math.sin(t*1.500+i)*.02};shadow(g,x,y,150*z);pet(g,p,x,y+q.y*z*3,z,o);const b=SPECIES[p.sp].h*z;boxes.push([p,x-cw/2,y-Math.max(b,ch*.7),cw,Math.max(b,ch*.7)]);badge(p,x+cw*.3,y-Math.min(b,ch*.8)*.96,C(ch*.13,13,19))});
  drawBits(g)}
 function hopAt(p){const k=(t+p.id*1.700)%5;return k<.7&&SPECIES[p.sp].lively?hop(k/.7*TAU,14):{y:0,sx:1,sy:1+Math.sin(t*3+p.id)*.012}}
-function badge(p,x,y,r){const d=p.dirty;g.save();g.translate(x,y+Math.sin(t*3+p.id)*2);g.fillStyle=d?'#dff3ff':'#fff6c9';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.stroke();if(d){g.fillStyle='#55aee6';g.beginPath();g.moveTo(0,-r*.62);g.bezierCurveTo(r*.7,r*.1,r*.45,r*.6,0,r*.6);g.bezierCurveTo(-r*.45,r*.6,-r*.7,r*.1,0,-r*.62);g.fill()}else{g.rotate(.2);starP(g,r*.68);g.fillStyle='#f0a92e';g.fill()}g.restore()}
-function stepShop(dt){stepBits(dt);if(isOpen())return;const w=S.pets.filter(p=>p.win);if(passer){const q=passer;if(q.stop){q.stop-=dt;if(q.stop<=0){passer=null;visit(q.k)}}else{q.x+=q.d*210*dt;if(q.d*(q.x-760)>0){q.stop=1.300;fx.bell()}}return}
+function badge(p,x,y,r){const d=p.dirty;if(!d&&p.sick){y+=Math.sin(t*3+p.id)*2;g.fillStyle='#ffe3ea';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();const a=ATLAS.extra[9],w=r*1.3;atl(g,'extra',9,x-w/2,y-w*a[3]/a[2]/2,w);return}if(!d&&p.hungry){y+=Math.sin(t*3+p.id)*2;g.fillStyle='#ffe3c9';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();const a=ATLAS.goods[11],w=r*1.55;atl(g,'goods',11,x-w/2,y-w*a[3]/a[2]/2,w);return}g.save();g.translate(x,y+Math.sin(t*3+p.id)*2);g.fillStyle=d?'#dff3ff':'#fff6c9';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.stroke();if(d){g.fillStyle='#55aee6';g.beginPath();g.moveTo(0,-r*.62);g.bezierCurveTo(r*.7,r*.1,r*.45,r*.6,0,r*.6);g.bezierCurveTo(-r*.45,r*.6,-r*.7,r*.1,0,-r*.62);g.fill()}else{g.rotate(.2);starP(g,r*.68);g.fillStyle='#f0a92e';g.fill()}g.restore()}
+function stepShop(dt){stepBits(dt);if(isOpen())return;const w=S.pets.filter(p=>p.win);if(passer){const q=passer;if(q.stop){q.stop-=dt;if(q.stop<=0){passer=null;q.job?askWalk(q.k):visit(q.k)}}else{q.x+=q.d*210*dt;if(q.d*(q.x-760)>0){q.stop=1.300;fx.bell()}}return}
+ if(Object.keys(S.book).length>1&&(jobT-=dt)<=0){jobT=R(50,80);const d=R()<.5?1:-1;passer={k:pickPerson(),x:d>0?330:1190,d,job:true};return}
  if(w.length){visitT-=dt;if(visitT<=0){const d=R()<.5?1:-1;passer={k:pickPerson(),x:d>0?330:1190,d};visitT=R(9,15)}}}
 let lastK=-1;const pickPerson=()=>{let k;do k=Math.floor(R(8));while(k===lastK);return lastK=k};
 function petCard(p){const sp=SPECIES[p.sp],w=S.pets.filter(q=>q.win).length;fx.call(sp.kind);
- open(`<canvas class="pic" id="pc" width="380" height="380"></canvas><h2>${esc(p.name)}</h2><p>${sp.name}</p>${p.dirty?'<p>I am so muddy! I need a bath first.</p>':facts(sp)}
- <div class="row">${p.dirty?`<button class="go" id="bB">${I.drop}Give a bath</button>`:`<button class="ok" id="dB">${I.bow}Dress up</button><button class="go" id="wB" ${!p.win&&w>=3?'disabled':''}>${I.win}${p.win?'Take out of window':w>=3?'Window is full':'Put in window'}</button>`}<button id="nB">New name</button><button id="xB">Close</button></div>`);
- picOf($('pc'),p);on('bB',()=>toBath(p));on('dB',()=>toDress(p));on('xB',close);on('nB',()=>rename(p,()=>petCard(p)));
+ open(`<canvas class="pic" id="pc" width="380" height="380"></canvas><h2>${esc(p.name)}</h2><p>${sp.name}</p>${p.dirty?'<p>I am so muddy! I need a bath first.</p>':(p.sick?`<p><b>I do not feel good.</b> ${esc(p.name)} ${ILLS[p.sick-1][0]}. The vet can help.</p>`:'')+(p.hungry?'<p><b>I am hungry!</b> Feed me before I go in the window.</p>':'')+(p.sick?'':facts(sp))}
+ <div class="row">${p.dirty?`<button class="go" id="bB">${I.drop}Give a bath</button>`:''}${p.sick&&!p.dirty?`<button class="go" id="vB">${I.vet}Take to the vet</button>`:''}${p.hungry?`<button class="${p.dirty||p.sick?'sun':'go'}" id="fB">${I.bowl}Feed (${S.food})</button>`:''}${p.dirty?'':`${p.happy||p.sick?'':`<button class="sun" id="pB">${I.ball}Play (${S.toys})</button>`}<button class="ok" id="dB">${I.bow}Dress up</button>${p.hungry||p.sick?'':`<button class="go" id="wB" ${!p.win&&w>=3?'disabled':''}>${I.win}${p.win?'Take out of window':w>=3?'Window is full':'Put in window'}</button>`}`}<button id="nB">New name</button><button id="xB">Close</button></div>`);
+ picOf($('pc'),p);on('bB',()=>toBath(p));on('vB',()=>travel('vet',p));on('dB',()=>toDress(p));on('xB',close);on('nB',()=>rename(p,()=>petCard(p)));
+ on('fB',()=>{if(!S.food)return empty('food','You are out of food!','Buy more at the pet food store.');S.food--;p.hungry=false;cheer(p,'Yum!')});
+ on('pB',()=>{if(!S.toys)return empty('toy','You are out of toys!','Buy more at the toy store.');S.toys--;p.happy=true;cheer(p,'That was fun! Happy pets earn 10 more coins.')});
  on('wB',()=>{p.win=!p.win;save();close();if(p.win){visitT=Math.min(visitT,4);tip(`${p.name} is in the window. Someone may stop by soon!`,5)}})}
+function cheer(p,s){save();shopBar();fx.yay();petCard(p);const b=boxes.find(b=>b[0]===p);if(b)burst('heart',b[1]+b[3]/2,b[2]+b[4]/2,8);tip(p.name+': '+s,3.500)}
+function empty(id,a,b){fx.no();open(`${pic('build'+(id==='toy'?'':'2'),id==='toy'?2:0,150)}<h2>${a}</h2><p>${b}</p><div class="row"><button class="go" id="gB">${I.walk}Take me there</button><button id="xB">Later</button></div>`);pics($('card'));on('gB',()=>travel(id));on('xB',close)}
 function rename(p,back){open(`<canvas class="pic" id="pc" width="380" height="380"></canvas><h2>What is my name?</h2><div class="row" style="margin-bottom:12px"><input id="nm" maxlength="12" autocomplete="off" aria-label="Pet name" value="${esc(p.name)}"><button id="rnd">Surprise me</button></div><div class="row"><button class="ok" id="okB">That's it!</button></div>`);picOf($('pc'),p);on('rnd',()=>{$('nm').value=freeName()});on('okB',()=>{p.name=$('nm').value.trim().slice(0,12)||p.name;save();back()})}
-function buy(){const row=(n,s,p,id,own)=>`<div><span><b>${n}</b>${s}</span>${own?'Got it!':`<button class="sun" id="u_${id}" ${S.coins<p?'disabled':''}>${I.coin}${p}</button>`}</div>`;
- open(`<h2>Buy things</h2><p>You have ${S.coins} coins. Clean pets and find them homes to earn more.</p><div class="buy">${UPS.map(u=>row(u.n,u.t,u.p,u.id,up(u.id))).join('')}</div><p>Fancy hats and outfits are in the dress-up room.</p><button id="xB">Close</button>`);on('xB',close);
- for(const u of UPS)on('u_'+u.id,()=>{if(S.coins<u.p)return;S.coins-=u.p;S.ups.push(u.id);save();hud();fx.yay();buy()})}
+/* small pictures inside buttons and cards */
+const pic=(s,a,z=34)=>`<canvas class="pc" width="${z*2}" height="${z*2}" style="width:${z}px;height:${z}px" data-s="${s}" data-a="${a}"></canvas>`;
+function pics(box){for(const c of box.querySelectorAll('canvas.pc')){const s=c.dataset.s,k=+c.dataset.a,x=c.getContext('2d'),w=c.width;if(s==='wear'){load('wear').then(()=>{if(ready('wear'))x.drawImage(IM.wear.m,(k-1)*200,0,200,220,w*.045,0,w*.91,w)});continue}const a=ATLAS[s][k],z=Math.min(w*.94/a[2],w*.94/a[3]);load(s).then(()=>atl(x,s,k,w/2-a[2]*z/2,w/2-a[3]*z/2,a[2]*z))}}
+const thingPic=(q,z)=>q.b?pic('wear',q.b,z):q.slot?pic(q.s||'acc',q.a,z):pic('goods',q.a,z);
+/* outfit pictures are big: drop the ones nobody is wearing */
+function evict(){const keep=new Set(S.pets.concat(foll).filter(p=>p.wear&&p.wear.body).map(p=>SPECIES[p.sp].fam+THINGS.find(a=>a.id===p.wear.body).b));for(const n in IM)if(/^(dogs|cats|zoo)([1-9]|10)$/.test(n)&&!keep.has(n))delete IM[n]}
+/* the list of stores, with a button to walk there */
+function places(){open(`<h2>Where do you want to go?</h2><div class="buy two2">${DOORS.filter(d=>mode==='city'||d.id!=='home').map(d=>{const b=BUILD.find(b=>b.store===d.id);return `<div>${pic(b.s,b.k,62)}<span><b>${STORES[d.id].n}</b>${{home:'Wash, feed and dress your pets',food:'Food, treats and leashes',toy:'Toys to play with',clothes:'Outfits and fast sneakers',hats:'Hats, bows, glasses and collars',vet:`Check-ups for sick pets, ${FEE} coins`}[d.id]}</span><button class="go" data-g="${d.id}">Go</button></div>`}).join('')}</div><button id="xB">Close</button>`,true);pics($('card'));on('xB',close);for(const b of $('card').querySelectorAll('[data-g]'))b.onclick=()=>{wake();fx.tap();travel(b.dataset.g)}}
+function travel(id,p){if(mode!=='city'){toCity();if(id==='vet'){const l=S.pets.filter(q=>q.sick&&!q.dirty&&q!==p);foll=(p?[p]:[]).concat(l).slice(0,maxLead());hud()}}close();const d=DOORS.find(d=>d.id===id);target={x:d.x,y:612};P.mark=null;tip('Walking to: '+STORES[id].n+'. Tap anywhere to stop.',4)}
+/* ---------- The other stores ---------- */
+let store=null;
+/* ---------- The vet ---------- */
+let vet=null;
+const TOOLS=[[8,'Listen'],[9,'Temperature']];
+function toVet(){mode='vet';untip();bits=[];target=null;ptr=null;$('pads').hidden=true;load('svet');fx.bell();nextPatient();hud()}
+function nextPatient(){const p=foll.find(p=>p.sick&&!p.client&&!p.dirty);vet={p,did:[],a:null,paid:false,fee:p?Math.min(FEE,S.coins):0};if(!p){vet.say='"Everyone looks healthy! If a pet gets sick, bring it here and I will help."';vetBar();return}
+ vet.say=`"Hello, ${p.name}! Let me take a look at you."`;vetBar();
+ open(`<canvas class="pic" id="pc" width="380" height="380"></canvas><h2>${esc(p.name)} ${ILLS[p.sick-1][0]}</h2><p>${S.coins<FEE?(vet.fee?`"A check-up is ${FEE} coins. You only have ${S.coins}? That is okay. I will help for ${vet.fee}."`:`"No coins today? Do not worry. I will help ${esc(p.name)} for free."`):`"A check-up costs ${FEE} coins. You have ${S.coins}."`}</p><div class="row"><button class="ok" id="yB">${vet.fee?I.coin+'Pay '+vet.fee:'Thank you!'}</button><button id="xB">Not now</button></div>`);
+ picOf($('pc'),p);on('yB',()=>{close();S.coins-=vet.fee;vet.paid=true;if(vet.fee)fx.coin();save();hud();vet.say='"Help me with the check-up. Try each tool!"';vetBar()});on('xB',()=>{close();vet.say=`"Come back soon. ${p.name} needs some help."`;vetBar()})}
+function vetBar(){const v=vet,p=v.p,l=p&&v.paid?TOOLS.concat([[ILLS[p.sick?p.sick-1:v.ill][1],ILLS[p.sick?p.sick-1:v.ill][2]]]):[];
+ bar(`<div class="say" id="say">${esc(v.say)}</div>${l.length?`<div class="row tools">${l.map(([k,n],i)=>`<button data-k="${i}" ${v.did.includes(i)||v.a||(i===2&&v.did.length<2)?'disabled':''}>${pic('extra',k,46)}${n}</button>`).join('')}</div>`:''}<div class="row">${v.healed&&foll.some(q=>q.sick&&!q.client)?`<button class="go" id="nxB">Next pet</button>`:''}${p&&!v.paid&&p.sick?`<button class="go" id="chB">Start the check-up</button>`:''}<button class="ok" id="outB">${I.walk}Leave the clinic</button></div>`);pics($('bar'));
+ on('outB',leave);on('nxB',nextPatient);on('chB',nextPatient);for(const b of $('bar').querySelectorAll('[data-k]'))b.onclick=()=>{wake();fx.tap();v.a={i:+b.dataset.k,k:l[+b.dataset.k][0],t:0};vetBar()}}
+function stepVet(dt){stepBits(dt);const v=vet,a=v.a;if(!a)return;a.t+=dt;if(a.i===0&&Math.floor(a.t/.45)!==Math.floor((a.t-dt)/.45))tone(110,.12,.2);if(a.i===1&&Math.floor(a.t/.3)!==Math.floor((a.t-dt)/.3))tone(1200,.05,.04);
+ if(a.t<1.700)return;v.a=null;v.did.push(a.i);const p=v.p,n=p.name,g2=vetGeo();if(a.i<2){fx.pop();v.say=a.i===0?`"Thump, thump. ${n}'s heart sounds strong!"`:`"Hmm, let me see. Now I know how to help ${n}."`;if(v.did.length===2)v.say+=` Now give ${n} the ${ILLS[p.sick-1][2].toLowerCase()}.`}
+ else{v.ill=p.sick-1;p.sick=0;v.healed=true;p.happy=true;save();fx.yay();fx.call(SPECIES[p.sp].kind);burst('heart',g2.x,g2.y-g2.h*.6,16);burst('star',g2.x,g2.y-g2.h*.6,10);v.say=`"All better! ${n} feels great now. You are a very good helper."`}vetBar()}
+function vetGeo(){const s=rm.s,sp=SPECIES[vet.p.sp],z=.62*s;return{x:X(760),y:Y(642),z,h:sp.h*z}}
+function drawVet(){room('svet',vh<520?800:960,vh>vw?760:900);if(!ready('svet'))return;const s=rm.s,v=vet,a=ATLAS.folk[2],z=.9*s;g.save();g.translate(X(vh>vw?1065:1120),Y(845));g.rotate(Math.sin(t*1.600)*.012);atl(g,'folk',2,-a[2]*z/2,-a[3]*z,a[2]*z);g.restore();
+ girl(g,X(vh>vw?455:400),Y(850),s,0,0,false);foll.filter(p=>p!==v.p).forEach((p,i)=>{const x=X((vh>vw?560:500)+i*95),y=Y(900);shadow(g,x,y,50*s);pet(g,p,x,y,.3*s)});
+ if(v.p){const q=vetGeo(),sick=v.p.sick;pet(g,v.p,q.x,q.y+(v.healed?-Math.abs(Math.sin(t*6))*8*s:0),q.z,{r:sick?Math.sin(t*3)*.015:0,sy:1+Math.sin(t*(sick?5:2.500))*.014});if(sick)for(const d of[-1,1]){g.fillStyle='#7cc8f2';g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(q.x+d*34*s,q.y-q.h-12*s-Math.abs(Math.sin(t*3+d))*8*s,5*s,9*s,0,0,TAU);g.fill();g.stroke()}
+  if(v.a){const k=v.a.k,b=ATLAS.extra[k],w=130*s,e=Math.sin(Math.min(1,v.a.t/.5)*Math.PI/2);atl(g,'extra',k,q.x+(1-e)*260*s-w*.2+Math.sin(t*7)*5*s,q.y-q.h*.45-w*.4,w)}}
+ drawBits(g)}
+/* ---------- Side job: walk a visitor's dog ---------- */
+function askWalk(k){if(mode!=='shop')return;const sp=pick(SPECIES.filter(s=>s.kind==='dog')),p={id:S.id++,sp:sp.i,name:freeName(),seed:7,dirty:false,wear:{neck:'tag'},client:true},who=PEOPLE[k][0];
+ open(`<canvas class="shot" id="ph" width="760" height="470"></canvas><h2>${who} needs help!</h2><p>"I am so busy today. Can you take ${esc(p.name)} for a walk? I will pay you ${WALK_PAY*3} coins."</p><div class="row"><button class="go" id="yB">${I.walk}Yes, let's walk!</button><button id="xB">Not today</button></div>`);
+ const x=$('ph').getContext('2d');if(ready('shop'))x.drawImage(IM.shop.m,230,330,1060,656,0,0,760,470);const a=ATLAS.folk[k],z=.74;atl(x,'folk',k,250-a[2]*z/2,462-a[3]*z,a[2]*z);pet(x,p,500,460,.6);on('xB',close);
+ on('yB',()=>{toCity();foll=[p];const l=[];for(let i=0;i<900&&l.length<3;i++){const z=pick(ZONES.slice(1).concat(PARK)),x=z[0]+R(z[2]),y=z[1]+R(z[3]),n=l.length?D(x,y,...l[l.length-1]):D(x,y,P.x,P.y);if(!grid[cell(x,y)]&&!solid(x,y,30)&&n>330&&n<950&&D(x,y,DOOR.x,DOOR.y)<1500&&!l.some(q=>D(q[0],q[1],x,y)<300))l.push([x,y])}job={p,k,spots:l,at:0};hud();tip(`Take ${p.name} to the ${l.length} red flags, then come back to your shop.`,7)})}
+function walkDone(j){const n=j.at*WALK_PAY,who=PEOPLE[j.k][0];S.coins+=n;save();hud();if(n)setTimeout(fx.coin,200);else fx.pop();open(`<canvas class="pic" id="pc" width="380" height="380"></canvas><h2>${n?'Thank you!':'Back so soon?'}</h2><p>${n?`"${esc(j.p.name)} had a great walk!" ${who} paid you ${n} coins.`:`"${esc(j.p.name)} did not visit any flags. Maybe next time!"`}</p><button class="ok" id="xB">Bye, ${esc(j.p.name)}!</button>`);picOf($('pc'),j.p);on('xB',close)}
+function toStore(id){if(id==='vet')return toVet();mode='store';untip();bits=[];target=null;ptr=null;$('pads').hidden=true;const q=STORES[id];load(q.bg);store={id,tab:q.tabs?q.tabs[0]:'',say:q.say};fx.bell();storeBar();hud()}
+function leave(){const d=DOORS.find(d=>d.id===(mode==='vet'?'vet':store.id));evict();mode='city';untip();bar('');bits=[];P.x=d.x;P.y=612;P.dir=0;P.hist=[];for(const p of foll)p._x=p._y=undefined;target=null;$('pads').hidden=false;pads();hud();snapCam()}
+const stock=()=>{const q=STORES[store.id];return GOODS[store.id].concat(q.tabs?THINGS.filter(a=>a.p&&a.tab===store.tab):[])};
+const owned=q=>q.up?up(q.id):q.slot?has(q):false;
+function storeBar(){const q=STORES[store.id],l=stock().filter(a=>!a.up||!q.tabs||store.tab===q.tabs[0]);
+ bar(`<div class="say" id="say">${esc(store.say)}</div>${q.tabs&&q.tabs.length>1?`<div class="tabs" role="group" aria-label="Kinds of things">${q.tabs.map(n=>`<button data-t="${n}" aria-pressed="${n===store.tab}">${n}</button>`).join('')}</div>`:''}${strip(l.map(a=>`<button data-i="${a.id}" aria-label="${a.n}, ${owned(a)?'you have it':a.p+' coins'}" class="${owned(a)?'have':''}">${thingPic(a,68)}<span class="p">${owned(a)?'Got it':I.coin+a.p}</span></button>`).join(''))}<div class="row"><button class="ok" id="outB">${I.walk}Leave the store</button></div>`);
+ pics($('bar'));wireStrip();for(const b of $('bar').querySelectorAll('[data-t]'))b.onclick=()=>{fx.tap();store.tab=b.dataset.t;storeBar()};on('outB',leave);for(const b of $('things').children)b.onclick=()=>{wake();fx.tap();offer(l.find(a=>a.id===b.dataset.i))}}
+function offer(q){const h=owned(q),poor=S.coins<q.p,free=q.id==='f1'&&!S.food&&poor;
+ open(`${thingPic(q,170)}<h2>${q.n}</h2><p>${q.t?q.t+'.':'Keep it and use it on any pet you like.'}</p>${h?'<p>You already have this one.</p>':free?'<p>"You have no food and not enough coins? This bag is a gift. Take good care of your pets!"</p>':`<p>It costs ${q.p} coins. You have ${S.coins}.${poor?' Wash pets and find them homes to earn more.':''}</p>`}<div class="row">${h?'':`<button class="ok" id="yB" ${poor&&!free?'disabled':''}>${free?'Thank you!':I.coin+'Buy it'}</button>`}<button id="xB">${h?'Close':'No thanks'}</button></div>`);pics($('card'));on('xB',close);
+ on('yB',()=>{close();if(!free)S.coins-=q.p;if(q.g)for(const k in q.g)S[k]+=q.g[k];else if(q.up)S.ups.push(q.id);else S.own.push(q.id);save();hud();fx.coin();setTimeout(fx.shine,160);store.say=q.g?`Great! You have ${S.food} meals, ${S.toys} toy plays and ${S.treats} treats.`:q.up?'Great pick! You can use it right away.':`The ${q.n.toLowerCase()} is yours! Take it home and dress up a pet.`;const sc=$('things').scrollLeft;storeBar();$('things').scrollLeft=sc;burst('star',X(STORES[store.id].x),Y(470),12)})}
+/* a row of things with arrow buttons when it does not fit */
+const strip=s=>`<div class="strip"><button class="ar" data-d="-1" aria-label="See more on the left">${ic('<path d="M15 5l-7 7 7 7"/>')}</button><div class="things" id="things">${s}</div><button class="ar" data-d="1" aria-label="See more on the right">${ic('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
+function wireStrip(){const t=$('things'),[a,b]=$('bar').querySelectorAll('.ar'),f=()=>{const m=t.scrollWidth-t.clientWidth;a.hidden=b.hidden=m<4;a.disabled=t.scrollLeft<4;b.disabled=t.scrollLeft>m-4};t.onscroll=f;for(const q of[a,b])q.onclick=()=>{fx.tap();t.scrollBy({left:q.dataset.d*t.clientWidth*.8,behavior:calm?'auto':'smooth'})};t.onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){t.scrollLeft+=e.deltaY;e.preventDefault()}};f()}
+function drawStore(){const q=STORES[store.id];room(q.bg,vh<520?900:1040,vh>vw?720:900);if(!ready(q.bg))return;const s=rm.s,a=ATLAS.folk[q.who],z=.7*s;
+ g.save();g.beginPath();g.rect(0,0,vw,Y(q.cut));g.clip();g.translate(X(q.x),Y(q.cut+150));g.rotate(Math.sin(t*1.600)*.012);atl(g,'folk',q.who,-a[2]*z/2,-a[3]*z,a[2]*z);g.restore();
+ const see=(rm.h-rm.y)/s,tight=see<860,f=Math.min(985,see-20),gx=tight?455:640,px=tight?1030:790;girl(g,X(gx),Y(f),s,0,0,false);foll.forEach((p,i)=>{const o=hopAt(p),x=X(px+i*(tight?80:105));shadow(g,x,Y(f+4),60*s);pet(g,p,x,Y(f+4)+o.y*s,.36*s,o)});drawBits(g)}
 function album(){const n=SPECIES.filter(s=>S.book[s.i]&&S.book[s.i].r).length,h=Object.values(S.book).reduce((a,b)=>a+b.a,0);
  open(`<h2>Animal album</h2><p>You found ${n} of 24 kinds and gave ${h} ${h===1?'pet':'pets'} a home.</p><div class="book">${SPECIES.map(s=>{const b=S.book[s.i];return `<div><canvas id="k${s.i}" width="168" height="168"></canvas>${b&&b.r?s.name:'Not found yet'}</div>`}).join('')}</div><button id="xB">Close</button>`,true);
  for(const s of SPECIES){const c=$('k'+s.i),x=c.getContext('2d');picOf(c,{sp:s.i,id:0});if(!(S.book[s.i]&&S.book[s.i].r)){x.globalCompositeOperation='source-in';x.fillStyle='#c9b8a6';x.fillRect(0,0,168,168)}}on('xB',close)}
@@ -289,8 +364,8 @@ function rub(px,py){const b=bath;if(!b||b.done)return;const a=bathGeo(),fx_=(px-
  if(hit){b.wig=.3;if(t-(b.snd||0)>.09){b.snd=t;b.step===1?fx.water():fx.soap()}if(R()<.3)bit(b.step===0?'bub':b.step===1?'drop':'puff',px+R(-20,20),py+R(-20,20),{s:R(5,12),vy:R(-70,-20),g:b.step===1?500:0,life:.9})}
  const n=b.pts.reduce((s,q)=>s+q.v,0)/b.pts.length,f=b.step===0?C(n/.86,0,1):C((1-n)/.94,0,1);$('mt').style.width=f*100+'%';
  if(f>=1){if(b.step===0){b.pts.forEach(q=>q.v=1);b.m.getContext('2d').clearRect(0,0,274,310);b.step=1;fx.yay();bathSay()}else if(b.step===1){b.step=2;b.pts.forEach(q=>q.v=1);fx.yay();bathSay()}else bathDone()}}
-function bathDone(){const b=bath,p=b.p,a=bathGeo();b.done=1;b.pts.forEach(q=>q.v=0);p.dirty=false;delete muds[p.id];earn(5);fx.shine();fx.call(b.sp.kind);burst('star',a.x,a.y-b.sp.h*a.z*.6,20);
- $('bar').innerHTML=`<div class="say"><span><b>${esc(p.name)} is all clean!</b> You earned 5 coins.</span></div><div class="row"><button class="ok" id="dB">${I.bow}Dress up</button><button id="xB">Back to shop</button></div>`;on('dB',()=>toDress(p));on('xB',toShop)}
+function bathDone(){const b=bath,p=b.p,a=bathGeo();b.done=1;b.pts.forEach(q=>q.v=0);p.dirty=false;S.baths=(S.baths||0)+1;if(!p.sick&&S.baths>2&&(S.baths===3||R()<.24))p.sick=1+Math.floor(R(ILLS.length));delete muds[p.id];earn(5);fx.shine();fx.call(b.sp.kind);burst('star',a.x,a.y-b.sp.h*a.z*.6,20);
+ $('bar').innerHTML=`<div class="say"><span><b>${esc(p.name)} is all clean!</b> You earned 5 coins.${p.sick?` But look, ${esc(p.name)} ${ILLS[p.sick-1][0]}. Time to see the vet.`:''}</span></div><div class="row">${p.sick?`<button class="go" id="vB">${I.vet}Go to the vet</button>`:''}<button class="ok" id="dB">${I.bow}Dress up</button><button id="xB">Back to shop</button></div>`;on('vB',()=>travel('vet',p));on('dB',()=>toDress(p));on('xB',toShop)}
 function drawBath(){room('bath',vh<520?905:1060,700);const b=bath,a=bathGeo(),z=a.z,wig=b.wig>0?Math.sin(t*30)*.018:0;
  pet(g,{...b.p,dirty:false},a.x,a.y,z,{r:wig,sy:b.done?1+Math.abs(Math.sin(t*6))*.03:1});
  g.save();g.translate(a.x,a.y);g.rotate(wig);g.scale(z,z);g.translate(-274,-575);if(!b.done)g.drawImage(b.m,0,0,548,620);
@@ -309,17 +384,14 @@ function tool(k,x,y,on){const z=C(vh/820,.7,1.200);g.save();g.translate(x,y);g.s
 /* ---------- Dress up ---------- */
 let dress=null;
 const TABS=['Bows','Hats','Glasses','Collars','Outfits'];
-function toDress(p){mode='dress';untip();close();bits=[];p.wear=p.wear||{};dress={p,tab:'Bows',pop:0};for(let i=1;i<5;i++)load(SPECIES[p.sp].fam+i).then(()=>{if(mode==='dress'&&dress.tab==='Outfits')things()});dressBar();hud()}
-function dressBar(){bar(`<div class="tabs" role="group" aria-label="Kinds of clothes">${TABS.map(n=>`<button data-t="${n}" aria-pressed="${n===dress.tab}">${n}</button>`).join('')}</div><div class="things" id="things"></div><div class="row"><button id="nB">New name</button><button class="ok" id="okB">Done</button></div>`);
+function toDress(p){mode='dress';untip();close();bits=[];p.wear=p.wear||{};dress={p,tab:'Bows',pop:0};dressBar();hud()}
+function dressBar(){bar(`<div class="tabs" role="group" aria-label="Kinds of clothes">${TABS.map(n=>`<button data-t="${n}" aria-pressed="${n===dress.tab}">${n}</button>`).join('')}</div>${strip('')}<div class="row"><button id="nB">New name</button><button class="ok" id="okB">Done</button></div>`);
  for(const b of $('bar').querySelectorAll('[data-t]'))b.onclick=()=>{fx.tap();dress.tab=b.dataset.t;dressBar()};things();
- on('okB',()=>{save();toShop();if(!S.seen.win){S.seen.win=1;tip('So cute! Now tap your pet and put it in the window.',7)}});on('nB',()=>rename(dress.p,close))}
-function things(){const p=dress.p,sp=SPECIES[p.sp],box=$('things');if(!box)return;const l=THINGS.filter(q=>q.tab===dress.tab),sl=box.scrollLeft;
- html(box,l.map(q=>{const own=!q.p||S.own.includes(q.id);return `<button data-i="${q.id}" aria-label="${q.n}${own?'':', '+q.p+' coins'}" aria-pressed="${p.wear[q.slot]===q.id}"><canvas width="148" height="148"></canvas>${own?'':`<span class="p">${I.coin}${q.p}</span>`}</button>`}).join(''));box.scrollLeft=sl;
- for(const b of box.children){const q=THINGS.find(a=>a.id===b.dataset.i),x=b.firstChild.getContext('2d');b.style.display='grid';b.style.placeItems='center';
-  if(q.a!==undefined){const a=ATLAS.acc[q.a],z=Math.min(132/a[2],120/a[3]);atl(x,'acc',q.a,74-a[2]*z/2,74-a[3]*z/2,a[2]*z)}else pet(x,{sp:p.sp,wear:{body:q.id}},74,142,132/Math.max(sp.h,430));
-  b.onclick=()=>wear(q)}}
-function wear(q){const p=dress.p;wake();if(q.p&&!S.own.includes(q.id)){if(S.coins<q.p){fx.no();tip(`${q.n} costs ${q.p} coins. You have ${S.coins}.`,4);return}
-  open(`<h2>Buy the ${q.n.toLowerCase()}?</h2><p>It costs ${q.p} coins. You have ${S.coins}. You keep it for all your pets.</p><div class="row"><button class="ok" id="yB">${I.coin}Buy it</button><button id="xB">No thanks</button></div>`);on('xB',close);on('yB',()=>{close();S.coins-=q.p;S.own.push(q.id);hud();fx.coin();put(q)});return}put(q)}
+ on('okB',()=>{save();toShop();if(!S.seen.win){S.seen.win=1;tip('So cute! Feed your pet, then put it in the window.',7)}});on('nB',()=>rename(dress.p,close))}
+function things(){const p=dress.p,sp=SPECIES[p.sp],box=$('things');if(!box)return;const l=THINGS.filter(q=>q.tab===dress.tab&&has(q)),more=THINGS.filter(q=>q.tab===dress.tab&&!has(q)).length,sl=box.scrollLeft;
+ html(box,l.map(q=>`<button data-i="${q.id}" aria-label="${q.n}" aria-pressed="${p.wear[q.slot]===q.id}">${q.b?'<canvas class="me" width="148" height="148"></canvas>':thingPic(q,68)}</button>`).join('')+(more?`<button class="more" id="mB">${more} more at the store</button>`:''));pics(box);box.scrollLeft=sl;wireStrip();
+ for(const b of box.querySelectorAll('[data-i]')){const q=THINGS.find(a=>a.id===b.dataset.i);if(q.b)load(sp.fam+q.b).then(()=>{if(b.isConnected){const x=b.firstChild.getContext('2d');x.clearRect(0,0,148,148);pet(x,{sp:p.sp,wear:{body:q.id}},74,142,132/Math.max(sp.h,430))}});b.onclick=()=>{wake();put(q)}}
+ on('mB',()=>{const id=dress.tab==='Outfits'?'clothes':'hats',b=BUILD.find(b=>b.store===id);open(`${pic(b.s,b.k,150)}<h2>${STORES[id].n}</h2><p>There ${more===1?'is 1 more thing':'are '+more+' more things'} to buy there. Bring them home for any pet!</p><div class="row"><button class="go" id="gB">${I.walk}Take me there</button><button id="xB">Later</button></div>`);pics($('card'));on('xB',close);on('gB',()=>{save();travel(id)})})}
 function put(q){const p=dress.p;if(p.wear[q.slot]===q.id)delete p.wear[q.slot];else{p.wear[q.slot]=q.id;const a=dressGeo();burst('star',a.x,a.y-SPECIES[p.sp].h*a.z*.6,8);fx.shine()}dress.pop=.35;save();things()}
 function dressGeo(){const sp=SPECIES[dress.p.sp],k=Math.min(rm.h*.64,600*rm.s)/(sp.h+60);return{x:X(760),y:Y(905),z:C(k,.2,1.900)}}
 function drawDress(){room('dress',vh<520?925:1035,640);const a=dressGeo(),k=dress.pop>0?Math.sin(dress.pop/.35*Math.PI)*.07:0;shadow(g,a.x,a.y,170*a.z);pet(g,dress.p,a.x,a.y,a.z,{sy:1+k+Math.sin(t*2.500)*.008,sx:1-k*.6,r:Math.sin(t*1.300)*.012});drawBits(g)}
@@ -334,9 +406,9 @@ function toMeet(p,k){mode='meet';untip();close();bits=[];
  const good=R()<.6,ks=['ball','cuddle','snack','home'],ok={};if(good){ks.forEach(q=>ok[q]=true);if(R()<.45)ok[pick(['ball','snack'])]=false}else{const bad=ks.slice().sort(()=>R()-.5).slice(0,R()<.5?2:3);ks.forEach(q=>ok[q]=!bad.includes(q));if(ok.cuddle&&ok.home)ok[pick(['cuddle','home'])]=false}
  meet={p,k,ok,did:[],anim:null,t:0,mood:0,good:ks.filter(q=>ok[q]).length>=3&&ok.cuddle&&ok.home};meetBar(`${PEOPLE[k][0]} wants to play with ${p.name}. Try things and watch how it goes!`);hud()}
 function meetBar(s){const m=meet,ics={ball:I.ball,cuddle:I.heart,snack:I.bone,home:I.ask};
- bar(`<div class="say" id="say">${esc(s)}</div><div class="row two">${Object.keys(BEATS).map(b=>`<button id="b_${b}" ${m.did.includes(b)?'disabled':''}>${ics[b]}${BEATS[b].b}</button>`).join('')}</div><div class="row"><button class="ok" id="yes" ${m.did.length<2?'disabled':''}>Yes, adopt!</button><button class="go" id="no" ${m.did.length<2?'disabled':''}>Not this time</button></div>`);
+ bar(`<div class="say" id="say">${esc(s)}</div><div class="row two">${Object.keys(BEATS).map(b=>`<button id="b_${b}" ${m.did.includes(b)||b==='ball'&&!S.toys||b==='snack'&&!S.treats?'disabled':''}>${ics[b]}${b==='ball'&&!S.toys&&!m.did.includes(b)?'No toys left':b==='snack'&&!S.treats&&!m.did.includes(b)?'No treats left':BEATS[b].b}</button>`).join('')}</div><div class="row"><button class="ok" id="yes" ${m.did.length<2?'disabled':''}>Yes, adopt!</button><button class="go" id="no" ${m.did.length<2?'disabled':''}>Not this time</button></div>`);
  for(const b in BEATS)on('b_'+b,()=>beat(b));on('yes',()=>decide(true));on('no',()=>decide(false))}
-function beat(b){const m=meet,sp=SPECIES[m.p.sp],ok=m.ok[b];if(m.anim)return;m.did.push(b);m.anim={b,ok,t:0,hit:false};const s=(ok?BEATS[b].ok:BEATS[b].no)(sp).replaceAll('{P}',PEOPLE[m.k][0]).replaceAll('{N}',m.p.name);meetBar((b==='home'?PEOPLE[m.k][0]+' says, ':'')+s);
+function beat(b){const m=meet,sp=SPECIES[m.p.sp],ok=m.ok[b];if(m.anim)return;m.did.push(b);if(b==='ball')S.toys--;if(b==='snack')S.treats--;save();m.anim={b,ok,t:0,hit:false};const s=(ok?BEATS[b].ok:BEATS[b].no)(sp).replaceAll('{P}',PEOPLE[m.k][0]).replaceAll('{N}',m.p.name);meetBar((b==='home'?PEOPLE[m.k][0]+' says, ':'')+s);
  for(const q of $('bar').querySelectorAll('button'))q.dataset.w=q.disabled?1:'',q.disabled=true}
 function stepMeet(dt){stepBits(dt);const m=meet,a=m.anim;m.t+=dt;if(!a)return;a.t+=dt;const q=meetGeo();if(!a.hit&&a.t>.9){a.hit=true;if(a.ok){fx.call(SPECIES[m.p.sp].kind);burst('heart',q.px,q.py-q.ph*.7,8);tone(660,.15,.08,'triangle',.1);tone(880,.2,.08,'triangle',.22)}else fx.no()}
  if(a.t>2.300){m.anim=null;m.mood=a.ok?1:-1;for(const b of $('bar').querySelectorAll('button'))if(!b.dataset.w)b.disabled=false}}
@@ -353,7 +425,7 @@ function drawMeet(){room('play',1100,720);const m=meet,q=meetGeo(),a=m.anim,k=a?
  const n=m.did.length-(a&&!a.hit?1:0),r=C(vw*.022,15,21),y0=vh<520?34:C(rm.y+150*rm.s,128,190);for(let i=0;i<4;i++){const x=vw/2+(i-1.500)*r*2.700,d=m.did[i];g.fillStyle=i<n?(m.ok[d]?'#ffe3ea':'#dfeefa'):'#ffffffcc';g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(x,y0,r,0,TAU);g.fill();g.stroke();if(i<n){if(m.ok[d]){g.save();g.translate(x,y0+1);heartP(g,r*.52);g.fillStyle='#f0607a';g.fill();g.restore()}else{g.strokeStyle='#3d7fb5';g.lineWidth=3.500;g.lineCap='round';g.beginPath();g.moveTo(x-r*.4,y0-r*.4);g.lineTo(x+r*.4,y0+r*.4);g.moveTo(x+r*.4,y0-r*.4);g.lineTo(x-r*.4,y0+r*.4);g.stroke()}}}
  drawBits(g)}
 function decide(y){const m=meet,p=m.p,who=PEOPLE[m.k][0],sp=SPECIES[p.sp];if(m.anim)return;visitT=R(8,13);
- if(y&&m.good){S.pets=S.pets.filter(q=>q!==p);const b=rec(sp.i);b.a++;const n=25+Object.keys(p.wear||{}).length*3;S.coins+=n;save();hud();fx.yay();setTimeout(fx.coin,500);
+ if(y&&m.good){S.pets=S.pets.filter(q=>q!==p);const b=rec(sp.i);b.a++;const n=25+Object.keys(p.wear||{}).length*3+(p.happy?10:0);S.coins+=n;save();hud();fx.yay();setTimeout(fx.coin,500);
   open(`<canvas class="shot" id="ph" width="760" height="600"></canvas><h2>${esc(p.name)} has a home!</h2><p>${who} and ${esc(p.name)} are so happy. You earned ${n} coins.</p><button class="ok" id="xB">Back to shop</button>`);photo($('ph'),p,m.k);if(!calm)for(let i=0;i<60;i++)bit('conf',R(vw),R(-200,0),{vy:R(120,260),vx:R(-30,30),life:4,s:R(8,15)});on('xB',()=>{toShop();party()});return}
  let a,b;if(y){a=`${p.name} came back`;b=`${who}'s home was not the right one, so ${p.name} came back to you. Look for the heart signs, and check what your pet needs.`;fx.no()}
  else if(m.good){a=`${p.name} will wait`;b=`${who} was a good match, but you can choose. ${p.name} will wait for the next visitor.`;fx.pop()}
@@ -364,24 +436,25 @@ function party(){if(!S.done&&SPECIES.every(s=>S.book[s.i]&&S.book[s.i].a)){S.don
 
 /* ==================== RUNNING THE GAME ==================== */
 function size(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);const z=cam.z;if(mode==='city')snapCam();if(z!==cam.z)for(const k in tiles)delete tiles[k]}
-function step(dt){t+=dt;if(tipT>0&&(tipT-=dt)<=0)$('tip').classList.add('off');if(mode==='city')stepCity(dt);else if(mode==='shop')stepShop(dt);else if(mode==='meet')stepMeet(dt);else stepBits(dt);if(bath&&bath.wig>0)bath.wig-=dt;if(dress&&dress.pop>0)dress.pop-=dt}
-function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(mode==='city')drawCity();else if(mode==='shop')drawShop();else if(mode==='bath')drawBath();else if(mode==='dress')drawDress();else if(mode==='meet')drawMeet()}
+function step(dt){t+=dt;if(tipT>0&&(tipT-=dt)<=0)$('tip').classList.add('off');if(mode==='city')stepCity(dt);else if(mode==='shop')stepShop(dt);else if(mode==='meet')stepMeet(dt);else if(mode==='vet')stepVet(dt);else stepBits(dt);if(bath&&bath.wig>0)bath.wig-=dt;if(dress&&dress.pop>0)dress.pop-=dt}
+function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(mode==='city')drawCity();else if(mode==='shop')drawShop();else if(mode==='bath')drawBath();else if(mode==='dress')drawDress();else if(mode==='meet')drawMeet();else if(mode==='store')drawStore();else if(mode==='vet')drawVet()}
 let last=0;function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(auto&&mode!=='title'){step(dt);draw()}requestAnimationFrame(frame)}
 cv.addEventListener('pointerdown',e=>{wake();if(isOpen())return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,city:mode==='city'};if(ptr.city)target={x:cam.x+ptr.x/cam.z,y:cam.y+ptr.y/cam.z};try{cv.setPointerCapture(e.pointerId)}catch(_){}
- if(mode==='shop'){for(const[p,x,y,w,h]of boxes.slice().reverse())if(e.clientX>x&&e.clientX<x+w&&e.clientY>y&&e.clientY<y+h){petCard(p);break}ptr=null}
- else if(mode==='bath'){bath.on=true;bath.x=e.clientX;bath.y=e.clientY;rub(e.clientX,e.clientY)}else if(mode==='dress'){dress.pop=.35;fx.call(SPECIES[dress.p.sp].kind)}});
+ if(mode==='bath'){bath.on=true;bath.x=e.clientX;bath.y=e.clientY;rub(e.clientX,e.clientY)}else if(mode==='dress'){dress.pop=.35;fx.call(SPECIES[dress.p.sp].kind)}});
+/* pets open on a full tap, so the same tap cannot also press a button on the card */
+cv.addEventListener('click',e=>{if(mode!=='shop'||isOpen())return;for(const[p,x,y,w,h]of boxes.slice().reverse())if(e.clientX>x&&e.clientX<x+w&&e.clientY>y&&e.clientY<y+h){petCard(p);break}});
 cv.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId)return;if(mode==='bath'&&bath.on){const x0=bath.x,y0=bath.y,n=C(Math.ceil(D(x0,y0,e.clientX,e.clientY)/28),1,14);for(let i=1;i<=n&&mode==='bath'&&!bath.done;i++)rub(x0+(e.clientX-x0)*i/n,y0+(e.clientY-y0)*i/n);bath.x=e.clientX;bath.y=e.clientY}ptr.x=e.clientX;ptr.y=e.clientY});
 const lift=e=>{if(ptr&&ptr.id===e.pointerId){ptr=null;if(bath)bath.on=false}};cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')btn('okB').click();return}if(e.key==='Escape'&&isOpen()&&$('card').querySelector('#xB')){btn('xB').click();return}if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;keys[e.code]=true;if(mode==='city'){if(/^Arrow|Space/.test(e.code))e.preventDefault();if(!e.repeat&&(e.code==='Space'||e.code==='KeyE'||e.code==='Enter'))act();if(!e.repeat&&e.code==='KeyT')toss()}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{keys={};ptr=null});
-$('act').onclick=act;$('treat').onclick=toss;$('bookB').onclick=()=>{wake();if(!isOpen()&&mode!=='meet')album()};$('snd').onclick=()=>{S.mute=!S.mute;save();hud();if(!S.mute){wake();fx.pop()}};
-$('veil').addEventListener('pointerdown',e=>{if(e.target===$('veil')&&$('card').querySelector('#xB')&&mode==='shop'&&!$('yB'))btn('xB').click()});
+$('act').onclick=act;$('treat').onclick=toss;$('map').onclick=()=>{wake();fx.tap();if(mode==='city'&&!isOpen())places()};$('bookB').onclick=()=>{wake();if(!isOpen()&&mode!=='meet')album()};$('snd').onclick=()=>{S.mute=!S.mute;save();hud();if(!S.mute){wake();fx.pop()}};
+$('veil').addEventListener('click',e=>{if(e.target===$('veil')&&$('card').querySelector('#xB')&&mode==='shop'&&!$('yB'))btn('xB').click()});
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S)save();if(ac)ac.suspend()}else if(ac&&!S.mute)ac.resume()});
 html($('home'),I.house);html($('bookB'),I.book);addEventListener('resize',size);
 S=read()||blank();const had=S.pets.length||Object.keys(S.book).length;hud();size();
-const need=['dogs0','cats0','zoo0','girl','build','props','acc','folk','shop','bath','dress','play'];let got=0;
+const need=['extra','vet','acc2','acc3','build2','goods','dogs0','cats0','zoo0','girl','build','props','acc','folk','shop','bath','dress','play'];let got=0;
 Promise.all(need.map(n=>load(n).then(()=>{got++;$('play').textContent='Loading '+Math.round(got/need.length*100)+'%'}))).then(()=>{$('play').textContent=had?'Keep playing':'Play';$('fresh').hidden=!had;$('play').onclick=()=>{wake();fx.yay();$('title').hidden=true;had&&S.pets.length?toShop():toCity()};
  $('fresh').onclick=()=>{const b=$('fresh');if(b.dataset.s){S={...blank(),mute:S.mute};save();$('title').hidden=true;toCity()}else{b.dataset.s=1;b.textContent='Tap again to erase everything'}}});
 requestAnimationFrame(frame);
-window.G={step,draw,get S(){return S},set S(v){S=v},get mode(){return mode},P,get strays(){return strays},get foll(){return foll},get meet(){return meet},get bath(){return bath},manual(){auto=false},rub,bathGeo,act,toss,toShop,toCity,toBath,toDress,toMeet,visit,petCard,album,buy,solid,setVisit(v){visitT=v},get near(){return near},DOOR,go(x,y){target={x,y}},spot};
+window.G={step,draw,get S(){return S},set S(v){S=v},get mode(){return mode},P,get strays(){return strays},get foll(){return foll},get meet(){return meet},get bath(){return bath},manual(){auto=false},rub,bathGeo,act,toss,toShop,toCity,toBath,toDress,toMeet,visit,petCard,album,solid,toStore,leave,travel,places,offer,get store(){return store},get litter(){return litter},get job(){return job},set jobT(v){jobT=v},askWalk,toVet,get vet(){return vet},setVisit(v){visitT=v},get near(){return near},DOOR,go(x,y){target={x,y}},spot};
 if('serviceWorker'in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
