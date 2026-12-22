@@ -14,7 +14,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#17333a;--cream:#fff6e0;--panel:#14474b;--deep:#0d3236;--pop:#ff6a3d;--trick:#ffd34f;--ok:#5cc489;--back:url(b0.jpg);--cards:url(k0.jpg);--norm:url(a0.webp);--puff:url(p0.webp)}
-.xmas{--panel:#7a1f2b;--deep:#4d121c;--pop:#e8453c;--trick:#ffd98a;--ok:#4fae74;--back:url(b1.jpg);--cards:url(k1.jpg);--norm:url(a1.webp);--puff:url(p1.webp)}
+.night{--back:url(n.jpg)}
+.xmas{--panel:#7a1f2b;--deep:#4d121c;--pop:#e8453c;--trick:#ffd98a;--ok:#4fae74;--back:url(d.jpg);--cards:url(k1.jpg);--norm:url(a1.webp);--puff:url(p1.webp)}
+.xmas.night{--back:url(b1.jpg)}
 *{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{font:700 17px/1.35 Nunito,system-ui,sans-serif;color:var(--cream);background:var(--deep);user-select:none;-webkit-user-select:none}
@@ -36,15 +38,20 @@ h1,h2,.big{font-family:Chango,Nunito,sans-serif;font-weight:400}
 @keyframes wob{25%{transform:translateX(-3px) rotate(-1.2deg)}75%{transform:translateX(3px) rotate(1.2deg)}}
 .on .in{animation:hop .8s ease-in-out infinite}.on .near .in,.near.on .in{animation:wob .22s linear infinite}
 @keyframes hop{50%{transform:translateY(-9px)}}
-.coat .body::after{content:"";position:absolute;inset:-4%;border-radius:50%;border:5px solid #ffffffd9;background:#a8f0ff3d}
-.gone .body{filter:grayscale(1) opacity(.55)}
+.cr.z{background-image:url(z0.webp);opacity:0}.posed .z{opacity:1}.posed .n,.posed .p{opacity:0}
+.ob{display:block;background:url(o0.webp) 0 0/300% 200% no-repeat;aspect-ratio:320/360}
+.body .ob{position:absolute;opacity:0;pointer-events:none}.safe{inset:-34% -26% auto;background-position:100% 0}.coat .safe{opacity:1}
+.soft{width:74%;left:13%;bottom:-24%;background-position:100% 100%}.gone .soft{opacity:1}.gone .in{transform:translateY(-9%)}
+#cart{position:absolute;left:1%;bottom:16%;height:46%;background-position:0 100%}.many #cart,.xmas #cart{display:none}@media(max-width:900px){#cart{display:none}}
+.party{position:absolute;z-index:6;width:min(60vh,460px);background-position:50% 0;transform:translate(-50%,-50%);animation:bo 1.3s ease-out forwards;pointer-events:none}
+.gone .n,.gone .p{filter:grayscale(.75) brightness(.92)}
 .tag{position:relative;z-index:2;width:min(100%,210px);background:var(--panel);border:3px solid transparent;border-radius:16px;padding:5px 10px 8px;text-align:center}
 .on .tag{border-color:var(--trick)}
 .tag b{display:flex;justify-content:space-between;gap:6px;font-weight:900;font-size:16px}.tag b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m{display:flex;gap:2px;margin-top:3px}.m i{flex:1;height:10px;border-radius:3px;background:#ffffff2e}.m i.lo{background:var(--ok)}.m i.mi{background:var(--trick)}.m i.hi{background:var(--pop)}
 #low{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #deck{width:84px;height:112px;border-radius:14px;overflow:hidden;background:var(--cream);box-shadow:4px 4px 0 var(--deep);display:grid;place-items:center}
-#deck .pic{width:80px;height:80px}
+#deck .pic{width:80px;height:80px}#deck .ob{width:84px;background-position:50% 100%}#deck .pic,.xmas #deck .ob{display:none}.xmas #deck .pic{display:block}
 #hand{display:flex;gap:9px;overflow-x:auto;min-height:128px;align-items:center;padding:3px;scrollbar-width:none}#hand p{opacity:.85}
 .pic{display:block;background:var(--cards) 0 0/400% 300% no-repeat;flex:none}
 .c{position:relative;flex:none;width:96px;height:120px;border-radius:14px;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 4px 7px;border:4px solid var(--trick);font-weight:900;line-height:1.02;font-size:13.5px;text-align:center}
@@ -67,6 +74,11 @@ body:not(.xmas) .fl{display:none}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .face{position:relative;width:min(230px,50vw);aspect-ratio:1;margin:0 auto}
 #menu{background:linear-gradient(color-mix(in srgb,var(--deep) 45%,transparent),color-mix(in srgb,var(--deep) 90%,transparent) 55%),var(--back) center/cover}
+#menu.home{background:linear-gradient(transparent 38%,var(--deep) 88%),url(m.jpg) center 30%/cover;align-items:end}.xmas #menu.home{background:linear-gradient(transparent 38%,var(--deep) 88%),var(--back) center/cover}
+#menu.home h1{color:var(--trick);text-shadow:0 5px 0 var(--deep),0 0 24px var(--deep)}
+.code{display:flex;gap:12px;justify-content:center;margin:14px 0 18px}.code b{font:400 clamp(44px,9vw,64px)/1.6 Chango,sans-serif;width:1.5em;border-radius:20px;background:var(--cream);color:var(--ink)}
+#code{width:min(330px,90%);height:92px;border:0;border-radius:24px;text-align:center;background:var(--cream);color:var(--ink);font:400 50px Chango,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+#who.open div{width:150px}#who .add{border:4px dashed #ffffff70;border-radius:26px;font-weight:900;padding:10px}.cup{width:150px;margin:0 auto -12px;background-position:0 0}#net{min-height:1.4em;font-size:18px;margin-bottom:12px}
 #menu h1{font-size:clamp(38px,7.4vw,70px);line-height:.95;margin-bottom:12px}
 .packs{display:flex;gap:12px;justify-content:center;margin-bottom:12px}
 .packs button{width:min(210px,44vw);height:92px;border-radius:20px;border:5px solid #ffffff40;background:center 60%/cover;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
@@ -86,7 +98,7 @@ body:not(.xmas) .fl{display:none}
 </head>
 <body>
 <main id="game">
- <div id="stage"><button class="ic" id="bq" aria-label="Menu">☰</button><div id="say" role="status" aria-live="polite"></div><button class="ic" id="bs" aria-label="Sound">🔊</button></div>
+ <div id="stage"><i class="ob" id="cart"></i><button class="ic" id="bq" aria-label="Menu">☰</button><div id="say" role="status" aria-live="polite"></div><button class="ic" id="bs" aria-label="Sound">🔊</button></div>
  <div id="low"><button id="deck" aria-label="Take a card"></button><div id="hand"></div><button class="big" id="bt">Take a card</button></div>
 </main>
 <div id="show"></div><div class="ov" id="menu"></div><div class="ov" id="ov" hidden></div>
@@ -100,7 +112,7 @@ const C={
  burp:[0,6,'Big burp','Frosty burp','You lose 4 fizz'],gift:[0,5,'Fizz gift','Present','Give 3 of your fizz to a friend'],
  crys:[0,4,'Magic ball','Magic bauble','See the next card. Keep it or toss it'],coat:[0,4,'Bubble coat','Winter coat','Blocks the next fizz'],
  swap:[0,3,'Belly swap','Bauble swap','Trade bellies with a friend'],straw:[0,4,'Long straw','Candy straw','A friend takes your card']};
-const KEYS=Object.keys(C),trick=k=>!!C[k][4],MAX=10,NAMES=['Zippy','Lemon','Bubbles','Prickle','Ginger','Barra','Ribbit','Pip'];
+const KEYS=Object.keys(C),trick=k=>!!C[k][4],MAX=10,NAMES=['Zippy','Bloop','Bubbles','Prickle','Ginger','Barra','Ribbit','Pip'];
 const shuf=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- rules, with no drawing, so they can be tested alone ---------- */
 let S=null;
@@ -137,71 +149,155 @@ function think(){const p=P(),h=k=>p.hand.indexOf(k),L=S.level,f=foes().sort((a,b
  if(h('burp')>=0)return[h('burp')];if(h('gift')>=0)return[h('gift'),top];
  if(h('straw')>=0)return[h('straw'),top];if(h('coat')>=0)return[h('coat')];if(h('crys')>=0)return[h('crys')];return null}
 function cpuCrystal(){const k=S.deck[S.deck.length-1];if(!trick(k)&&C[k][0]>1){toss();return true}P().safe=S.turns;return false}
-/* ---------- sound ---------- */
-let AC,mute=false,busy=true,run=0,speed=1;
+/* ---------- sound and music (all made here with code) ---------- */
+let AC,busy=true,run=0,speed=1;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('popping-critters-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('popping-critters-'+k,JSON.stringify(v))}catch{}}};
-function tone(f,t,d,type='sine',v=.16,to=f){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(v,n+.015);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d+.05)}
-const bell=(f,t)=>{tone(f,t,.7,'sine',.12);tone(f*2.76,t,.3,'sine',.05)};
-const sfx={fizz(n=1){tone(200,0,.16+n*.09,'triangle',.2,300+n*150)},trick(){set.pack?[1047,1319,1568].forEach((f,i)=>bell(f,i*.09)):[523,659,784].forEach((f,i)=>tone(f,i*.07,.15,'triangle'))},burp(){tone(130,0,.55,'sawtooth',.2,62);tone(95,.12,.5,'square',.1,50)},pop(){tone(1100,0,.09,'square',.22,120);tone(180,.04,.3,'triangle',.3,50);[784,988,1175].forEach((f,i)=>tone(f,.35+i*.08,.14))},win(){[523,523,659,784,659,784,1047].forEach((f,i)=>set.pack?bell(f*2,i*.14):tone(f,i*.14,.26,'triangle',.18))}};
+const set=Object.assign({pack:0,night:0,humans:1,total:3,level:1,kinds:[0,1,2,3],names:['','','',''],bots:0,music:1},store.get('set',{}));const keepSet=()=>store.set('set',set);
+let mute=store.get('mute',false);
+function tone(f,t,d,type='sine',v=.16,to=f){if(mute||!AC||t<0)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d+.05)}
+const bell=(f,t,v=.12)=>{tone(f,t,.8,'sine',v);tone(f*2.76,t,.3,'sine',v*.4)};
+const sfx={fizz(n=1){tone(200,0,.16+n*.09,'triangle',.2,300+n*150);for(let i=0;i<n+2;i++)tone(900+i*260,.05+i*.05,.05,'sine',.06)},trick(){set.pack?[1047,1319,1568].forEach((f,i)=>bell(f,i*.09)):[523,659,784].forEach((f,i)=>tone(f,i*.07,.15,'triangle'))},burp(){tone(130,0,.55,'sawtooth',.2,62);tone(95,.12,.5,'square',.1,50)},pop(){tone(1100,0,.09,'square',.22,120);tone(180,.04,.3,'triangle',.3,50);[784,988,1175].forEach((f,i)=>tone(f,.35+i*.08,.14))},win(){[523,523,659,784,659,784,1047].forEach((f,i)=>set.pack?bell(f*2,i*.14):tone(f,i*.14,.26,'triangle',.18))},squeak(){tone(620,0,.09,'triangle',.14,1150);tone(1150,.1,.08,'triangle',.1,800)}};
+/* tunes: chord roots with 8 half-beats each, and a small melody in scale steps (- is a rest) */
+const TUNES=[{bpm:126,ch:[[262,330,392],[220,262,330],[349,440,523],[392,494,587],[262,330,392],[349,440,523],[392,494,587],[262,330,392]],m:'4-2-0-24 5-4-2--- 7-7-5-3- 4-6-8-6- 4-2-4-7- 8-7-5--- 6-4-3-1- 0---7---'},{bpm:92,ch:[[220,262,330],[175,220,262],[262,330,392],[196,247,294],[220,262,330],[147,175,220],[165,208,247],[220,262,330]],m:'5-7-9--- 8-7-5--- 4-7-9--- 8-6-4--- 9-8-7-5- 8-5-3--- 6-4-2-4- 5-------'}];
+const SC=[262,294,330,349,392,440,494,523,587,659];let step=0,at=0;
+setInterval(()=>{if(!AC||AC.state!=='running'||mute||!set.music||document.hidden){at=0;return}const T=TUNES[set.pack],h=30/T.bpm,now=AC.currentTime;if(at<now)at=now+.08;
+ while(at<now+.35){const b=step>>3&7,i=step&7,t=at-now,c=T.ch[b],m=T.m.split(' ')[b][i];
+  if(set.pack){if(i%2===0)bell(c[i/2%3]*2,t,.022);if(m!=='-')bell(SC[m]*2,t,.05)}
+  else{if([0,3,4,6].includes(i))c.forEach((f,k)=>tone(f,t+k*.014,.17,'triangle',i?.026:.04));if(m!=='-')tone(SC[m]*2,t,.22,'triangle',.045);if(i===7&&b%2)tone(500,t,.08,'sine',.05,1300)}
+  step++;at+=h}},120);
 const wait=ms=>new Promise(r=>setTimeout(r,ms*speed));
+/* ---------- playing together: the person who starts the game runs it, and the others see it live ---------- */
+const PRE='popping-critters-fam-',net={on:0,host:0,me:0,code:'',cs:[],peer:null,c:null,st:''},TOK=store.get('tok','')||Math.random().toString(36).slice(2);store.set('tok',TOK);
+const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+const tell=(m,not)=>{if(net.host)net.cs.forEach(c=>{if(c!==not&&c.open)c.send(m)})};
+const netSay=t=>{net.st=t;const e=$('#net');if(e)e.textContent=t};
+function leave(){if(net.host)tell({bye:1});const p=net.peer;Object.assign(net,{on:0,host:0,me:0,code:'',cs:[],peer:null,c:null,st:''});if(p)setTimeout(()=>p.destroy(),250)}
+const freeKind=(k,used)=>{while(used.includes(k))k=(k+1)%8;return k};
+const lobby=()=>{const l=[{name:myName('Player 1'),kind:set.kinds[0]}];net.cs.filter(c=>c.hi).forEach(c=>l.push({name:c.name,kind:c.kind}));return l};
+const myName=d=>set.names[0]||d;
+async function host(){leave();net.on=net.host=1;const id=run;screen='host';menu();netSay('Getting your code...');
+ try{await loadPeer()}catch{netSay('This needs internet. Check your Wi-Fi and try again.');return}
+ const go=n=>{if(run!==id&&!net.host)return;const A='BCDFGHJKMPRSTWXZ',code=Array.from({length:4},()=>A[Math.random()*A.length|0]).join(''),p=net.peer=new Peer(PRE+code);
+  p.on('open',()=>{if(net.peer!==p)return;net.code=code;net.st='';if(screen==='host')menu()});p.on('connection',c=>{if(net.peer===p)greet(c)});p.on('disconnected',()=>{if(net.peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},1500)});
+  p.on('error',e=>{if(net.peer!==p)return;if(e.type==='unavailable-id'&&n<6){p.destroy();go(n+1)}else if(!net.code)netSay('I could not start the game. Check your Wi-Fi and try again.')})};go(0)}
+function greet(c){c.last=Date.now();c.on('data',d=>{c.last=Date.now();if(!d||typeof d!=='object')return;
+  if(d.hi){const nm=String(d.hi.name||'').slice(0,10)||'Friend',old=net.cs.find(x=>x!==c&&x.tok===d.hi.tok);if(old){old.gone=1;net.cs=net.cs.filter(x=>x!==old);try{old.close()}catch{}}
+   c.tok=String(d.hi.tok);
+   if(S&&screen==='game'){const i=S.pl.findIndex(p=>p.tok===c.tok);if(i<0){c.send({no:'That game already started. Wait for the next one.'});return}c.i=i;c.hi=1;S.pl[i].cpu=false;S.pl[i].remote=true;net.cs.push(c);c.send({v:view(i)});return}
+   if(net.cs.length>=3){c.send({no:'That game is full.'});return}
+   c.kind=freeKind((+d.hi.kind||0)%8,lobby().map(l=>l.kind));c.name=lobby().some(l=>l.name===nm)?nm.slice(0,8)+' 2':nm;c.hi=1;net.cs.push(c);sfx.squeak();lobbyOut();return}
+  if(!S||c.i===undefined)return;
+  if(d.ans&&c.wait){const w=c.wait;c.wait=null;w(d.ans);return}
+  const p=S.pl[c.i];if(S.cur!==c.i||busy||S.win>=0||p.auto)return void c.send({v:view(c.i)});
+  if(d.take)doTake();else if(Number.isInteger(d.play)&&p.hand[d.play]){const k=p.hand[d.play];if(needs(k)&&!foes().includes(d.t))return void c.send({v:view(c.i)});doPlay(d.play,needs(k)?d.t:undefined)}});
+ c.on('close',()=>drop(c));c.on('error',()=>drop(c))}
+function lobbyOut(){if(screen==='host')menu();const l=lobby();tell({l,pack:set.pack,night:set.night})}
+function drop(c){if(c.gone||!net.cs.includes(c))return;c.gone=1;net.cs=net.cs.filter(x=>x!==c);if(c.wait){c.wait('k');c.wait=null}
+ if(S&&screen==='game'&&c.i!==undefined){const p=S.pl[c.i];p.cpu=true;p.remote=false;if(S.win<0){say(`${p.name} lost the connection. The computer plays for now.`);if(S.cur===c.i&&!busy)turn()}}else lobbyOut()}
+setInterval(()=>{const now=Date.now();if(net.host)net.cs.slice().forEach(c=>{if(now-c.last>14000){try{c.close()}catch{}drop(c)}else if(c.open)c.send({ping:1})});else if(net.on&&net.c&&net.c.open){net.c.send({ping:1});if(now-net.c.last>14000)lost()}},3000);
+async function join(code,again=0){const id=++run;if(!again){leave();S=null}net.on=1;net.code=code;netSay(again?'Connecting again...':'Looking for the game...');try{await loadPeer()}catch{netSay('This needs internet. Check your Wi-Fi and try again.');return}
+ if(net.peer)net.peer.destroy();const p=net.peer=new Peer();let ok=0;const bad=t=>{if(net.peer!==p||ok)return;again?lost(again):(netSay(t),leaveQuiet())},to=setTimeout(()=>bad('I could not find that game. Check the code.'),12000);
+ p.on('error',e=>{clearTimeout(to);bad(e.type==='peer-unavailable'?'No game has that code. Check the letters.':'I could not connect. Check your Wi-Fi.')});
+ p.on('open',()=>{const c=net.c=p.connect(PRE+code,{reliable:true});c.last=Date.now();c.on('open',()=>{ok=1;clearTimeout(to);net.tries=0;c.send({hi:{tok:TOK,name:myName(NAMES[set.kinds[0]]),kind:set.kinds[0]}})});c.on('data',d=>{c.last=Date.now();if(net.c===c)hear(d)});c.on('close',()=>{if(net.c===c)lost()})})}
+function leaveQuiet(){const t=net.st;if(net.peer)net.peer.destroy();Object.assign(net,{on:0,peer:null,c:null});net.st=t}
+function lost(){if(!net.on||net.host)return;const code=net.code;net.c=null;net.tries=(net.tries||0)+1;if(net.tries>8){leave();S=null;ask('<h2>The game is not there anymore</h2><p>The person who started it may have closed it.</p><button class="big" data-v="1">OK</button>').then(home);return}busy=true;if(S){say('Lost the connection. Trying again...');draw()}else netSay('Trying again...');setTimeout(()=>{if(net.on&&!net.c)join(code,1)},2000)}
+let gid=0;
+function hear(d){if(d.no){netSay(d.no);const t=d.no;leave();net.st=t;screen='join';menu();return}
+ if(d.bye){leave();S=null;ask('<h2>The game is over</h2><p>The person who started it left.</p><button class="big" data-v="1">OK</button>').then(home);return}
+ if(d.l){S=null;net.st='';net.list=d.l;set.pack=d.pack;set.night=d.night;skin();$('#ov').hidden=true;screen='wait';menu();return}
+ if(d.v){const v=d.v,first=!S||gid!==v.gid;set.pack=v.pack;set.night=v.night;skin();net.me=v.me;S=v;busy=!v.ready;if(first){gid=v.gid;screen='game';$('#menu').hidden=true;$('#ov').hidden=true;build()}draw();if(mine())say(hint());return}
+ if(d.s)say(d.s);if(d.x)sfx[d.x]?.(d.a);if(d.r)reveal(d.r,d.ms);if(d.z&&S)pose(...d.z);if(d.p!==undefined&&S)popFx(d.p);
+ if(d.q)ask(crysHtml(d.q)).then(v=>net.c?.send({ans:v}));
+ if(d.w!==undefined&&S)ask(winHtml(d.w)+'<p>Wait here to play again.</p><button class="big alt" data-v="m">Leave</button>').then(()=>{leave();home()})}
+const view=i=>({gid:S.gid,pl:S.pl.map((p,j)=>({name:p.name,kind:p.kind,puff:p.puff,out:p.out,coat:p.coat,cpu:p.cpu,hand:j===i?p.hand:[]})),cur:S.cur,win:S.win,me:i,ready:!busy&&S.win<0&&S.cur===i,pack:set.pack,night:set.night});
 /* ---------- drawing ---------- */
-const pic=i=>`<i class="pic" style="background-position:${i%4*100/3}% ${(i/4|0)*50}%"></i>`,nm=k=>C[k][set.pack?3:2];
+const pic=i=>`<i class="pic" style="background-position:${i%4*100/3}% ${(i/4|0)*50}%"></i>`,nm=k=>C[k][set.pack?3:2],ob=c=>`<i class="ob ${c}"></i>`;
 const card=(k,tag='div',x='')=>`<${tag} class="c ${trick(k)?'':'f'}" ${x}>${trick(k)?'':`<em>+${C[k][0]}</em>`}${pic(KEYS.indexOf(k))}<span>${nm(k)}</span></${tag}>`;
-const cr=k=>{const p=`style="background-position:${k%4*100/3}% ${(k/4|0)*100}%"`;return`<div class="in"><i class="cr n" ${p}></i><i class="cr p" ${p}></i></div>`};
-const say=t=>{$('#say').textContent=t},people=()=>S.pl.filter(p=>!p.cpu),mine=()=>S&&!busy&&!P().cpu&&S.win<0;
-function build(){document.querySelectorAll('.pl').forEach(e=>e.remove());S.pl.forEach((p,i)=>{const d=document.createElement('div');d.className='pl';d.id='p'+i;d.innerHTML=`<div class="body">${cr(p.kind)}</div><div class="tag"></div>`;$('#stage').append(d)});$('#stage').classList.toggle('many',S.pl.length>2)}
-function draw(){S.pl.forEach((p,i)=>{const d=$('#p'+i),n=p.puff;d.className='pl'+(i===S.cur&&!p.out?' on':'')+(p.coat?' coat':'')+(p.out?' gone':'')+(n>=5&&!p.out?' fat':'')+(n>=8&&!p.out?' near':'');
- d.querySelector('.body').style.transform=p.out?'scale(.6)':`scale(${.66+n*(n>=5?.044:.036)},${.66+n*.036})`;
- d.querySelector('.tag').innerHTML=`<b><span>${esc(p.name)}</span><span>${p.out?'Popped':n}</span></b><div class="m" role="img" aria-label="Fizz ${n} of ${MAX}">${Array.from({length:MAX},(_,j)=>`<i class="${j<n&&!p.out?(j<4?'lo':j<7?'mi':'hi'):''}"></i>`).join('')}</div>`});
- const h=people(),me=!P().cpu?P():h.length===1?h[0]:null;
+const at4=(i)=>`background-position:${i%4*100/3}% ${(i/4|0)*100}%`,cr=(k,z)=>`<div class="in"><i class="cr n" style="${at4(k)}"></i><i class="cr p" style="${at4(k)}"></i>${k===0?`<i class="cr z" style="${at4(z||0)}"></i>`:''}</div>`;
+/* Zippy's feelings: 0 happy 1 sneaky 2 scared 3 sleepy 4 burp 5 pop 6 sad 7 winner. Used in the Classic pack */
+const face=(k,z,fat)=>`<div class="face${fat?' fat':''}${k===0&&!set.pack&&z!==undefined?' posed':''}">${cr(k,z)}</div>`,feel={};
+const say=t=>{$('#say').textContent=t},sayAll=t=>{say(t);tell({s:t})},fx=(x,a)=>{sfx[x](a);tell({x,a})};
+const people=()=>S.pl.filter(p=>!p.cpu),myTurn=()=>net.on?S.cur===net.me:!P().cpu,mine=()=>S&&!busy&&S.win<0&&myTurn();
+const hint=()=>P().puff>=8?'Uh-oh, very full! Got a trick to play?':net.on||people().length<2?'Your turn. Play tricks, then take a card.':`${P().name}, play tricks, then take a card.`;
+const who=(p,a,b)=>p.name==='You'?'You '+a:p.name+' '+b;
+function skin(){document.body.classList.toggle('xmas',!!set.pack);document.body.classList.toggle('night',!!set.night)}
+function build(){document.querySelectorAll('.pl').forEach(e=>e.remove());S.pl.forEach((p,i)=>{delete feel[i];const d=document.createElement('div');d.className='pl';d.id='p'+i;d.innerHTML=`<div class="body">${ob('soft')}${cr(p.kind)}${ob('safe')}</div><div class="tag"></div>`;$('#stage').append(d)});$('#stage').classList.toggle('many',S.pl.length>2);$('#deck').innerHTML=ob('')+pic(11)}
+function pose(i,z,ms){feel[i]=z;paintOne(S.pl[i],i);setTimeout(()=>{if(feel[i]===z){delete feel[i];if(S&&S.pl[i])paintOne(S.pl[i],i)}},ms)}
+const poseAll=(i,z,ms)=>{if(S.pl[i].kind===0){pose(i,z,ms*speed);tell({z:[i,z,ms*speed]})}};
+function paintOne(p,i){const d=$('#p'+i),n=p.puff,on=i===S.cur&&!p.out&&S.win<0;if(!d)return;let z=-1;
+ if(p.kind===0&&!set.pack)z=feel[i]??(S.win===i?7:p.out?6:n>=8?2:n<5?(on?0:3):-1);
+ d.className='pl'+(on?' on':'')+(p.coat?' coat':'')+(p.out?' gone':'')+(n>=5&&!p.out?' fat':'')+(n>=8&&!p.out?' near':'')+(z>=0?' posed':'');
+ if(z>=0)d.querySelector('.z').style.cssText=at4(z);
+ d.querySelector('.body').style.transform=p.out?'scale(.66)':`scale(${.66+n*(n>=5?.044:.036)},${.66+n*.036})`;
+ d.querySelector('.tag').innerHTML=`<b><span>${esc(p.name)}${net.on&&i===net.me?' (you)':''}</span><span>${p.out?'Popped':n}</span></b><div class="m" role="img" aria-label="Fizz ${n} of ${MAX}">${Array.from({length:MAX},(_,j)=>`<i class="${j<n&&!p.out?(j<4?'lo':j<7?'mi':'hi'):''}"></i>`).join('')}</div>`}
+function draw(){if(!S)return;S.pl.forEach(paintOne);
+ const h=people(),me=net.on?S.pl[net.me]:!P().cpu?P():h.length===1?h[0]:null;
  $('#hand').innerHTML=me&&me.hand.length?me.hand.map((k,i)=>card(k,'button',`data-i="${i}" ${mine()?'':'disabled'} aria-label="${nm(k)}: ${C[k][4]}"`)).join(''):`<p>${!me?'':me.out?'Your critter popped. Watch who wins!':'No trick cards right now.'}</p>`;
- $('#bt').disabled=$('#deck').disabled=!mine()}
-async function reveal(k,ms){$('#show').innerHTML=card(k);await wait(ms);$('#show').innerHTML=''}
+ $('#bt').disabled=$('#deck').disabled=!mine();if(net.host)net.cs.forEach(c=>{if(c.open&&c.i!==undefined)c.send({v:view(c.i)})})}
+async function reveal(k,ms){$('#show').innerHTML=card(k);const e=$('#show').firstChild;await new Promise(r=>setTimeout(r,ms));if($('#show').firstChild===e)$('#show').innerHTML=''}
+const revealAll=(k,ms)=>{tell({r:k,ms:ms*speed});return reveal(k,ms*speed)};
 function ask(html){return new Promise(r=>{const o=$('#ov');o.innerHTML=`<div class="box">${html}</div>`;o.hidden=false;o.onclick=e=>{const b=e.target.closest('[data-v]');if(b){o.hidden=true;o.onclick=null;r(b.dataset.v)}}})}
-async function pop(i){const s=$('#stage').getBoundingClientRect(),b=$('#p'+i+' .body').getBoundingClientRect(),x=b.left+b.width/2-s.left,y=b.top+b.height*.55-s.top;sfx.pop();
- const col=set.pack?['#e8453c','#4fae74','#fff','#ffd98a']:['#ff6a3d','#ffd34f','#5cc489','#6bc7f2','#fff'];
- for(let n=0;n<34;n++){const e=document.createElement('i'),a=Math.random()*6.3,d=90+Math.random()*230;e.className='bit';e.style.cssText=`left:${x}px;top:${y}px;background:${col[n%col.length]};--x:${Math.cos(a)*d}px;--yy:${Math.sin(a)*d}px`;$('#stage').append(e);setTimeout(()=>e.remove(),1200)}
- const w=document.createElement('b');w.className='boom';w.textContent='POP!';w.style.cssText=`left:${x}px;top:${y}px`;$('#stage').append(w);setTimeout(()=>w.remove(),1200);
- draw();say(`${S.pl[i].name} popped! Confetti everywhere!`);await wait(1700)}
-/* ---------- turns ---------- */
-async function turn(){const id=run,p=P(),hs=people().filter(q=>!q.out).length;busy=true;if(!hs&&speed===1)speed=.45;draw();
- if(!p.cpu){if(people().length>1){$('#hand').innerHTML='';say(`${p.name} is next.`);await ask(`<div class="face${p.puff>=5?' fat':''}">${cr(p.kind)}</div><h2>${esc(p.name)}'s turn</h2><p>Pass the screen to ${esc(p.name)}.</p><button class="big" data-v="1">I'm ready</button>`);if(id!==run)return}
-  busy=false;draw();say(p.puff>=8?'Uh-oh, very full! Got a trick to play?':p.name==='You'?'Your turn. Play tricks, then take a card.':`${p.name}, play tricks, then take a card.`);return}
- say(`${p.name} is thinking...`);await wait(850);
+const crysHtml=k=>`<h2>The next card</h2><div class="row" style="margin:14px 0 22px">${card(k)}</div><div class="row"><button class="big" data-v="k">Keep it on top</button><button class="big alt" data-v="t">Toss it away</button></div>`;
+const winHtml=i=>{const w=S.pl[i],me=net.on?i===net.me:w.name==='You';return`${ob('cup')}${face(w.kind,7)}<h2>${me?'You win!':esc(w.name)+' wins!'}</h2><p>The last critter who did not pop.</p>`};
+function popFx(i){const s=$('#stage').getBoundingClientRect(),b=$('#p'+i+' .body').getBoundingClientRect(),x=b.left+b.width/2-s.left,y=b.top+b.height*.55-s.top;
+ const col=set.pack?['#e8453c','#4fae74','#fff','#ffd98a']:['#ff6a3d','#ffd34f','#5cc489','#6bc7f2','#fff'],add=(t,c,css,txt='')=>{const e=document.createElement(t);e.className=c;e.style.cssText=`left:${x}px;top:${y}px;`+css;e.textContent=txt;$('#stage').append(e);setTimeout(()=>e.remove(),1300)};
+ for(let n=0;n<26;n++){const a=Math.random()*6.3,d=90+Math.random()*230;add('i','bit',`background:${col[n%col.length]};--x:${Math.cos(a)*d}px;--yy:${Math.sin(a)*d}px`)}add('i','ob party','');add('b','boom','','POP!')}
+async function pop(i){fx('pop');poseAll(i,5,1500);tell({p:i});popFx(i);draw();sayAll(`${S.pl[i].name} popped! Confetti everywhere!`);await wait(1900)}
+/* ---------- turns. Only the device that runs the game does these ---------- */
+async function turn(){const id=run,p=P(),hs=people().filter(q=>!q.out).length;busy=true;p.auto=p.cpu;if(!hs&&speed===1)speed=.45;draw();
+ if(!p.cpu){if(!net.on&&people().length>1){$('#hand').innerHTML='';say(`${p.name} is next.`);await ask(`${face(p.kind,0,p.puff>=5)}<h2>${esc(p.name)}'s turn</h2><p>Pass the screen to ${esc(p.name)}.</p><button class="big" data-v="1">I'm ready</button>`);if(id!==run)return}
+  busy=false;if(net.on)sayAll(`It is ${p.name}'s turn.`);draw();if(mine())say(hint());return}
+ sayAll(`${p.name} is thinking...`);await wait(850);
  while(id===run&&S.win<0){const a=think();if(!a){await doTake();return}if(await doPlay(a[0],a[1]))return;if(id!==run)return;await wait(350)}}
 function over(){return S.win>=0?finish():(next(),turn())}
-async function showTake(r){const p=S.pl[r.i],hid=trick(r.k)&&(p.cpu||r.i!==S.cur&&people().length>1);
- if(trick(r.k)){sfx.trick();say(hid?`${p.name} got a trick card!`:`${p.name} got a trick: ${C[r.k][4]}.`);hid?await wait(900):await reveal(r.k,1300)}
- else{sfx.fizz(C[r.k][0]);say(r.k==='shake'?`${nm(r.k)}! Everybody gets 1 fizz.`:r.block?`The coat blocked the ${nm(r.k)}!`:`${nm(r.k)}! ${p.name} +${C[r.k][0]} fizz.`);await reveal(r.k,1000)}
+async function showTake(r){const p=S.pl[r.i];
+ if(trick(r.k)){fx('trick');const t=who(p,'got','got')+' a trick card!',full=`${nm(r.k)}! ${C[r.k][4]}.`,c=net.cs.find(c=>c.i===r.i),own=net.on?r.i===net.me:!p.cpu&&(people().length<2||r.i===S.cur);
+  say(own?full:t);tell({s:t},c);if(c?.open)c.send({s:full,r:r.k,ms:1300*speed});if(own)reveal(r.k,1300*speed);await wait(own||c?1300:900)}
+ else{fx('fizz',C[r.k][0]);sayAll(r.k==='shake'?`${nm(r.k)}! Everybody gets 1 fizz.`:r.block?`The coat blocked the ${nm(r.k)}!`:`${nm(r.k)}! ${p.name} +${C[r.k][0]} fizz.`);await revealAll(r.k,1000)}
  if(r.pop<0){draw();await wait(500)}}
 async function doTake(){const id=run;busy=true;$('#bt').disabled=true;const r=take();await showTake(r);if(id!==run)return;if(r.pop>=0){await pop(r.pop);if(id!==run)return}over()}
-async function doPlay(h,t){const id=run,p=P(),k=p.hand[h];busy=true;
- if(needs(k)&&t===undefined){const f=foes();if(f.length===1)t=f[0];else{const v=await ask(`<h2>${nm(k)}</h2><p>${C[k][4]}. Who do you pick?</p><div class="row">${f.map(i=>`<button class="pick" data-v="${i}"><div class="face${S.pl[i].puff>=5?' fat':''}">${cr(S.pl[i].kind)}</div>${esc(S.pl[i].name)}: ${S.pl[i].puff}</button>`).join('')}</div><br><button class="big alt" data-v="x">Go back</button>`);if(id!==run)return true;if(v==='x'){busy=false;draw();return false}t=+v}}
- const r=play(h,t),q=t===undefined?null:S.pl[t];k==='burp'?sfx.burp():sfx.trick();
- say({burp:`BUUURP! ${p.name} lost ${r.n} fizz.`,coat:`${p.name} put on a coat. The next fizz is blocked.`,gift:`${p.name} gave ${r.n} fizz to ${q?.name}!`,swap:`${p.name} and ${q?.name} traded bellies!`,crys:`${p.name} looks at the next card...`,straw:`${q?.name} has to take the card!`}[k]);
- await reveal(k,1050);if(id!==run)return true;if(k!=='straw'&&r.pop<0)draw();
+async function doPlay(h,t){const id=run,p=P(),me=S.cur,k=p.hand[h];busy=true;const r=play(h,t),q=t===undefined?null:S.pl[t];fx(k==='burp'?'burp':'trick');poseAll(me,k==='burp'?4:1,1500);
+ sayAll({burp:`BUUURP! ${who(p,'lost','lost')} ${r.n} fizz.`,coat:`${who(p,'put','put')} on a coat. The next fizz is blocked.`,gift:`${who(p,'gave','gave')} ${r.n} fizz to ${q?.name}!`,swap:`${p.name} and ${q?.name} traded bellies!`,crys:`${who(p,'look','looks')} at the next card...`,straw:`${who(q||p,'have','has')} to take the card!`}[k]);
+ await revealAll(k,1050);if(id!==run)return true;if(k!=='straw'&&r.pop<0)draw();
  if(r.pop>=0){await pop(r.pop);if(id!==run)return true;if(S.win>=0){finish();return true}}
- if(k==='crys'){if(p.cpu){say(cpuCrystal()?`${p.name} tossed the card away.`:`${p.name} likes the next card.`);await wait(800)}
-  else{const n=S.deck[S.deck.length-1],v=await ask(`<h2>The next card</h2><div class="row" style="margin:14px 0 22px">${card(n)}</div><div class="row"><button class="big" data-v="k">Keep it on top</button><button class="big alt" data-v="t">Toss it away</button></div>`);if(id!==run)return true;if(v==='t')toss()}}
+ if(k==='crys'){if(p.cpu){sayAll(cpuCrystal()?`${p.name} tossed the card away.`:`${p.name} likes the next card.`);await wait(800)}
+  else{const n=S.deck[S.deck.length-1],c=net.cs.find(c=>c.i===me),v=await(c?new Promise(r=>{c.wait=r;c.send({q:n})}):ask(crysHtml(n)));if(id!==run)return true;if(v==='t')toss();if(net.on)sayAll(v==='t'?`${p.name} tossed the card away.`:`${p.name} kept the card.`)}}
  if(k==='straw'){await showTake(r.took);if(id!==run)return true;if(r.took.pop>=0){await pop(r.took.pop);if(id!==run)return true}over();return true}
- if(!p.cpu){busy=false;draw()}return false}
-async function finish(){const w=S.pl[S.win];busy=true;speed=speed===.45?1:speed;draw();sfx.win();say(`${w.name} ${w.name==='You'?'win':'wins'}!`);
- const v=await ask(`<div class="face">${cr(w.kind)}</div><h2>${esc(w.name)} ${w.name==='You'?'win':'wins'}!</h2><p>The last critter who did not pop.</p><div class="row"><button class="big" data-v="a">Play again</button><button class="big alt" data-v="m">Menu</button></div>`);v==='a'?start():menu()}
-/* ---------- menu ---------- */
-const set=Object.assign({pack:0,humans:1,total:3,level:1,kinds:[0,1,2,3],names:['','','','']},store.get('set',{}));
-const skin=()=>document.body.classList.toggle('xmas',!!set.pack);
-function menu(){run++;busy=true;if(speed===.45)speed=1;$('#ov').hidden=true;$('#show').innerHTML='';set.total=Math.max(set.total,set.humans,2);skin();
- const seg=(l,k,o)=>`<div class="seg" role="group" aria-label="${l}"><span>${l}</span>${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${set[k]===v}">${t}</button>`).join('')}</div>`;
- $('#menu').innerHTML=`<div class="box"><h1>Popping Critters</h1><div class="packs" role="group" aria-label="Theme pack">${['Classic','Christmas'].map((n,i)=>`<button data-k="pack" data-v="${i}" aria-pressed="${set.pack===i}" style="background-image:url(b${i}.jpg)"><span>${n}</span></button>`).join('')}</div>
- ${seg('People','humans',[[1,1],[2,2],[3,3],[4,4]])}${seg('All players','total',[[2,2],[3,3],[4,4]].filter(x=>x[0]>=set.humans))}${set.total>set.humans?seg('Computer','level',[[0,'Easy'],[1,'Medium'],[2,'Smart']]):''}
- <div id="who">${set.kinds.slice(0,set.total).map((k,i)=>`<div><button data-c="${i}" aria-label="Change critter ${i+1}">${cr(k)}</button>${i<set.humans?`<input data-n="${i}" maxlength="10" aria-label="Name of player ${i+1}" placeholder="${set.humans===1?'You':'Player '+(i+1)}" value="${esc(set.names[i]||'')}">`:`<b>${NAMES[k]}</b>`}</div>`).join('')}</div><p>Tap a critter to change it.</p>
- <div class="row"><button class="big" id="go">Play</button><button class="big alt" id="how">How to play</button></div><a class="link" href="../">Back to Game Center</a></div>`;$('#menu').hidden=false}
+ if(!p.auto){if(p.cpu){turn();return true}busy=false;draw();if(mine())say(hint())}return false}
+async function finish(){const id=run,w=S.win;busy=true;if(speed===.45)speed=1;draw();fx('win');sayAll(`${who(S.pl[w],'win','wins')}!`);tell({w});
+ const v=await ask(winHtml(w)+`<div class="row"><button class="big" data-v="a">Play again</button><button class="big alt" data-v="m">Menu</button></div>`);if(id!==run)return;if(v==='a')net.host?startNet():start();else{leave();home()}}
+/* what a tap does on this device */
+async function tapCard(h){const id=run,k=S.pl[S.cur].hand[h];busy=true;let t;
+ if(needs(k)){const f=foes();t=f[0];if(f.length>1){const v=await ask(`<h2>${nm(k)}</h2><p>${C[k][4]}. Who do you pick?</p><div class="row">${f.map(i=>`<button class="pick" data-v="${i}">${face(S.pl[i].kind,undefined,S.pl[i].puff>=5)}${esc(S.pl[i].name)}: ${S.pl[i].puff}</button>`).join('')}</div><br><button class="big alt" data-v="x">Go back</button>`);if(id!==run||!S)return;if(v==='x'){busy=false;draw();return}t=+v}}
+ if(net.on&&!net.host){draw();net.c?.send({play:h,t})}else doPlay(h,t)}
+function tapTake(){if(!mine())return;if(net.on&&!net.host){busy=true;draw();net.c?.send({take:1})}else doTake()}
+/* ---------- start pages ---------- */
+let screen='home';
+const seg=(l,k,o)=>`<div class="seg" role="group" aria-label="${l}"><span>${l}</span>${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${set[k]===v}">${t}</button>`).join('')}</div>`;
+const packs=()=>`<div class="packs" role="group" aria-label="Theme pack">${['Classic','Christmas'].map((n,i)=>`<button data-k="pack" data-v="${i}" aria-pressed="${set.pack===i}" style="background-image:url(b${i}.jpg)"><span>${n}</span></button>`).join('')}</div>${seg('Sky','night',[[0,'Day'],[1,'Night']])}`;
+const meCard=()=>`<div id="who"><div><button data-c="0" aria-label="Change my critter">${cr(set.kinds[0])}</button><input data-n="0" maxlength="10" aria-label="My name" placeholder="My name" value="${esc(set.names[0]||'')}"></div></div><p>Tap your critter to change it.</p>`;
+const crowd=(l,x='')=>`<div id="who">${l.map(p=>`<div>${`<button disabled>${cr(p.kind)}</button>`}<b>${esc(p.name)}</b></div>`).join('')}${x}</div>`;
+function home(){screen='home';S=null;menu()}
+function menu(){if(screen!=='host'&&screen!=='wait')run++;busy=true;if(speed===.45)speed=1;$('#show').innerHTML='';skin();const M=$('#menu');M.className='ov '+(screen==='home'?'home':'');
+ const back='<button class="link" data-go="home">Back</button>',net_=`<p id="net" role="status">${esc(net.st)}</p>`;
+ M.innerHTML=`<div class="box">`+({
+ home:()=>`<h1>Popping Critters</h1>${packs()}<div class="row" style="margin-top:14px"><button class="big" data-go="here">Play here</button><button class="big" data-go="together">Play together</button><button class="big alt" data-go="how">How to play</button></div><a class="link" href="../">Back to Game Center</a>`,
+ here:()=>{set.total=Math.max(set.total,set.humans,2);return`<h2>Play on this screen</h2>${seg('People','humans',[[1,1],[2,2],[3,3],[4,4]])}${seg('All players','total',[[2,2],[3,3],[4,4]].filter(x=>x[0]>=set.humans))}${set.total>set.humans?seg('Computer','level',[[0,'Easy'],[1,'Medium'],[2,'Smart']]):''}
+ <div id="who">${set.kinds.slice(0,set.total).map((k,i)=>`<div><button data-c="${i}" aria-label="Change critter ${i+1}">${cr(k)}</button>${i<set.humans?`<input data-n="${i}" maxlength="10" aria-label="Name of player ${i+1}" placeholder="${set.humans===1?'You':'Player '+(i+1)}" value="${esc(set.names[i]||'')}">`:`<b>${NAMES[k]}</b>`}</div>`).join('')}</div><p>Tap a critter to change it.</p><button class="big" data-go="start">Play</button><br>${back}`},
+ together:()=>`<h2>Play together</h2><p>Everyone uses their own iPad, iPhone or Mac.</p>${meCard()}<div class="row"><button class="big" data-go="host">Start a new game</button><button class="big alt" data-go="join">Join with a code</button></div>${back}`,
+ host:()=>`<h2>Play together</h2>${net.code?`<p>Tell your family to tap Join with a code, and type this:</p><div class="code">${[...net.code].map(c=>`<b>${c}</b>`).join('')}</div>`:''}${net_}${crowd(lobby(),Array.from({length:Math.min(set.bots,3-net.cs.length)},()=>'<div class="add">Computer player</div>').join(''))}${seg('Computers','bots',[[0,'None'],[1,1],[2,2]])}<button class="big" data-go="startnet" ${net.cs.length+set.bots?'':'disabled'}>Start the game</button><br>${back}`,
+ join:()=>`<h2>Type the code</h2><p>Look at the screen of the person who started.</p><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code">${net_}<button class="big" data-go="joinnow">Join</button><br>${back}`,
+ wait:()=>`<h2>You are in!</h2><p>Wait for ${esc(net.list?.[0]?.name||'the first player')} to start the game.</p>${crowd(net.list||[])}${net_}${back}`}[screen])()+'</div>';M.hidden=false}
+function tapGo(g){if(g==='how')return help();if(g==='start')return start();if(g==='host')return host();if(g==='startnet')return startNet();
+ if(g==='joinnow'){const c=$('#code').value.toUpperCase().replace(/[^A-Z]/g,'');return c.length===4?join(c):netSay('The code has 4 letters.')}
+ if(g==='home'&&net.on)leave();net.st='';screen=g;menu();if(g==='join')$('#code').focus()}
+const wake=async()=>{try{await navigator.wakeLock?.request('screen')}catch{}};
 $('#menu').onclick=async e=>{const b=e.target.closest('button');if(!b)return;AC||=new(window.AudioContext||window.webkitAudioContext)();AC.resume();
- if(b.dataset.k){set[b.dataset.k]=+b.dataset.v;store.set('set',set);menu()}
- else if(b.dataset.c){const i=+b.dataset.c;do set.kinds[i]=(set.kinds[i]+1)%8;while(set.kinds.slice(0,set.total).some((k,j)=>j!==i&&k===set.kinds[i]));store.set('set',set);menu()}
- else if(b.id==='how')await help();
- else if(b.id==='go'){if(!store.get('seen',0)){store.set('seen',1);await help()}start()}};
-$('#menu').oninput=e=>{if(e.target.dataset.n){set.names[+e.target.dataset.n]=e.target.value.trim();store.set('set',set)}};
+ if(b.dataset.go){if((b.dataset.go==='start'||b.dataset.go==='startnet')&&!store.get('seen',0)){store.set('seen',1);await help()}tapGo(b.dataset.go)}
+ else if(b.dataset.k){const k=b.dataset.k;set[k]=+b.dataset.v;if(k==='pack'){set.night=set.pack;step=0}keepSet();menu();if(net.host)lobbyOut()}
+ else if(b.dataset.c){const i=+b.dataset.c,n=screen==='here'?set.total:1;sfx.squeak();do set.kinds[i]=(set.kinds[i]+1)%8;while(set.kinds.slice(0,n).some((k,j)=>j!==i&&k===set.kinds[i]));keepSet();menu()}};
+$('#menu').oninput=e=>{if(e.target.dataset.n){set.names[+e.target.dataset.n]=e.target.value.trim();keepSet()}};
+$('#menu').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='code')tapGo('joinnow')};
 const help=()=>ask(`<h2>How to play</h2><ul class="how">
 <li>${pic(1)}<span><b>Take one card each turn.</b> Fizzy snacks make your critter puff up.</span></li>
 <li>${pic(3)}<span><b>10 fizz makes your critter pop!</b> Then you are out.</span></li>
@@ -209,15 +305,15 @@ const help=()=>ask(`<h2>How to play</h2><ul class="how">
 <li>${pic(5)}<span><b>Yellow cards are tricks.</b> Play as many as you want before you take a card.</span></li>
 <li>${pic(6)}<span><b>Some tricks go on a friend.</b> Give them your fizz, trade bellies, or make them take your card.</span></li></ul>
 <p>The last critter who did not pop wins.</p><button class="big" data-v="1">Got it</button>`);
-function start(){run++;if(speed===.45)speed=1;$('#menu').hidden=true;$('#ov').hidden=true;
- /* two players can't have the same critter */
- set.kinds.forEach((k,i)=>{while(set.kinds.slice(0,i).includes(set.kinds[i]))set.kinds[i]=(set.kinds[i]+1)%8});
- S=newGame(set.kinds.slice(0,set.total).map((k,i)=>({kind:k,cpu:i>=set.humans,name:i<set.humans?set.names[i]||(set.humans===1?'You':'Player '+(i+1)):NAMES[k]})),set.level);build();turn()}
-$('#deck').innerHTML=pic(11);$('#bt').onclick=$('#deck').onclick=()=>mine()&&doTake();
-$('#hand').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&mine())doPlay(+b.dataset.i)};
+function begin(pl){run++;if(speed===.45)speed=1;screen='game';$('#menu').hidden=true;$('#ov').hidden=true;$('#show').innerHTML='';S=newGame(pl,set.level);S.gid=Math.random();skin();build();wake();turn()}
+function start(){set.kinds.forEach((k,i)=>{set.kinds[i]=freeKind(k,set.kinds.slice(0,i))});begin(set.kinds.slice(0,set.total).map((k,i)=>({kind:k,cpu:i>=set.humans,name:i<set.humans?set.names[i]||(set.humans===1?'You':'Player '+(i+1)):NAMES[k]})))}
+function startNet(){const l=lobby().map(p=>({...p,cpu:false})),cs=net.cs.filter(c=>c.hi);cs.forEach((c,i)=>{c.i=i+1;l[i+1].remote=true;l[i+1].tok=c.tok});if(l.length+set.bots<2)return;for(let i=0;i<set.bots&&l.length<4;i++){const k=freeKind(Math.random()*8|0,l.map(p=>p.kind));l.push({kind:k,cpu:true,name:NAMES[k]})}net.me=0;begin(l)}
+$('#bt').onclick=$('#deck').onclick=tapTake;
+$('#hand').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&mine())tapCard(+b.dataset.i)};
 for(let i=0;i<22;i++){const f=document.createElement('i');f.className='fl';f.style.cssText=`left:${i*4.6}%;animation-duration:${6+i*7%6}s;animation-delay:-${i*3%11}s;scale:${.5+i%3*.3}`;$('#stage').append(f)}
-mute=store.get('mute',false);const ms=()=>{$('#bs').textContent=mute?'🔇':'🔊'};ms();$('#bs').onclick=()=>{mute=!mute;store.set('mute',mute);ms()};
-$('#bq').onclick=async()=>{if(!$('#ov').hidden)return;const v=await ask('<h2>Leave this game?</h2><p>You will start a new game next time.</p><div class="row"><button class="big" data-v="n">Keep playing</button><button class="big alt" data-v="y">Menu</button></div>');if(v==='y')menu()};
+const ms=()=>{$('#bs').textContent=mute?'🔇':'🔊'};ms();$('#bs').onclick=()=>{mute=!mute;store.set('mute',mute);ms()};
+$('#bq').onclick=async()=>{if(!$('#ov').hidden)return;const v=await ask(`<h2>Pause</h2><p>${net.on?'If you leave, the others keep the game only if you did not start it.':'If you leave, this game ends.'}</p><div class="row"><button class="big" data-v="n">Keep playing</button><button class="big alt" data-v="s">Music: ${set.music?'on':'off'}</button><button class="big alt" data-v="y">Leave</button></div>`);if(v==='s'){set.music=+!set.music;keepSet();$('#bq').click()}if(v==='y'){leave();home()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)wake()});
 menu();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script>
