@@ -23,6 +23,9 @@ button:disabled{opacity:.45;cursor:default}
 .st{font-weight:700;font-size:17px;white-space:nowrap}.st small{font-size:13px;font-weight:500;opacity:.85}
 #sp{display:flex;gap:4px}#sp button{background:#5b3861;color:var(--paper);padding:4px 11px;min-width:44px}#sp button[aria-pressed=true]{background:var(--paper);color:var(--plum)}
 #goal{flex-basis:100%;font-size:14px;display:flex;gap:4px 14px;flex-wrap:wrap}#goal b{font-weight:700}#goal .ok{color:#a9ecc9}
+.pg{width:120px;height:12px;border-radius:6px;background:#5b3861;overflow:hidden;align-self:center}.pg i{display:block;height:100%;background:#ffd85c}
+.new{display:flex;gap:12px;align-items:center;margin:10px 0}.new img{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:#f1dfd5}.new p{margin:0}.lock{margin:0;width:100%;opacity:.8}
+#nm{font:inherit;font-weight:700;font-size:18px;width:100%;min-height:48px;border:3px solid var(--plum);border-radius:12px;padding:6px 12px;background:#fff;color:var(--plum);user-select:text;-webkit-user-select:text}
 #side{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:grid;gap:6px}
 #side button{width:48px;height:48px;padding:0;background:var(--paper);font-size:14px;line-height:1}
 #side button[aria-pressed=true]{background:var(--teal);color:#fff}
@@ -48,7 +51,7 @@ button:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
 </style>
 <canvas id="c" aria-label="Your tower"></canvas>
-<header id="top"><a id="gc" href="../" hidden>Game Center</a><h1>Pipwick Tower</h1>
+<header id="top"><a id="gc" href="../" hidden>Game Center</a><h1 id="ttl">Pipwick Tower</h1>
 <span class="st"><span id="mon">0</span> <small>coins</small></span><span class="st"><span id="pop">0</span> <small>Pips</small></span><span class="st"><span id="moo">0</span>% <small>happy</small></span><span class="st" id="clk"></span>
 <span id="sp"></span><div id="goal"></div></header>
 <div id="side"><button id="al">All good</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="mv" aria-pressed="false">Mood</button><button id="un">Undo</button><button id="sn" aria-pressed="false">Sound</button><button id="hp">Help</button></div>
@@ -59,26 +62,30 @@ button:disabled{opacity:.45;cursor:default}
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
-const CW=48,FH=60,COLS=12,W=COLS*CW,HOUR=6.25,KEY='pipwick-tower-2';
+const CW=48,FH=60,COLS=12,W=COLS*CW,HOUR=6.25,KEY='pipwick-tower-3';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- rooms and goals ---------- */
 const K={
- lift:{n:'Elevator',w:1,cost:1200,at:0,d:'Carries Pips up and down. Tap higher in the same column to make it taller.'},
- fast:{n:'Express',w:1,cost:5000,at:2,d:'A very fast elevator. It only stops at the lobby and floors 6, 12, 18 and 24.'},
- steps:{n:'Stairs',w:1,cost:400,at:0,pips:0,d:'Goes down to the floor below. Pips take stairs for trips of 3 floors or less.'},
+ zap:{n:'Remodel',w:1,cost:0,at:0,pips:0,d:'Tap a room to clear it. You get half your coins back.'},
+ steps:{n:'Stairs',w:1,cost:300,at:0,pips:0,d:'Goes down to the floor below. Good for 3 floors or less.'},
  nook:{n:'Nook',w:2,cost:900,at:0,pips:2,who:'home',d:'Two Pips live here and pay rent each morning. They like quiet.'},
- shop:{n:'Workshop',w:3,cost:2400,at:0,pips:4,who:'work',loud:1,d:'Four Pips come to work each day. It is loud.'},
- food:{n:'Noodle bar',w:2,cost:1800,at:0,pips:0,d:'Workers eat lunch here and visitors stop by.'},
- yard:{n:'Garden',w:2,cost:700,at:0,pips:0,d:'Makes rooms close by on the same floor happier.'},
- inn:{n:'Guest room',w:1,cost:1300,at:1,pips:1,who:'guest',d:'One guest sleeps here and pays in the morning. Guests like quiet.'},
- mop:{n:'Mop room',w:1,cost:900,at:1,pips:0,d:'Keeps 12 rooms clean. Dusty rooms make Pips sad.'},
- play:{n:'Game hall',w:3,cost:4000,at:2,pips:0,loud:1,d:'Pips love to play here at night. It is loud.'},
- port:{n:'Skyport',w:6,cost:40000,at:3,pips:0,d:'Build it on floor 24 or higher. It needs 6 spaces side by side.'}};
-const GOALS=[{name:'Mist',top:6,pips:20,floor:3,mood:0},{name:'Cloud',top:12,pips:50,floor:8,mood:55},{name:'Blue sky',top:18,pips:100,floor:14,mood:60},{name:'Starlight',top:26,port:1}];
+ yard:{n:'Garden',w:2,cost:700,at:4,pips:0,d:'Makes rooms close by on the same floor happier.'},
+ food:{n:'Noodle bar',w:2,cost:1500,at:8,pips:0,d:'Workers eat lunch here and visitors stop by.'},
+ shop:{n:'Workshop',w:3,cost:2200,at:14,pips:4,who:'work',loud:1,d:'Four Pips come to work each day. It is loud.'},
+ esc:{n:'Escalator',w:1,cost:900,at:18,pips:0,d:'Faster than stairs. Tap your stairs to upgrade them.'},
+ lift:{n:'Elevator',w:1,cost:1200,at:24,d:'Carries Pips up and down. You can put it where stairs are. Tap higher to make it taller.'},
+ inn:{n:'Guest room',w:1,cost:1300,at:36,pips:1,who:'guest',d:'One guest sleeps here and pays in the morning. Guests like quiet.'},
+ mop:{n:'Mop room',w:1,cost:900,at:44,pips:0,d:'Keeps 12 rooms clean. Dusty rooms make Pips sad.'},
+ play:{n:'Game hall',w:3,cost:4000,at:80,pips:0,loud:1,d:'Pips love to play here at night. It is loud.'},
+ fast:{n:'Express',w:1,cost:5000,at:115,d:'A very fast elevator. It only stops at the lobby and floors 6, 12, 18 and 24.'},
+ port:{n:'Skyport',w:6,cost:40000,at:160,pips:0,d:'Build it on floor 24 or higher. It needs 6 spaces side by side.'}};
+const UP={car2:52,speed:66,big:95,car4:135};
+const STEPS=[{p:4,k:'yard'},{p:8,k:'food'},{p:14,k:'shop'},{p:18,k:'esc'},{p:24,k:'lift',top:7},{p:36,k:'inn'},{p:44,k:'mop'},{p:52,n:'Second elevator car',d:'Tap an elevator to add another car.',top:12},{p:66,n:'Faster elevators',d:'Tap an elevator to make it go faster.'},{p:80,k:'play'},{p:95,n:'Bigger elevator cars',d:'Tap an elevator to fit more Pips in each car.',top:18},{p:115,k:'fast'},{p:135,n:'Four elevator cars',d:'Each elevator can now have up to 4 cars.',top:26},{p:160,k:'port'}];
+const sname=g=>g.k?K[g.k].n:g.n,has=n=>S.peak>=n,maxTop=()=>STEPS.reduce((a,g)=>g.top&&S.un>STEPS.indexOf(g)?g.top:a,3);
 /* ---------- state ---------- */
 let S,pips=[],tool=null,sel=null,moodView=false,hover=null,speed=1,hist=[],coins=[],snd=false,nextId=1;
 const isLift=k=>k==='lift'||k==='fast';
-const fresh=()=>({m:9000,t:6.5,stage:0,won:0,rooms:[],lifts:[],ev:null,worst:null,m0:9000});
+const fresh=()=>({m:3500,t:8,un:0,peak:0,name:'',won:0,rooms:[],lifts:[],ev:null,worst:null,m0:3500});
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const room=id=>S.rooms.find(r=>r.id===id);
 const mkRoom=(k,c,f)=>{const r={id:nextId++,k,c,f,gone:0,made:0};S.rooms.push(r);return r};
@@ -89,40 +96,54 @@ const cell=(c,f)=>f===0?'lobby':grid.get(f*100+c);
 function regrid(){grid=new Map();for(const r of S.rooms)for(let i=0;i<K[r.k].w;i++)grid.set(r.f*100+r.c+i,r);for(const l of S.lifts)for(let f=1;f<=l.top;f++)grid.set(f*100+l.c,l)}
 const topFloor=()=>S.rooms.reduce((a,r)=>Math.max(a,r.f),0);
 const stops=(l,f)=>f<=l.top&&(!l.fast||f%6===0);
-const stairAt=(f,x)=>S.rooms.filter(r=>r.k==='steps'&&r.f===f).sort((a,b)=>Math.abs(a.c*CW-x)-Math.abs(b.c*CW-x))[0];
-const reach=f=>{if(f===0||S.lifts.some(l=>stops(l,f)))return true;if(f>3)return false;for(let i=1;i<=f;i++)if(!stairAt(i,0))return false;return true};
+const isStep=r=>r&&(r.k==='steps'||r.k==='esc'),sw=r=>r.k==='esc'?.5:1;
+const stairAt=(f,x)=>S.rooms.filter(r=>isStep(r)&&r.f===f).sort((a,b)=>Math.abs(a.c*CW-x)-(a.k==='esc'?90:0)-Math.abs(b.c*CW-x)+(b.k==='esc'?90:0))[0];
+const reach=f=>{if(f===0||S.lifts.some(l=>stops(l,f)))return true;let t=0;for(let i=1;i<=f;i++){const a=S.rooms.filter(r=>isStep(r)&&r.f===i);if(!a.length)return false;t+=Math.min(...a.map(sw))}return t<=3};
 const liftIn=(k,c)=>S.lifts.find(l=>l.c===c&&!!l.fast===(k==='fast'));
-const cost=(k,c,f)=>{if(!isLift(k))return K[k].cost;const l=liftIn(k,c),e=k==='fast'?200:150;return l?Math.max(0,f-l.top)*e:K[k].cost+f*e};
+const cost=(k,c,f)=>{if(k==='esc'&&isStep(cell(c,f)))return 600;if(!isLift(k))return K[k].cost;const l=liftIn(k,c),e=k==='fast'?200:150;return l?Math.max(0,f-l.top)*e:K[k].cost+f*e};
 function why(k,c,f){
  if(f<1)return'The ground floor is the lobby. Build above it.';
- if(f>GOALS[S.stage].top)return'You can build up to floor '+GOALS[S.stage].top+' for now. Reach the goal to go higher.';
+ if(!has(K[k].at))return K[k].n+' unlocks at '+K[k].at+' Pips.';
+ if(f>maxTop())return'You can build up to floor '+maxTop()+' for now. Get more Pips to go higher.';
  if(isLift(k)){const l=liftIn(k,c);if(l&&f<=l.top)return'Tap above the elevator to make it taller.';
   if(f>topFloor()+4)return'That is too far above your top floor.';
-  for(let i=(l?l.top:0)+1;i<=f;i++)if(cell(c,i))return'A room is in the way.'}
+  for(let i=(l?l.top:0)+1;i<=f;i++)if(cell(c,i)&&!isStep(cell(c,i)))return'A room is in the way. Use the Remodel hammer to clear it.'}
+ else if(k==='esc'&&cell(c,f)&&cell(c,f).k==='steps'){}
  else{for(let i=0;i<K[k].w;i++){if(cell(c+i,f))return'Something is already there.';if(!cell(c+i,f-1))return'It needs something under it.'}
   if(k==='port'&&f<24)return'The Skyport must be on floor 24 or higher.';
   if(k==='port'&&S.rooms.some(r=>r.k==='port'))return'You already have a Skyport.'}
  if(S.m<cost(k,c,f))return'You need '+cost(k,c,f).toLocaleString()+' coins.';
  return''}
-function build(k,c,f){const no=why(k,c,f);if(no){say(no);beep(150,.12);return false}
- const p=cost(k,c,f);S.m-=p;let u;
+const target=(c,f)=>f===0?null:cell(c,f)||null;
+function smash(c,f){const o=target(c,f);if(!o)return say(f===0?'The lobby has to stay.':'Nothing to clear here.');let back;
+ if(o.k){back=Math.round((K[o.k].cost)/2);hist.push({gone:{id:o.id,k:o.k,c:o.c,f:o.f,rent:o.rent||0,made:o.made},p:-back});dropRoom(o.id);say(K[o.k].n+' cleared. You got '+back.toLocaleString()+' coins back.')}
+ else if(f>1){const e=o.fast?200:150,n=o.top-f+1;back=n*e/2;hist.push({cut:o.id,top:o.top,p:-back});for(const p of pips)if(p.st!=='in'&&p.legs&&p.legs.some(g=>g.l===o.id)){leaveCar(p);put(p,p.room||0)}for(const q of o.cars){q.y=Math.min(q.y,f-1);q.r=[]}o.top=f-1;regrid();say('The elevator now stops at floor '+(f-1)+'.')}
+ else{back=600;hist.push({lgone:{id:o.id,c:o.c,top:o.top,sp:o.sp,w:o.w,fast:o.fast,n:o.cars.length},p:-back});dropLift(o.id);say('Elevator cleared. You got 600 coins back.')}
+ S.m+=back;for(let i=0;i<9;i++)dust.push({x:(c+.5)*CW+rnd(-26,26),y:-f*FH-rnd(5,50),t:0,r:rnd(6,14)});beep(190,.12);beep(120,.2,.08);sel=null;panel();save()}
+let dust=[];
+function build(k,c,f){if(k==='zap')return smash(c,f);const no=why(k,c,f);if(no){say(no);beep(150,.12);return false}
+ const p=cost(k,c,f);S.m-=p;let u,old=[];
+ if(isLift(k)){const l=liftIn(k,c);for(let i=(l?l.top:0)+1;i<=f;i++){const o=cell(c,i);if(isStep(o)){old.push({k:o.k,c,f:i});dropRoom(o.id)}}}
+ if(k==='esc'&&isStep(cell(c,f))){const o=cell(c,f);o.k='esc';hist.push({esc:o.id,p});beep(420,.07);beep(630,.1,.07);say('Escalator ready!');save();return true}
  if(isLift(k)){const l=liftIn(k,c);if(l){u={ext:l.id,was:l.top,p};l.top=f}else u={lift:mkLift(c,f,k==='fast').id,p}}
- else{const r=mkRoom(k,c,f);u={room:r.id,p};if(!reach(f))say('Pips need an elevator that goes to floor '+f+'.')}
- hist.push(u);regrid();beep(420,.07);beep(630,.1,.07);
+ else{const r=mkRoom(k,c,f);u={room:r.id,p};if(!reach(f))say(has(24)?'Pips need a way up to floor '+f+'.':'Pips need stairs to floor '+f+'.')}
+ if(old.length)u.old=old;hist.push(u);regrid();fill();unlock();beep(420,.07);beep(630,.1,.07);
  if(k==='port'&&!S.won){S.won=1;win()}
  save();return true}
 function dropRoom(id){pips=pips.filter(p=>{if(p.room===id){leaveCar(p);return false}if(p.loc===id||p.dest===id||(p.legs&&p.legs.some(g=>g.s===id))){leaveCar(p);if(p.k==='vis')return false;put(p,p.room)}return true});S.rooms=S.rooms.filter(r=>r.id!==id);regrid()}
 function dropLift(id){for(const p of pips)if(p.st!=='in'&&p.legs&&p.legs.some(g=>g.l===id)){leaveCar(p);put(p,p.room||0)}S.lifts=S.lifts.filter(l=>l.id!==id);pips=pips.filter(p=>p.k!=='vis'||p.st!=='in'||p.loc);regrid()}
 const leaveCar=p=>{for(const l of S.lifts)for(const c of l.cars)c.r=c.r.filter(q=>q!==p)};
-const holds=(c,f)=>{const a=cell(c,f+1);return a&&a.k};
-function canDrop(o){if(o.k){for(let i=0;i<K[o.k].w;i++)if(holds(o.c+i,o.f))return false}else for(let f=1;f<=o.top;f++)if(holds(o.c,f))return false;return true}
+const canDrop=()=>true;
 function undo(){const u=hist.pop();if(!u)return say('Nothing to undo.');
+ if(u.gone||u.cut||u.lgone){const q=u.gone||u.lgone||u,l=u.cut&&S.lifts.find(l=>l.id===u.cut);if(S.m<-u.p)return hist.push(u),say('You need '+(-u.p).toLocaleString()+' coins to bring it back.');let busy=0;if(u.gone)for(let i=0;i<K[q.k].w;i++)busy|=!!cell(q.c+i,q.f);else for(let i=(l?l.top:0)+1;i<=(u.cut?u.top:q.top);i++)busy|=!!cell(l?l.c:q.c,i);if(busy)return say('Something new is in that space now.');
+  if(u.gone){const r=mkRoom(q.k,q.c,q.f);r.id=q.id;r.rent=q.rent;r.made=q.made}else if(l)l.top=u.top;else if(u.lgone){const n=mkLift(q.c,q.top,q.fast);n.id=q.id;n.sp=q.sp;n.w=q.w;while(n.cars.length<q.n)addCar(n)}S.m+=u.p;regrid();fill();sel=null;panel();save();return say('It is back!')}
+ if(u.esc){const r=room(u.esc);if(!r)return undo();r.k='steps';S.m+=u.p;sel=null;panel();save();return say('Undone. You got your coins back.')}
  const o=u.room?room(u.room):S.lifts.find(l=>l.id===(u.lift||u.ext));if(!o)return undo();
- if(u.ext){for(let f=u.was+1;f<=o.top;f++)if(holds(o.c,f)){hist.push(u);return say('Remove the room above first.')}
+ if(u.ext){
   for(const p of pips)if(p.st!=='in'&&p.legs&&p.legs.some(g=>g.l===o.id)){leaveCar(p);put(p,p.room||0)}for(const c of o.cars){c.y=Math.min(c.y,u.was);c.r=[]}o.top=u.was;regrid()}
  else if(!canDrop(o)){hist.push(u);return say('Remove the room above first.')}
  else u.room?dropRoom(o.id):dropLift(o.id);
- S.m+=u.p;sel=null;panel();say('Undone. You got your coins back.');save()}
+ if(u.old){for(const q of u.old)mkRoom(q.k,q.c,q.f);regrid()}S.m+=u.p;sel=null;panel();say('Undone. You got your coins back.');save()}
 /* ---------- pips ---------- */
 const mkPip=(k,rm)=>{const p={k,room:rm,mood:70,loc:0,st:'in',x:-90,f:0,plan:[],wait:0,look:Math.random()*8|0,ph:Math.random()*9};pips.push(p);return p};
 function put(p,id){p.st='in';p.loc=id;p.wait=0;p.legs=[];const r=id&&room(id);if(r){p.f=r.f;p.x=r.c*CW+rnd(.2,.8)*K[r.k].w*CW}else{p.loc=0;p.f=0;p.x=-90}}
@@ -139,7 +160,7 @@ function base(r){let b=78,notes=[];const w=K[r.k].w;
  if(r.rent>0){b-=16;notes.push('Rent is high')}if(r.rent<0){b+=8;notes.push('Likes the low rent')}
  if(dusty()){b-=20;notes.push('Dusty: build a mop room')}
  return{b,notes}}
-const dusty=()=>S.stage>0&&S.rooms.length>8&&S.rooms.filter(r=>r.k!=='mop'&&r.k!=='steps').length>12*S.rooms.filter(r=>r.k==='mop').length;
+const dusty=()=>has(50)&&S.rooms.length>8&&S.rooms.filter(r=>r.k!=='mop'&&!isStep(r)).length>12*S.rooms.filter(r=>r.k==='mop').length;
 const mine=r=>pips.filter(p=>p.room===r.id);
 const mood=()=>{const a=pips.filter(p=>p.room);return a.length?a.reduce((s,p)=>s+p.mood,0)/a.length:70};
 const rmood=r=>{const a=mine(r);return a.length?a.reduce((s,p)=>s+p.mood,0)/a.length:-1};
@@ -155,13 +176,13 @@ function go(p,id){const r=id&&room(id);if(id&&!r)return;const tf=r?r.f:0;p.dest=
  if(Math.abs(f0-tf)>4)for(const e of S.lifts)if(e.fast)for(const l of S.lifts)if(!l.fast)for(let m=0;m<=e.top;m+=6){if(m===f0||m===tf||m>l.top)continue;
   if(stops(e,f0)&&stops(l,tf))tryIt(wk(p.x,X(e))+ride(e,f0,m)+wk(X(e),X(l))+ride(l,m,tf)+wk(X(l),p.tx)+1,[{l:e.id,to:m},{l:l.id,to:tf}]);
   if(stops(l,f0)&&stops(e,tf))tryIt(wk(p.x,X(l))+ride(l,f0,m)+wk(X(e),X(l))+ride(e,m,tf)+wk(X(e),p.tx)+1,[{l:l.id,to:m},{l:e.id,to:tf}])}
- if(Math.abs(f0-tf)<=3){let x=p.x,t=0,g=[],up=tf>f0,ok=1;for(let f=f0;f!==tf;f+=up?1:-1){const r=stairAt(up?f+1:f,x);if(!r){ok=0;break}const rx=(r.c+.5)*CW;t+=wk(x,rx)+1.6;x=rx;g.push({s:r.id,to:up?f+1:f-1})}if(ok)tryIt(t+wk(x,p.tx),g)}
+ if(Math.abs(f0-tf)<=6){let x=p.x,t=0,wt=0,g=[],up=tf>f0,ok=1;for(let f=f0;f!==tf;f+=up?1:-1){const r=stairAt(up?f+1:f,x);if(!r){ok=0;break}const rx=(r.c+.5)*CW;t+=wk(x,rx)+(r.k==='esc'?.7:1.6);wt+=sw(r);x=rx;g.push({s:r.id,to:up?f+1:f-1})}if(ok&&wt<=3)tryIt(t+wk(x,p.tx),g)}
  if(!best){p.mood-=15;put(p,id);return}
  p.legs=best;next(p)}
 function next(p){const g=p.legs[0];if(!g){p.st='walk';p.sh=0;return}if(g.l){p.sh=g.l;p.tf=g.to;p.st='toLift'}else{p.sh=0;p.st='toStair'}}
 function pay(n,r){S.m+=n;if(r){r.made+=n;coins.push({x:(r.c+K[r.k].w/2)*CW,y:-r.f*FH-30,n,t:0})}}
-function arrive(p){p.st='in';p.loc=p.dest;p.lw=p.lw==null?p.wait:p.lw*.5+p.wait*.5;if(p.star){p.sw=Math.max(p.sw||0,p.wait)}p.mood=Math.min(100,p.mood+(p.wait<5?3:0));const r=p.dest&&room(p.dest);
- if(!r){if(p.k==='vis'){p.dead=1;if(p.star){const good=p.sw<10,n=800+400*S.stage;if(good)S.m+=n;banner(good?'The special guest loved your tower! You got '+n.toLocaleString()+' coins.':'The special guest waited too long and went home sad.')}}else if(p.k==='guest'){const h=room(p.room);if(h&&p.slept){pay((170+p.mood)*rmul(h)|0,h);p.slept=0}}return}
+function arrive(p){p.st='in';p.loc=p.dest;p.lw=p.lw==null?p.wait:p.lw*.5+p.wait*.5;if(p.star){p.sw=Math.max(p.sw||0,p.wait)}p.mood=Math.min(100,p.mood+(p.wait<5?3:0));const r=p.dest&&room(p.dest);if(p.moving&&r){p.moving=0;pay(75,r)}
+ if(!r){if(p.k==='vis'){p.dead=1;if(p.star){const good=p.sw<10,n=600+100*S.un;if(good)S.m+=n;banner(good?'The special guest loved your tower! You got '+n.toLocaleString()+' coins.':'The special guest waited too long and went home sad.')}}else if(p.k==='guest'){const h=room(p.room);if(h&&p.slept){pay((170+p.mood)*rmul(h)|0,h);p.slept=0}}return}
  if(p.k==='work'&&r.id===p.room&&!p.clock){p.clock=1;pay((70+p.mood*.8)*rmul(r)|0,r)}
  if(p.k==='guest'&&r.id===p.room)p.slept=1;
  if(r.k==='food'){pay(26,r);p.mood=Math.min(100,p.mood+6)}if(r.k==='play'){pay(48,r);p.mood=Math.min(100,p.mood+10)}}
@@ -190,7 +211,7 @@ function step(dt){const h0=S.t;S.t+=dt/HOUR;const day=Math.floor(S.t/24);
  for(const p of pips){
   if(p.st==='in'){const n=p.plan[0];if(n&&S.t>=n[0]){p.plan.shift();if(n[1]===-1)p.mood-=6;else if(n[1]!==p.loc)go(p,n[1])}}
   else if(p.st==='wait'){p.wait+=dt;if(p.wait>6)p.mood=Math.max(0,p.mood-1.8*dt);if(!S.worst||p.wait>S.worst.w)S.worst={w:p.wait,f:p.f,l:p.sh}}
-  else if(p.st==='climb'){p.ct+=dt/1.5;if(p.ct>=1){p.f=p.legs.shift().to;p.x=p.cx;next(p)}}
+  else if(p.st==='climb'){{const q=room(p.legs[0].s);p.ct+=dt/(q&&q.k==='esc'?.65:1.5)}if(p.ct>=1){p.f=p.legs.shift().to;p.x=p.cx;next(p)}}
   else if(p.st==='toStair'){const r=room(p.legs[0].s);if(!r){put(p,p.room||0);continue}const tx=(r.c+.5)*CW,s=95*dt,dx=tx-p.x;if(Math.abs(dx)<=s){p.x=p.cx=tx;p.ct=0;p.st='climb'}else p.x+=Math.sign(dx)*s}
   else if(p.st==='toLift'||p.st==='walk'){const l=p.st==='toLift'&&S.lifts.find(l=>l.id===p.sh),tx=l?(l.c+.5)*CW:p.tx,s=95*dt,dx=tx-p.x;
    if(Math.abs(dx)<=s){p.x=tx;if(p.st==='toLift'){p.st='wait';p.car=null}else arrive(p)}else p.x+=Math.sign(dx)*s}}
@@ -199,6 +220,7 @@ function morning(day){let rent=0,warn=[],left=[];for(const r of S.rooms)if(r.k==
  const up=S.lifts.reduce((s,l)=>s+l.cars.length*(l.fast?80:40),0)+S.rooms.filter(r=>r.k==='mop').length*40;S.m-=up;
  for(const r of S.rooms){if(r.gone)r.gone--;const m=rmood(r);if(m<0)continue;if(m<32){if(r.warn){r.warn=0;r.gone=1;left.push(r);for(const p of pips)if(p.room===r.id){p.room=0;p.k='vis';p.sad=1;p.plan=[[S.t+rnd(0,1),0]];if(p.st==='in'&&!p.loc)p.dead=1}}else{r.warn=1;warn.push(r)}}else r.warn=0}
  for(const p of pips)if(p.room){planDay(p,day);p.clock=0}
+ if(S.m<900&&pop()<6){S.m+=1500;banner('The village helped your tower with 1,500 coins!')}
  S.ev=null;report(day,warn,left);S.worst=null;S.m0=S.m;save()}
 const lname=l=>(l.fast?'express':'elevator');
 function report(day,warn,left){const w=S.worst,made=Math.round(S.m-S.m0),L=[];
@@ -220,29 +242,29 @@ function problems(){const a=[];for(const o of crowds())if(o.n>=5&&(o.w>6||o.n>=1
  if(dusty())a.push({s:60,t:'Your tower is dusty. Build a mop room.'});return a.sort((x,y)=>y.s-x.s)}
 let ai=0,at0=0;function nextAlert(){const a=problems();if(!a.length)return say('No problems right now. Nice work!');const n=performance.now();ai=n-at0>9000?0:(ai+1)%a.length;at0=n;const q=a[ai];if(q.x!=null)look(q.x,q.f,q.o);say(q.t)}
 function fill(){for(const r of S.rooms){const k=K[r.k];if(!k.pips||r.gone||!reach(r.f)||mine(r).length)continue;
- for(let i=0;i<k.pips;i++){const p=mkPip(k.who,r.id);planDay(p,Math.floor(S.t/24));p.plan=p.plan.filter(n=>n[0]>S.t);const h=S.t%24;if(k.who==='home'&&(h<7||h>12))p.plan.unshift([S.t+rnd(0,.6),r.id])}}}
+ for(let i=0;i<k.pips;i++){const p=mkPip(k.who,r.id);planDay(p,Math.floor(S.t/24));p.plan=p.plan.filter(n=>n[0]>S.t+1.5);if(k.who!=='work'){p.moving=1;p.plan.unshift([S.t+.15+i*.25,r.id])}}}}
+function unlock(){const got=[];S.peak=Math.max(S.peak,pop());while(STEPS[S.un]&&S.peak>=STEPS[S.un].p){got.push(STEPS[S.un]);S.un++}if(!got.length)return;const c=got.reduce((n,g)=>n+300+g.p*20,0),top=got.reduce((t,g)=>g.top||t,0);S.m+=c;bar();save();
+ dialog('<h2>'+got[got.length-1].p+' Pips! New things!</h2><p>Your tower is growing. You also get '+c.toLocaleString()+' coins.</p>'+got.map(g=>'<div class="new">'+(g.k?'<img src="'+(isLift(g.k)?(g.k==='fast'?IMG.carx:IMG.car):sprite(g.k,0)).src+'" alt="">':'<img src="'+IMG.car.src+'" alt="">')+'<p><b>'+sname(g)+'</b><br>'+(g.k?K[g.k].d:g.d)+'</p></div>').join('')+(top?'<p><b>You can now build up to floor '+top+'.</b></p>':''),'Keep building');beep(520,.1);beep(660,.1,.1);beep(880,.2,.2)}
 function hourly(){fill();for(const p of pips)p.mood=Math.max(0,Math.min(100,p.mood));const h=Math.floor(S.t%24),mf=mood()/100;
  for(const p of pips)if(p.room&&p.st==='in'&&p.loc>0){const r=room(p.loc);if(r&&K[r.k].pips)p.mood+=(base(r).b-p.mood)*.07}
  if(h===11)surprise();if(S.ev&&S.t>S.ev.end)S.ev=null;const ek=S.ev&&S.ev.k,vm=ek==='storm'?.35:ek==='fair'?2.2:1;
  if(h>=10&&h<=20)for(const r of S.rooms)if((r.k==='food'||r.k==='play')&&reach(r.f)&&Math.random()<(r.k==='play'?.75:.5)*(.4+mf)*vm){const p=mkPip('vis',0);const t=S.t+rnd(0,.8);p.plan=[[t,r.id],[t+rnd(2,3.5),0]]}
- const G=GOALS[S.stage];if(!G.port&&pop()>=G.pips&&topFloor()>=G.floor&&mood()>=G.mood){S.stage++;const N=GOALS[S.stage],nw=Object.values(K).filter(k=>k.at===S.stage).map(k=>k.n);S.m+=2000*S.stage;bar();
-  dialog('<h2>You reached '+N.name+'!</h2><p>You can now build up to floor '+N.top+'. You also get '+(2000*S.stage).toLocaleString()+' coins.</p><p>New: <b>'+nw.join(', ')+'</b></p>','Keep building');beep(520,.1);beep(660,.1,.1);beep(880,.2,.2)}}
+ unlock()}
 /* ---------- save ---------- */
-const pack=()=>({v:1,m:Math.round(S.m),t:S.t,stage:S.stage,won:S.won,nextId,rooms:S.rooms.map(r=>({...r,mood:Math.round(mine(r).reduce((s,p)=>s+p.mood,0)/(mine(r).length||1)),n:mine(r).length})),lifts:S.lifts.map(l=>({id:l.id,c:l.c,top:l.top,sp:l.sp,w:l.w,fast:l.fast,n:l.cars.length})),m0:S.m0});
+const pack=()=>({v:1,m:Math.round(S.m),t:S.t,un:S.un,peak:S.peak,name:S.name,won:S.won,nextId,rooms:S.rooms.map(r=>({...r,mood:Math.round(mine(r).reduce((s,p)=>s+p.mood,0)/(mine(r).length||1)),n:mine(r).length})),lifts:S.lifts.map(l=>({id:l.id,c:l.c,top:l.top,sp:l.sp,w:l.w,fast:l.fast,n:l.cars.length})),m0:S.m0});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
-function load(d){S={ev:null,worst:null,m0:d.m0||d.m,m:d.m,t:d.t,stage:d.stage,won:d.won,rooms:d.rooms.map(({mood,n,...r})=>r),lifts:d.lifts.map(({n,...l})=>({...l,cars:Array.from({length:n},()=>({y:0,d:1,door:0,r:[]}))}))};nextId=d.nextId;pips=[];hist=[];sel=null;regrid();
+function load(d){S={ev:null,worst:null,m0:d.m0||d.m,m:d.m,t:d.t,un:d.un,peak:d.peak,name:d.name,won:d.won,rooms:d.rooms.map(({mood,n,...r})=>r),lifts:d.lifts.map(({n,...l})=>({...l,cars:Array.from({length:n},()=>({y:0,d:1,door:0,r:[]}))}))};nextId=d.nextId;pips=[];hist=[];sel=null;regrid();
  for(const r of d.rooms)for(let i=0;i<r.n;i++){const p=mkPip(K[r.k].who,r.id);p.mood=r.mood;const h=S.t%24;planDay(p,Math.floor((S.t-5)/24));let at=p.k==='work'?0:r.id;while(p.plan[0]&&p.plan[0][0]<=S.t){const n=p.plan.shift();if(n[1]>=0)at=n[1]}put(p,at);if(p.k==='work'&&h>10)p.clock=1}}
-function starter(){S=fresh();nextId=1;pips=[];hist=[];sel=null;mkLift(5,3);mkRoom('nook',3,1);mkRoom('food',6,1);mkRoom('nook',3,2);mkRoom('shop',6,2);mkRoom('yard',1,1);regrid();fill();
- for(const p of pips)if(p.k==='home'){put(p,p.room);planDay(p,0)}}
+function starter(){S=fresh();nextId=1;pips=[];hist=[];sel=null;tool=null;mkRoom('steps',5,1);mkRoom('nook',6,1);regrid();fill()}
 /* ---------- drawing: rooms ---------- */
-const PL='#3d2142',IMG={},FILES={nook0:'nook0.webp',nook1:'nook1.webp',shop:'shop.webp',food:'food.webp',yard:'yard.webp',inn:'inn.webp',mop:'mop.webp',play:'play.webp',port:'port.webp',shaft:'shaft.webp',lobby:'lobby.webp',land:'land.webp',car:'car.webp',ship:'ship.webp',cloud:'cloud.webp',pips:'pips.webp',pose:'pose.webp',roof:'roof.webp',tiles:'tiles.webp',wall0:'wall0.webp',wall1:'wall1.webp',steps:'steps.webp',carx:'carx.webp'};
+const PL='#3d2142',IMG={},FILES={nook0:'nook0.webp',nook1:'nook1.webp',shop:'shop.webp',food:'food.webp',yard:'yard.webp',inn:'inn.webp',mop:'mop.webp',play:'play.webp',port:'port.webp',shaft:'shaft.webp',lobby:'lobby.webp',land:'land.webp',car:'car.webp',ship:'ship.webp',cloud:'cloud.webp',pips:'pips.webp',pose:'pose.webp',roof:'roof.webp',tiles:'tiles.webp',wall0:'wall0.webp',wall1:'wall1.webp',steps:'steps.webp',esc:'esc.webp',zap:'zap.webp',carx:'carx.webp'};
 const loadArt=done=>{let n=0,all=Object.keys(FILES);for(const k of all){const m=new Image();m.onload=m.onerror=()=>{n++;$('ld').textContent='Opening the tower: '+Math.round(n/all.length*100)+'%';if(n===all.length){nightLand();$('ld').remove();done()}};m.src=FILES[k];IMG[k]=m}};
 const sprite=(k,v)=>k==='nook'?IMG['nook'+v%2]:isLift(k)?IMG.shaft:IMG[k];
 const put2=(m,...a)=>{if(m&&m.naturalWidth!==0)g.drawImage(m,...a)};
 let darkLand;function nightLand(){const m=IMG.land;if(!m.naturalWidth)return;darkLand=document.createElement('canvas');darkLand.width=m.width/2;darkLand.height=m.height/2;const q=darkLand.getContext('2d');q.drawImage(m,0,0,darkLand.width,darkLand.height);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(36,20,66,.72)';q.fillRect(0,0,darkLand.width,darkLand.height)}
 function drawPip(p,x,y,s=1){const mv=p.st==='walk'||p.st==='toLift'||p.st==='toStair'||p.st==='climb',now=performance.now(),t=now/110+p.ph,hop=mv&&!calm?Math.abs(Math.sin(t))*3:0,rock=mv&&!calm?Math.sin(t)*.09:0,h=30*s;
  if(p.lx!=null&&Math.abs(x-p.lx)>.01)p.left=x<p.lx;p.lx=x;const hr=S.t%24,home=p.st==='in'&&p.loc===p.room&&p.room;
- const po=p.sad?5:mv?1:p.st==='wait'?(p.wait>14?3:p.wait>6?2:-1):home&&p.k!=='work'&&(hr>22||hr<6)?4:home&&p.mood<32?3:p.mood>84&&(now/3000+p.ph|0)%4===0?0:-1;
+ const po=p.sad||(p.moving&&p.st!=='in')?5:mv?1:p.st==='wait'?(p.wait>14?3:p.wait>6?2:-1):home&&p.k!=='work'&&(hr>22||hr<6)?4:home&&p.mood<32?3:p.mood>84&&(now/3000+p.ph|0)%4===0?0:-1;
  g.fillStyle='rgba(45,22,60,.28)';g.beginPath();g.ellipse(x,y-.5,8*s,2*s,0,0,7);g.fill();g.save();g.translate(x,y-hop);g.rotate(rock);if(mv&&p.left)g.scale(-1,1);
  if(po<0)put2(IMG.pips,p.look*130,0,130,150,-13*s,-h,26*s,h);else put2(IMG.pose,po*172,p.look*150,172,150,-17.2*s,-h,34.4*s,h);g.restore();
  if(p.star){g.fillStyle='#ffd85c';g.strokeStyle=PL;g.lineWidth=1.2;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?3:7;g.lineTo(x+Math.cos(a)*r,y-h-9+Math.sin(a)*r)}g.closePath();g.fill();g.stroke()}}
@@ -295,8 +317,10 @@ function draw(){g.setTransform(D,0,0,D,0,0);const h=S.t%24;let i=0;while(SKY[i+1
  for(const o of crowds())if(o.n>=5){const l=S.lifts.find(l=>l.id===o.l);if(!l)continue;const k=Math.max(1,.85/cam.z),bad=hot5(o),X=l.c*CW-20,Y=-o.f*FH-46;g.save();g.translate(X,Y);g.scale(k,k);g.fillStyle=PL;g.beginPath();g.roundRect(-20,-13,40,26,8);g.moveTo(-5,12);g.lineTo(0,20);g.lineTo(5,12);g.fill();g.fillStyle=bad?'#e8483f':'#ffd85c';g.beginPath();g.roundRect(-17.5,-10.5,35,21,6);g.fill();g.fillStyle=bad?'#fff':PL;g.font='800 17px "Baloo 2",sans-serif';g.textAlign='center';g.fillText(o.n,0,6);g.restore()}
  /* selection and ghost */
  if(sel){const o=sel;g.strokeStyle='#fff';g.lineWidth=4;o.k?g.strokeRect(o.c*CW,-(o.f+1)*FH,K[o.k].w*CW,FH):g.strokeRect(o.c*CW,-(o.top+1)*FH,CW,(o.top+1)*FH)}
- if(tool&&hover){const{c,f}=hover,bad=why(tool,c,f);g.globalAlpha=.75;const l=isLift(tool)&&liftIn(tool,c),f0=isLift(tool)?(l?l.top+1:0):f,w=K[tool].w*CW;if(f>=1&&f>=f0){for(let i=f0;i<=f;i++)put2(sprite(tool,0),c*CW,-(i+1)*FH,w,FH);g.fillStyle=bad?'#e8483faa':'#2f9d8f66';g.fillRect(c*CW,-(f+1)*FH,w,(f-f0+1)*FH)}g.globalAlpha=1}
- const ly=-(GOALS[S.stage].top+1)*FH;g.strokeStyle='#fff6ecaa';g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(-60,ly);g.lineTo(W+60,ly);g.stroke();g.setLineDash([]);g.fillStyle='#fff6ec';g.font='700 15px "Baloo 2",sans-serif';g.textAlign='center';g.fillText('Build up to here for now',W/2,ly-8);
+ for(const d of dust){g.globalAlpha=.8*(1-d.t);g.fillStyle='#fff1dd';g.beginPath();g.arc(d.x,d.y-d.t*18,d.r*(1+d.t),0,7);g.fill()}g.globalAlpha=1;
+ if(tool==='zap'&&hover){const o=target(hover.c,hover.f);if(o){const x=o.c*CW,w=o.k?K[o.k].w*CW:CW,f0=hover.f,h=o.k?1:o.top-f0+1;g.fillStyle='rgba(232,72,63,.5)';g.fillRect(x,-(f0+h)*FH,w,h*FH);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(x,-(f0+h)*FH,w,h*FH)}}
+ else if(tool&&hover){const{c,f}=hover,bad=why(tool,c,f);g.globalAlpha=.75;const l=isLift(tool)&&liftIn(tool,c),f0=isLift(tool)?(l?l.top+1:0):f,w=K[tool].w*CW;if(f>=1&&f>=f0){for(let i=f0;i<=f;i++)put2(sprite(tool,0),c*CW,-(i+1)*FH,w,FH);g.fillStyle=bad?'#e8483faa':'#2f9d8f66';g.fillRect(c*CW,-(f+1)*FH,w,(f-f0+1)*FH)}g.globalAlpha=1}
+ const ly=-(maxTop()+1)*FH;g.strokeStyle='#fff6ecaa';g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(-60,ly);g.lineTo(W+60,ly);g.stroke();g.setLineDash([]);g.fillStyle='#fff6ec';g.font='700 15px "Baloo 2",sans-serif';g.textAlign='center';g.fillText('Build up to here for now',W/2,ly-8);
  g.textAlign='right';g.font='700 13px "Baloo 2",sans-serif';for(let f=1;f<=topFloor();f++)g.fillText(f,-34,-f*FH-24);
  g.textAlign='center';g.font='800 16px "Baloo 2",sans-serif';for(const c of coins){g.globalAlpha=1-c.t;g.fillStyle=PL;g.fillText('+'+c.n,c.x+1,c.y-c.t*34+1);g.fillStyle='#fff';g.fillText('+'+c.n,c.x,c.y-c.t*34)}g.globalAlpha=1;
  g.restore();if(S.ev&&S.ev.k==='storm'){g.fillStyle='rgba(40,40,80,.28)';g.fillRect(0,0,VW,VH);g.strokeStyle='rgba(220,240,255,.45)';g.lineWidth=1.5;g.beginPath();const tt=calm?0:performance.now()*.9;for(let i=0;i<110;i++){const x=(i*97.3)%VW,y=(i*173.7+tt)%(VH+30);g.moveTo(x,y);g.lineTo(x-4,y+16)}g.stroke()}}
@@ -305,22 +329,24 @@ let tt;function say(s){$('toast').textContent=s;$('toast').classList.add('on');c
 let ac;function beep(f,d,w=0){if(!snd||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+w;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}
 let after;function dialog(html,btn,fn){after=fn;$('db').innerHTML=html+'<div class="row"><button class="go" id="dk">'+btn+'</button></div>';$('dlg').hidden=false;$('dk').onclick=()=>{$('dlg').hidden=true;after&&after()};$('dk').focus()}
 const win=()=>dialog('<h2>The first airship is here!</h2><p>You built the Skyport and took Pipwick Tower all the way to Starlight. You did it in '+(Math.floor(S.t/24)+1)+' days.</p><p>You can keep building for as long as you like.</p>','Keep playing');
-function help(){dialog('<h2>Pipwick Tower</h2><p>Build a tall tower for the little Pips. Keep them happy.</p><ul><li>Pick a room below, then tap a spot in the tower.</li><li>Every floor needs a way up. Use elevators, or stairs for short trips.</li><li>A sign shows how many Pips are waiting. Yellow is a crowd. Red is too long!</li><li>Tap Alerts to jump to the biggest problem. Tap Mood to color every room.</li><li>Tap an elevator to add a car or make it faster.</li><li>Keep homes away from loud rooms. Gardens help.</li><li>Drag to move. Pinch or scroll to zoom.</li></ul><p>Reach each goal to build higher. The last one is a Skyport on floor 24.</p>'+'<div class="row"><button id="nw">Start a new tower</button></div>','Play');
+function begin(){dialog('<h2>Start your tower</h2><p>You have a lobby, stairs and one little room. Two Pips are moving in today!</p><p>Build more rooms so more Pips can come. New things unlock as your tower grows.</p><p><label for="nm"><b>Name your tower</b></label></p><input id="nm" maxlength="20" placeholder="Pipwick Tower" autocomplete="off">','Start building',()=>{S.name=($('nm').value||'').trim();hud();save();say('Tap Nook below, then tap next to your first room.')})}
+function help(){dialog('<h2>Pipwick Tower</h2><p>Build a tall tower for the little Pips. Keep them happy.</p><ul><li>Pick a room below, then tap a spot in the tower.</li><li>Every floor needs a way up. Start with stairs. Escalators and elevators unlock later.</li><li>More Pips unlock new rooms, upgrades and higher floors.</li><li>A sign shows how many Pips are waiting. Yellow is a crowd. Red is too long!</li><li>Tap Alerts to jump to the biggest problem. Tap Mood to color every room.</li><li>Tap an elevator to add a car or make it faster.</li><li>Keep homes away from loud rooms. Gardens help.</li><li>Use the Remodel hammer to clear a room. You get half your coins back. Undo brings it back.</li><li>Drag to move. Pinch or scroll to zoom.</li></ul><p>Your last goal is a Skyport on floor 24.</p>'+'<div class="row"><button id="nw">Start a new tower</button></div>','Play');
  $('nw').onclick=()=>dialog('<h2>Start over?</h2><p>Your tower will be gone for good.</p><div class="row"><button id="yes">Yes, start over</button></div>','No, keep it'),0;
- $('dlg').onclick=e=>{if(e.target.id==='yes'){starter();save();bar();panel();home();$('dlg').hidden=true}}}
+ $('dlg').onclick=e=>{if(e.target.id==='yes'){starter();save();bar();panel();home();begin()}}}
 function panel(){const o=sel,el=$('info');if(!o){el.hidden=true;return}el.hidden=false;
  if(o.k){const a=mine(o),k=K[o.k],m=a.length?Math.round(a.reduce((s,p)=>s+p.mood,0)/a.length):0,n=k.pips?base(o).notes:[];
-  el.innerHTML='<h2>'+k.n+'</h2><p>'+k.d+'</p>'+(k.pips?'<p><b class="'+(a.length&&m<38?'bad':'')+'">'+(a.length?m+'% happy':reach(o.f)?'Empty. New Pips will come soon.':'There is no way up to this floor yet.')+'</b>'+(o.warn?'<br><b class="bad">May move out tomorrow</b>':'')+(waits(o)>7?'<br>Long elevator wait ('+Math.round(waits(o))+' seconds)':'')+(n.length?'<br>'+n.join('<br>'):'')+'</p><div class="row" role="group" aria-label="Rent">'+[['Low rent',-1],['Normal',0],['High',1]].map(([t,v])=>'<button data-r="'+v+'" aria-pressed="'+((o.rent||0)===v)+'">'+t+'</button>').join('')+'</div>':'')+(o.made?'<p>Coins made: '+o.made.toLocaleString()+'</p>':'')+'<div class="row"><button data-a="rm">Remove (+'+(k.cost/2)+')</button><button data-a="x">Close</button></div>'}
+  el.innerHTML='<h2>'+k.n+'</h2><p>'+k.d+'</p>'+(k.pips?'<p><b class="'+(a.length&&m<38?'bad':'')+'">'+(a.length?m+'% happy':reach(o.f)?'Empty. New Pips will come soon.':'There is no way up to this floor yet.')+'</b>'+(o.warn?'<br><b class="bad">May move out tomorrow</b>':'')+(waits(o)>7?'<br>Long elevator wait ('+Math.round(waits(o))+' seconds)':'')+(n.length?'<br>'+n.join('<br>'):'')+'</p><div class="row" role="group" aria-label="Rent">'+[['Low rent',-1],['Normal',0],['High',1]].map(([t,v])=>'<button data-r="'+v+'" aria-pressed="'+((o.rent||0)===v)+'">'+t+'</button>').join('')+'</div>':'')+(o.made?'<p>Coins made: '+o.made.toLocaleString()+'</p>':'')+'<div class="row">'+(o.k==='steps'?has(18)?'<button class="go" data-a="esc">Upgrade to escalator (600)</button>':'<p>Escalator upgrade at 18 Pips</p>':'')+'<button data-a="rm">Remove (+'+(k.cost/2)+')</button><button data-a="x">Close</button></div>'}
  else{const q=pips.filter(p=>p.sh===o.id&&p.st==='wait').length;
-  el.innerHTML='<h2>'+(o.fast?'Express':'Elevator')+' to floor '+o.top+'</h2><p><b>'+q+' waiting now</b><br>Cars: '+o.cars.length+' of 4. '+(o.fast?'Very fast. Stops every 6 floors.':'Speed: '+(o.sp+1)+' of 3.')+' Each car holds '+o.w+'.</p><div class="row">'+(o.cars.length<4?'<button class="go" data-a="car">Add a car (1,500)</button>':'')+(o.sp<2&&!o.fast?'<button class="go" data-a="sp">Go faster ('+(2000*(o.sp+1)).toLocaleString()+')</button>':'')+(o.w<14?'<button class="go" data-a="big">Bigger cars (1,800)</button>':'')+'<button data-a="rm">Remove (+600)</button><button data-a="x">Close</button></div>'}}
+  const mx=has(UP.car4)?4:has(UP.car2)?2:1,lk=(ok,n,b)=>ok?b:'<p class="lock">'+n+'</p>';
+  el.innerHTML='<h2>'+(o.fast?'Express':'Elevator')+' to floor '+o.top+'</h2><p><b>'+q+' waiting now</b><br>Cars: '+o.cars.length+'. '+(o.fast?'Very fast. Stops every 6 floors.':'Speed: '+(o.sp+1)+' of 3.')+' Each car holds '+o.w+'.</p><div class="row">'+(o.cars.length<mx?'<button class="go" data-a="car">Add a car (1,500)</button>':o.cars.length<4?lk(0,o.cars.length<2?'Second car at 52 Pips':'More cars at 135 Pips'):'')+(o.sp<2&&!o.fast?lk(has(UP.speed),'Go faster at 66 Pips','<button class="go" data-a="sp">Go faster ('+(2000*(o.sp+1)).toLocaleString()+')</button>'):'')+(o.w<14?lk(has(UP.big),'Bigger cars at 95 Pips','<button class="go" data-a="big">Bigger cars (1,800)</button>'):'')+'<button data-a="rm">Remove (+600)</button><button data-a="x">Close</button></div>'}}
 $('info').onclick=e=>{const a=e.target.dataset.a,o=sel;if(e.target.dataset.r!=null&&o){o.rent=+e.target.dataset.r;panel();save();return}if(!a||!o)return;const buy=(n,fn)=>{if(S.m<n)return say('You need '+n.toLocaleString()+' coins.');S.m-=n;fn();beep(600,.1);save()};
- if(a==='x')sel=null;if(a==='car')buy(1500,()=>addCar(o));if(a==='sp')buy(2000*(o.sp+1),()=>o.sp++);if(a==='big')buy(1800,()=>o.w=14);
- if(a==='rm'){if(!canDrop(o))say('Remove the rooms above first.');else{S.m+=o.k?K[o.k].cost/2:600;o.k?dropRoom(o.id):dropLift(o.id);sel=null;save()}}panel()};
-function bar(){$('bar').innerHTML=Object.entries(K).map(([k,v])=>'<button data-k="'+k+'" aria-pressed="'+(tool===k)+'"'+(v.at>S.stage?' disabled':'')+'><canvas width="176" height="88"></canvas>'+v.n+'<small>'+(v.at>S.stage?'At '+GOALS[v.at].name:v.cost.toLocaleString()+(isLift(k)?'+':''))+'</small></button>').join('');
+ if(a==='x')sel=null;if(a==='esc')build('esc',o.c,o.f);if(a==='car')buy(1500,()=>addCar(o));if(a==='sp')buy(2000*(o.sp+1),()=>o.sp++);if(a==='big')buy(1800,()=>o.w=14);
+ if(a==='rm'){{S.m+=o.k?K[o.k].cost/2:600;o.k?dropRoom(o.id):dropLift(o.id);sel=null;save()}}panel()};
+function bar(){$('bar').innerHTML=Object.entries(K).map(([k,v])=>'<button data-k="'+k+'" aria-pressed="'+(tool===k)+'"'+(!has(v.at)?' disabled':'')+'><canvas width="176" height="88"></canvas>'+v.n+'<small>'+(!has(v.at)?'At '+v.at+' Pips':k==='zap'?'Clear a room':v.cost.toLocaleString()+(isLift(k)?'+':''))+'</small></button>').join('');
  for(const b of $('bar').children){const k=b.dataset.k,q=b.firstChild.getContext('2d'),m=k==='lift'?IMG.car:k==='fast'?IMG.carx:sprite(k,0);if(!m.naturalWidth)continue;if(isLift(k)){q.fillStyle=PL;q.fillRect(0,0,176,88);q.drawImage(m,58,2,60,84)}else{const r=Math.max(176/m.width,88/m.height),w=176/r,h=88/r;q.drawImage(m,(m.width-w)/2,(m.height-h)*.75,w,h,0,0,176,88)}}}
 $('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=tool===b.dataset.k?null:b.dataset.k;sel=null;panel();for(const c of $('bar').children)c.setAttribute('aria-pressed',c.dataset.k===tool);if(tool)say(K[tool].d)};
 function hud(){$('mon').textContent=Math.round(S.m).toLocaleString();$('pop').textContent=pop();$('moo').textContent=Math.round(mood());const h=S.t%24,H=h|0;$('clk').textContent='Day '+(Math.floor(S.t/24)+1)+', '+(H%12||12)+':'+(h%1*6|0)+'0 '+(H<12?'am':'pm');
- const G=GOALS[S.stage],ok=(b,s)=>'<span class="'+(b?'ok':'')+'">'+s+'</span>';$('goal').innerHTML=S.won?'<b>Skyport open. Build as you like.</b>':G.port?'<b>Last goal:</b> build the Skyport on floor 24 or higher (leave 6 spaces side by side)':'<b>Goal:</b> '+ok(pop()>=G.pips,G.pips+' Pips')+ok(topFloor()>=G.floor,'a room on floor '+G.floor)+(G.mood?ok(mood()>=G.mood,G.mood+'% happy'):'');
+ const G=STEPS[S.un];$('goal').innerHTML=S.won?'<b>Skyport open. Build as you like.</b>':G?'<b>Next: '+sname(G)+' at '+G.p+' Pips</b><span class="pg"><i style="width:'+Math.min(100,pop()/G.p*100)+'%"></i></span><span>'+pop()+' of '+G.p+'</span>':'<b>Last goal:</b> build the Skyport on floor 24 or higher (leave 6 spaces side by side)';$('ttl').textContent=S.name||'Pipwick Tower';
  const np=problems().length;$('al').textContent=np?'Alerts '+(np>99?99:np):'All good';$('al').className=np?'on':'';
  if(sel&&!$('info').matches(':active'))panel()}
 $('sp').innerHTML=[['Pause',0],['1x',1],['2x',2],['4x',4]].map(([n,v])=>'<button data-v="'+v+'" aria-pressed="'+(v===1)+'">'+n+'</button>').join('');
@@ -346,11 +372,11 @@ function home(){cam.z=Math.max(.5,Math.min(1.7,VW/(W+90)));cam.x=W/2;const vis=(
 /* ---------- start ---------- */
 function start(d){let first=false;try{if(!d||!d.rooms)d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  try{d&&d.rooms?load(d):(first=true,starter())}catch(e){first=true;starter()}
- bar();hud();size();home();if(first)help();addEventListener('resize',()=>{size();clamp()});
+ bar();hud();size();home();if(first)begin();addEventListener('resize',()=>{size();clamp()});
  let last=performance.now(),acc=0,hc=0,sv=0;
- const frame=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;if($('dlg').hidden){acc+=dt*speed;while(acc>=.05){step(.05);acc-=.05}}for(const c of coins)c.t+=dt;coins=coins.filter(c=>c.t<1);draw();if((hc+=dt)>.25){hc=0;hud()}if((sv+=dt)>10){sv=0;save()}requestAnimationFrame(frame)};requestAnimationFrame(frame)}
+ const frame=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;if($('dlg').hidden){acc+=dt*speed;while(acc>=.05){step(.05);acc-=.05}}for(const c of coins)c.t+=dt;coins=coins.filter(c=>c.t<1);for(const d of dust)d.t+=dt*1.6;dust=dust.filter(d=>d.t<1);draw();if((hc+=dt)>.25){hc=0;hud()}if((sv+=dt)>10){sv=0;save()}requestAnimationFrame(frame)};requestAnimationFrame(frame)}
 addEventListener('pagehide',save);if(/family-games/.test(location.pathname))$('gc').hidden=false;if('serviceWorker'in navigator&&/family-games/.test(location.pathname))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.pipwick={step,build,why,get S(){return S},get pips(){return pips},mood,pop,home,cam,pack,load,addCar,cell,topFloor,problems,crowds,reach,look,rmood};
+window.pipwick={step,build,why,get S(){return S},get pips(){return pips},mood,pop,home,cam,pack,load,addCar,cell,topFloor,problems,crowds,unlock,fill,maxTop,has,cost,reach,look,rmood};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>pack());
 loadArt(()=>{hot&&hot.ready?hot.ready(start):start(hot&&hot.data||null)});
 }
