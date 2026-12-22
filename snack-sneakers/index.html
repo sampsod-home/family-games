@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snack Sneakers</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1d2b3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--night:#1d2b3f;--deep:#121c2b;--rock:#33475c;--lamp:#ffc65c;--cream:#fff3da;--ink:#2a2233;--leaf:#6fb57a;--hot:#ff6b4a;--trick:#8fd3e8}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font:500 17px/1.35 Grandstander,'Chalkboard SE','Comic Sans MS',sans-serif;color:var(--cream);background:var(--deep);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+svg{display:block}
+[hidden]{display:none!important}
+#game{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:radial-gradient(ellipse 70% 50% at 50% 42%,#4a5f70 0,#2b3d52 55%,var(--night) 100%);padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#top{display:flex;gap:8px;align-items:stretch}
+#players{flex:1;min-width:0;display:flex;gap:8px;justify-content:center}
+.pl{flex:1 1 0;min-width:0;max-width:230px;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:16px;background:#0e1826a6;border:3px solid transparent;transition:border-color .2s}
+.pl.on{border-color:var(--lamp);background:#0e1826}
+.pl .pic{width:48px;height:48px;border-radius:12px}
+.pl div{min-width:0;flex:1}
+.pl b{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{font-weight:900;font-size:21px;line-height:1;color:var(--lamp)}
+.pl small{font-size:13px;color:#c9d3df}
+.bar{height:6px;border-radius:9px;background:#ffffff26;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lamp);transition:width .5s}
+.ic{width:46px;min-height:46px;border-radius:14px;background:#0e1826a6;font-size:21px;flex:none}
+#scene{position:relative;min-height:0;display:flex;justify-content:center;align-items:flex-end}
+.pic{display:block;background-repeat:no-repeat;flex:none}.cards{background-image:url(cards.jpg);background-size:400%}.who{background-image:url(who.jpg);background-size:200%}
+#mon{position:absolute;inset:0;overflow:hidden;border-radius:18px;container-type:size}
+.g{position:absolute;inset:0;background:center 66%/cover no-repeat;opacity:0;transition:opacity .25s}.g0{background-image:url(g0.jpg);opacity:1}.g1{background-image:url(g1.jpg)}.g2{background-image:url(g2.jpg)}
+.peeky .g1,.awake .g2{opacity:1}.awake .zz{display:none}
+.awake .g{animation:shake .12s linear 10}
+@keyframes shake{25%{transform:scale(1.03) translate(7px,-4px)}75%{transform:scale(1.03) translate(-7px,3px)}}
+.zz{position:absolute;left:36%;top:40%;font-weight:900;font-size:38px;text-shadow:0 2px 0 #121c2b}.zz u{position:absolute;text-decoration:none;opacity:0;animation:zz 3.6s linear infinite}.zz u:nth-child(2){animation-delay:1.2s}.zz u:nth-child(3){animation-delay:2.4s}
+@keyframes zz{15%{opacity:1}100%{transform:translate(-40px,-80px) scale(1.5);opacity:0}}
+#say{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--cream);color:var(--ink);font-weight:700;font-size:18px;padding:8px 18px;border-radius:18px;text-align:center;max-width:min(94%,520px);width:max-content;z-index:3;box-shadow:0 5px 0 #0004}
+#noise{position:absolute;right:0;bottom:6px;z-index:2;background:#0e1826d9;border-radius:18px;padding:8px 10px;text-align:center;font-weight:700;font-size:14px}
+#pips{display:flex;flex-direction:column-reverse;gap:4px;margin-top:5px;align-items:center}
+#pips i{width:44px;height:clamp(9px,2.1vh,17px);border-radius:6px;background:#ffffff22;transition:background .25s}
+#pips i.a{background:var(--leaf)}#pips i.b{background:var(--lamp)}#pips i.c{background:var(--hot)}
+#table{display:flex;gap:14px;align-items:center;min-height:142px;padding:8px 0}
+#deck{position:relative;flex:none;width:92px;height:126px;border-radius:14px;background:#8a4f3d;border:4px solid var(--cream);box-shadow:4px 4px 0 #6b3b2d,8px 8px 0 #4d2a20;display:grid;place-items:center}
+#deck svg{width:62px}
+#sackwrap{flex:1;min-width:0;background:#0e182680;border-radius:18px;padding:8px 12px 6px;height:146px;display:flex;flex-direction:column}
+#sackwrap p{font-weight:700;font-size:15px}
+#sackwrap p b{color:var(--lamp);font-weight:900;font-size:19px}
+#sack .c{height:98px;gap:2px}#sack .c .pic{width:44px;height:44px;margin:0}
+#sack{flex:1;display:flex;gap:6px;overflow-x:auto;align-items:center;scrollbar-width:none}
+.c{position:relative;flex:none;width:70px;height:94px;border-radius:12px;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px;font-weight:900;line-height:1}
+.c .pic{width:52px;height:52px;border-radius:9px;margin-top:-6px}
+.c .r{display:flex;justify-content:space-between;width:100%;font-size:15px;padding:0 2px}
+.c .r em{font-style:normal;color:#c33f21}
+.c small{font-size:11.5px;font-weight:700;text-align:center}
+.c.t{background:var(--trick)}.c.n{background:#ffb39e}
+.c.in{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.2) translateX(-120px) rotate(-30deg)}70%{transform:scale(1.12)}}
+#bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;min-height:100px;align-items:center;scrollbar-width:none}
+#hand p{color:#c9d3df;font-size:15px}
+#hand .c{width:88px;height:98px;box-shadow:0 5px 0 #0005}#hand .c:active{transform:translateY(3px)}#hand .c:disabled{opacity:.55;cursor:default}
+#act{display:flex;gap:10px}
+.big{min-height:64px;padding:8px 24px;border-radius:20px;font-weight:900;font-size:21px;line-height:1.05;background:var(--lamp);color:var(--ink);box-shadow:0 6px 0 #b5812a}
+.big.alt{background:var(--leaf);box-shadow:0 6px 0 #437c4d}
+.big:active{transform:translateY(4px);box-shadow:none}
+.big:disabled{filter:grayscale(.8) brightness(.65);cursor:default}
+#show{position:fixed;left:50%;top:44%;z-index:8;transform:translate(-50%,-50%);pointer-events:none}
+#show .c{width:206px;height:272px;border-radius:26px;padding:16px;box-shadow:0 14px 0 #0005}
+#show .c .pic{width:164px;height:164px;border-radius:18px;margin-top:-8px}#show .c .r{font-size:22px}#show .c small{font-size:20px}
+.ov{position:fixed;inset:0;z-index:10;background:#0c1420e0;display:grid;place-items:center;padding:16px;overflow:auto}
+.box{width:min(640px,100%);text-align:center}
+.box h2{font-weight:900;font-size:clamp(30px,6vw,46px);line-height:1.05;margin-bottom:10px}
+.box p{font-size:19px;margin-bottom:14px}
+.box .face .pic{width:170px;height:170px;border-radius:32px;margin:0 auto 12px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#menu{background:linear-gradient(#0c142066,#0c1420e6 46%),url(g0.jpg) center/cover}
+#menu h1{font-weight:900;font-size:clamp(46px,10vw,84px);line-height:.88;color:var(--lamp);text-shadow:0 5px 0 #0e1826}
+#menu .tag{margin:12px 0 10px}
+.seg{display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.seg>span{text-shadow:0 1px 3px #000;width:100px;text-align:right;font-weight:700;padding-right:6px}
+.seg button{min-height:46px;min-width:50px;padding:4px 16px;border-radius:14px;background:#0e1826e0;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#names{display:flex;gap:8px;justify-content:center;margin:4px 0 16px;flex-wrap:wrap}
+#names label{width:128px;display:block}
+#names .pic{width:84px;height:84px;border-radius:18px;margin:0 auto 6px}
+#names input{width:100%;min-height:44px;text-align:center;border:0;border-radius:12px;background:var(--cream);color:var(--ink);font:700 17px Grandstander,sans-serif;user-select:text;-webkit-user-select:text}
+#names b{display:block;padding:9px 0}
+.how{text-align:left;display:grid;gap:10px;margin:12px 0 18px}
+.how li{list-style:none;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;font-size:17px}
+.how .pic{width:52px;height:52px;border-radius:12px}.how b{color:var(--lamp)}
+.link{display:inline-block;color:var(--cream);font-weight:700;padding:12px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){
+ .pl{flex-direction:column;gap:0;padding:4px;text-align:center}.pl .pic{width:38px;height:38px}.pl div{width:100%}.pl b{font-size:13px}.pl span{font-size:18px}.ic{width:40px}
+ #bottom{grid-template-columns:minmax(0,1fr)}#act .big{flex:1;padding:8px}
+ #say{font-size:16px}#sackwrap{padding:8px}#deck{width:80px}
+ .seg>span{width:100%;text-align:center;padding:0}.zz{left:24%}
+}
+@media(max-height:560px){#table{min-height:0;padding:4px 0}#sackwrap,#deck{height:108px}#sack .c{height:72px}#sack .c .pic{width:34px;height:34px}#hand{min-height:0}#hand .c{height:80px}#hand .c .pic{width:38px;height:38px}.big{min-height:52px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<main id="game">
+ <div id="top"><button class="ic" id="bq" aria-label="Menu">☰</button><div id="players"></div><button class="ic" id="bs" aria-label="Sound">🔊</button></div>
+ <div id="scene">
+  <div id="monwrap"></div>
+  <div id="say" role="status" aria-live="polite"></div>
+  <div id="noise">Noise<div id="pips"></div></div>
+ </div>
+ <div id="table"><button id="deck" aria-label="Take a card"></button><div id="sackwrap"><p id="sackt"></p><div id="sack"></div></div></div>
+ <div id="bottom"><div id="hand"></div><div id="act"><button class="big" id="bt">Take a card</button><button class="big alt" id="bk">Stop &amp; keep</button></div></div>
+</main>
+<div id="show"></div>
+<div class="ov" id="menu"></div>
+<div class="ov" id="ov" hidden></div>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- art (painted for this game, all original) ---------- */
+const ART={},pic=(f,i,n)=>`<i class="pic ${f}" style="background-position:${i%n*100/(n-1)}% ${(i/n|0)*100/(n-1)}%"></i>`;
+['marsh','berry','cheese','crack','pop','cake','sneeze','pan','lull','gog','toy','paw','sock'].forEach((k,i)=>ART[k]=pic('cards',i,4));
+const WHO=['Dib','Lolo','Pokey','Quill'].map((n,i)=>({n,a:pic('who',i,2)}));
+const MON='<div id="mon" role="img" aria-label="Grumble the monster"><i class="g g0"></i><i class="g g1"></i><i class="g g2"></i><b class="zz"><u>z</u><u>z</u><u>Z</u></b></div>';
+/* ---------- cards: [name, art, snack points, noise, how many, trick help] ---------- */
+const C={
+ marsh:['Marshmallow',1,0,8],berry:['Moon berries',2,1,9],cheese:['Stinky cheese',3,1,8],crack:['Crackers',4,2,7],pop:['Popcorn',5,3,6],cake:['Golden cake',8,4,2],
+ sneeze:['Achoo!',0,2,5],pan:['Dropped pan',0,4,3],
+ lull:['Lullaby',0,0,4,'Noise goes down 4'],gog:['Night goggles',0,0,3,'See the next 3 cards'],toy:['Squeaky toy',0,0,3,'Noise up 3, and your turn ends'],paw:['Sticky paws',0,0,3,'Take 3 snacks from the leader'],sock:['Quiet socks',0,0,3,'Your next card makes no noise']};
+const pts=k=>C[k][1],nz=k=>C[k][2],trick=k=>!!C[k][4],MAX=10,DROP=3;
+const shuf=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- rules, with no drawing, so they can be tested alone ---------- */
+function newGame(pl,goal,level){return{pl:pl.map(p=>({...p,jar:0,hand:[]})),goal,level,cur:Math.random()*pl.length|0,noise:0,deck:shuf(Object.keys(C).flatMap(k=>Array(C[k][3]).fill(k))),out:[],sack:[],took:0,sock:false,seen:0,win:-1,wakes:0}}
+const P=()=>S.pl[S.cur],sum=()=>S.sack.reduce((a,k)=>a+pts(k),0);
+function fill(){if(S.deck.length<4){S.deck=shuf(S.out.splice(0)).concat(S.deck)}}
+function next(){S.out.push(...S.sack);S.sack=[];S.took=0;S.sock=false;S.seen=0;S.cur=(S.cur+1)%S.pl.length}
+function check(){if(P().jar>=S.goal){S.win=S.cur;return true}return false}
+function take(){fill();const k=S.deck.pop();S.took++;if(S.seen)S.seen--;const quiet=S.sock;S.sock=false;
+ if(trick(k))P().hand.push(k);else S.sack.push(k);
+ if(!quiet)S.noise+=nz(k);
+ return{k,quiet,wake:S.noise>=MAX}}
+function wake(){const lost=sum(),d=Math.min(DROP,P().jar);P().jar-=d;S.noise=0;S.wakes++;next();return lost+d}
+function keep(){const n=sum();P().jar+=n;if(!check())next();return n}
+const rich=()=>{let b=-1;S.pl.forEach((p,i)=>{if(i!==S.cur&&(b<0||p.jar>S.pl[b].jar))b=i});return b};
+function play(i){const k=P().hand.splice(i,1)[0];S.out.push(k);let n=0;
+ if(k==='lull')S.noise=Math.max(0,S.noise-4);
+ if(k==='gog'){fill();S.seen=3}
+ if(k==='sock')S.sock=true;
+ if(k==='paw'){const r=S.pl[rich()];n=Math.min(3,r.jar);r.jar-=n;P().jar+=n;check()}
+ if(k==='toy'){S.noise=Math.min(MAX-1,S.noise+3);n=keep()}
+ return{k,n}}
+/* computer player: returns 'take', 'keep' or the number of a trick card */
+function think(){const p=P(),h=k=>p.hand.indexOf(k),s=sum(),L=S.level;
+ if(S.took&&p.jar+s>=S.goal)return'keep';
+ if(h('paw')>=0&&S.pl[rich()].jar>=3)return h('paw');
+ if(L===0){if(S.noise>=8&&h('lull')>=0)return h('lull');return!S.took||(S.noise<8&&Math.random()<.5)?'take':'keep'}
+ const room=MAX-S.noise;
+ let list=S.deck.length?S.deck:S.out;if(S.seen&&L===2)list=[S.deck[S.deck.length-1]];
+ const bad=S.sock?0:list.filter(k=>nz(k)>=room).length/list.length,good=list.reduce((a,k)=>a+(nz(k)<room||S.sock?pts(k)+(trick(k)?1.5:0):0),0)/list.length;
+ const cost=s+Math.min(DROP,p.jar),go=L===2?good>bad*cost*1.1:S.noise<7&&s<8;
+ if(S.took&&!go){if(h('toy')>=0&&S.noise>=3)return h('toy');return'keep'}
+ if(bad>.12){if(h('lull')>=0)return h('lull');if(h('toy')>=0)return h('toy');if(h('sock')>=0&&!S.sock)return h('sock');if(h('gog')>=0&&!S.seen)return h('gog')}
+ return'take'}
+/* ---------- sound ---------- */
+let S=null,AC,mute=false,busy=true,run=0,speed=1;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('snack-sneakers-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('snack-sneakers-'+k,JSON.stringify(v))}catch{}}};
+function tone(f,t,d,type='sine',v=.15,to=f){if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d+.05)}
+const sfx={card(){tone(380,0,.09,'triangle',.18,620)},trick(){[520,660,880].forEach((f,i)=>tone(f,i*.07,.16,'triangle'))},loud(){tone(160,0,.3,'square',.12,70);tone(900,0,.2,'triangle',.1,400)},keep(){[392,494,587].forEach((f,i)=>tone(f,i*.08,.2,'sine',.18))},wake(){tone(70,0,1.1,'sawtooth',.3,190);tone(55,.1,1.2,'square',.16,120)},win(){[392,494,587,784,587,784,988].forEach((f,i)=>tone(f,i*.13,.26,'triangle',.18))},toy(){tone(700,0,.12,'square',.09,1500);tone(1500,.14,.14,'square',.09,650)}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms*speed));
+/* ---------- drawing ---------- */
+const card=(k,tag='div',x='')=>`<${tag} class="c ${trick(k)?'t':pts(k)?'':'n'}" ${x}><span class="r"><b>${pts(k)?'+'+pts(k):''}</b>${nz(k)?`<em>${'!'.repeat(nz(k))}</em>`:''}</span>${ART[k]}<small>${C[k][0]}</small></${tag}>`;
+const say=t=>{$('#say').textContent=t};
+const human=()=>!P().cpu,mine=()=>human()&&!busy&&S.win<0;
+function draw(){
+ $('#players').innerHTML=S.pl.map((p,i)=>`<div class="pl ${i===S.cur?'on':''}">${WHO[p.k].a}<div><b>${esc(p.name)}</b><span>${p.jar}</span><small> / ${S.goal}</small><div class="bar"><i style="width:${Math.min(100,p.jar/S.goal*100)}%"></i></div></div></div>`).join('');
+ $('#pips').innerHTML=Array.from({length:MAX},(_,i)=>`<i class="${i<S.noise?(i<4?'a':i<7?'b':'c'):''}"></i>`).join('');
+ $('#mon').classList.toggle('peeky',S.noise>=7);
+ const n=sum();$('#sackt').innerHTML=`${human()&&S.pl.filter(p=>!p.cpu).length===1?'Your':esc(P().name)+"'s"} sack: <b>${n}</b>${S.sock?' · quiet socks on':''}`;
+ $('#sack').innerHTML=S.sack.map(k=>card(k)).join('');$('#sack').scrollLeft=9999;
+ const me=human()?P():S.pl.filter(p=>!p.cpu).length===1?S.pl.find(p=>!p.cpu):null;
+ $('#hand').innerHTML=me&&me.hand.length?me.hand.map((k,i)=>card(k,'button',`data-i="${i}" ${mine()?'':'disabled'} aria-label="${C[k][0]}: ${C[k][4]}"`)).join(''):`<p>${me?'Trick cards you find go here.':''}</p>`;
+ $('#bt').disabled=$('#deck').disabled=!mine();$('#bk').disabled=!mine()||!S.took;
+ $('#bk').innerHTML=n?`Stop &amp;<br>keep ${n}`:'Stop'}
+async function reveal(k,ms){$('#show').innerHTML=card(k);$('#show .c').classList.add('in');await wait(ms);$('#show').innerHTML=''}
+function ask(html){return new Promise(r=>{const o=$('#ov');o.innerHTML=`<div class="box">${html}</div>`;o.hidden=false;o.onclick=e=>{const b=e.target.closest('[data-v]');if(b){o.hidden=true;o.onclick=null;r(b.dataset.v)}}})}
+/* ---------- turns ---------- */
+async function turn(){const id=run,p=P(),hs=S.pl.filter(q=>!q.cpu).length;busy=true;draw();
+ if(!p.cpu){
+  if(hs>1){say(`${p.name} is next.`);$('#hand').innerHTML='';await ask(`<div class="face">${WHO[p.k].a}</div><h2>${esc(p.name)}'s turn</h2><p>Pass the screen to ${esc(p.name)}. No peeking!</p><button class="big" data-v="1">I'm ready</button>`);if(id!==run)return}
+  busy=false;draw();say(S.noise>=7?'Careful! Grumble is almost awake.':hs>1?`${p.name}, take a card!`:'Your turn. Take a card!');return}
+ say(`${p.name} is sneaking in...`);await wait(900);
+ while(id===run&&S.win<0&&P()===p){const a=think();if(a==='take')await doTake();else if(a==='keep')await doKeep();else await doPlay(a);if(id!==run)return;await wait(500)}}
+async function after(){if(S.win>=0)return finish();turn()}
+async function doTake(){const id=run,p=P();busy=true;const r=take();sfx[trick(r.k)?'trick':nz(r.k)>2||!pts(r.k)?'loud':'card']();
+ if(trick(r.k)&&p.cpu){say(`${p.name} found a trick card!`);draw();await wait(900)}
+ else{say(trick(r.k)?`Trick card! ${C[r.k][4]}.`:r.quiet?`${C[r.k][0]}, and the socks kept it quiet!`:`${C[r.k][0]}! ${nz(r.k)?'Noise +'+nz(r.k):'No noise at all'}.`);await reveal(r.k,p.cpu?950:trick(r.k)?1300:800)}
+ if(id!==run)return;
+ if(r.wake){draw();$('#mon').classList.remove('peeky');$('#mon').classList.add('awake');sfx.wake();say('GRRRUMBLE! Who took my snacks?!');await wait(1700);if(id!==run)return;const lost=wake();say(`${p.name} ran away and dropped ${lost} snack${lost===1?'':'s'}!`);await wait(1700);if(id!==run)return;$('#mon').classList.remove('awake');return after()}
+ if(!p.cpu){busy=false}draw()}
+async function doKeep(){const id=run,p=P();busy=true;const n=keep();sfx.keep();say(n?`${p.name} put ${n} snack${n===1?'':'s'} in the jar!`:`${p.name} tiptoed out.`);draw();await wait(1100);if(id===run)after()}
+async function doPlay(i){const id=run,p=P(),k=p.hand[i],r0=rich(),was=p;busy=true;const r=play(i);sfx[k==='toy'?'toy':'trick']();
+ say({lull:'Shhh... Grumble sleeps deeper.',gog:`${p.name} can see in the dark!`,sock:'The next card makes no noise.',paw:`${p.name} took ${r.n} from ${S.pl[r0].name}!`,toy:`${p.name} threw the squeaky toy! Good luck, ${P().name}.`}[k]);
+ draw();await reveal(k,1000);if(id!==run)return;
+ if(k==='gog'&&!p.cpu)await ask(`<h2>Next 3 cards</h2><p>The first card is on the left.</p><div class="row" style="margin-bottom:20px">${S.deck.slice(-3).reverse().map(c=>card(c)).join('')}</div><button class="big" data-v="1">Got it</button>`);
+ if(id!==run)return;
+ if(S.win>=0||P()!==was)return after();
+ if(!p.cpu)busy=false;draw()}
+async function finish(){const w=S.pl[S.win];busy=true;draw();sfx.win();say(`${w.name} wins!`);
+ const v=await ask(`<div class="face">${WHO[w.k].a}</div><h2>${esc(w.name)} ${w.name==='You'?'win':'wins'}!</h2><p>${w.jar} snacks in the jar. Grumble woke up ${S.wakes} time${S.wakes===1?'':'s'}.</p><div class="row"><button class="big" data-v="a">Play again</button><button class="big alt" data-v="m">Menu</button></div>`);
+ v==='a'?start():menu()}
+/* ---------- menu ---------- */
+const set=Object.assign({humans:1,total:3,level:1,goal:30,names:['','','','']},store.get('set',{}));
+function menu(){run++;busy=true;$('#ov').hidden=true;$('#show').innerHTML='';set.total=Math.max(set.total,set.humans,2);
+ const seg=(l,k,o)=>`<div class="seg" role="group" aria-label="${l}"><span>${l}</span>${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${set[k]===v}">${t}</button>`).join('')}</div>`;
+ $('#menu').innerHTML=`<div class="box"><h1>Snack<br>Sneakers</h1><p class="tag">Take his snacks. Don't wake him up!</p>
+ ${seg('People','humans',[[1,1],[2,2],[3,3],[4,4]])}${seg('All players','total',[[2,2],[3,3],[4,4]].filter(x=>x[0]>=set.humans))}${set.total>set.humans?seg('Computer','level',[[0,'Easy'],[1,'Medium'],[2,'Smart']]):''}${seg('Game','goal',[[20,'Short'],[30,'Normal'],[50,'Long']])}
+ <div id="names">${WHO.slice(0,set.total).map((w,i)=>`<label>${w.a}${i<set.humans?`<input data-n="${i}" maxlength="10" placeholder="${set.humans===1?'You':'Player '+(i+1)}" aria-label="Name of player ${i+1}" value="${esc(set.names[i]||'')}">`:`<b>${w.n}</b>`}</label>`).join('')}</div>
+ <div class="row"><button class="big" id="go">Play</button><button class="big alt" id="how">How to play</button></div><a class="link" href="../">Back to Game Center</a></div>`;$('#menu').hidden=false}
+$('#menu').onclick=async e=>{const b=e.target.closest('button');if(!b)return;AC||=new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+ if(b.dataset.k){set[b.dataset.k]=+b.dataset.v;store.set('set',set);menu()}
+ else if(b.id==='how')await help();
+ else if(b.id==='go'){if(!store.get('seen',0)){store.set('seen',1);await help()}start()}};
+$('#menu').oninput=e=>{if(e.target.dataset.n){set.names[+e.target.dataset.n]=e.target.value.trim();store.set('set',set)}};
+const help=()=>ask(`<h2>How to play</h2><ul class="how">
+<li>${ART.cheese}<span><b>Take a card.</b> Snacks give you points. Take one, or keep going for more.</span></li>
+<li>${ART.pan}<span><b>Watch the noise.</b> Each red ! adds 1 noise. The noise stays there for the next player too.</span></li>
+<li>${ART.marsh}<span><b>Stop to keep your snacks.</b> They go in your jar, where they are safer.</span></li>
+<li>${ART.sneeze}<span><b>Noise at 10 wakes Grumble!</b> You drop your sack and up to 3 snacks from your jar.</span></li>
+<li>${ART.toy}<span><b>Blue cards are tricks.</b> Play them on your turn, as many as you want.</span></li></ul>
+<p>The first to fill the jar wins.</p><button class="big" data-v="1">Got it</button>`);
+function start(){run++;$('#menu').hidden=true;$('#ov').hidden=true;$('#mon').classList.remove('awake');
+ S=newGame(WHO.slice(0,set.total).map((w,i)=>({k:i,cpu:i>=set.humans,name:i<set.humans?set.names[i]||(set.humans===1?'You':'Player '+(i+1)):w.n})),set.goal,set.level);turn()}
+$('#monwrap').innerHTML=MON;$('#deck').innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 88V56Q8 14 50 14T92 56V88Z" fill="#2a2233" stroke="#fff3da" stroke-width="6"/><circle cx="37" cy="58" r="7" fill="#ffc65c"/><circle cx="63" cy="58" r="7" fill="#ffc65c"/></svg>';
+$('#bt').onclick=$('#deck').onclick=()=>mine()&&doTake();$('#bk').onclick=()=>mine()&&S.took&&doKeep();
+$('#hand').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&mine())doPlay(+b.dataset.i)};
+mute=store.get('mute',false);const ms=()=>{$('#bs').textContent=mute?'🔇':'🔊'};ms();$('#bs').onclick=()=>{mute=!mute;store.set('mute',mute);ms()};
+$('#bq').onclick=async()=>{if(!$('#ov').hidden)return;const v=await ask('<h2>Leave this game?</h2><p>The game will start over next time.</p><div class="row"><button class="big" data-v="n">Keep playing</button><button class="big alt" data-v="y">Menu</button></div>');if(v==='y')menu()};
+menu();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
