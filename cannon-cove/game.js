@@ -1,9 +1,9 @@
 /* Cannon Cove: aiming, screens, power-ups, saving and sound. Rules live in sim.js, looks in art.js, levels in levels.js. */
 import * as T from './three.js';
 import R from './rapier.js';
-import { Sim, MUZZLE, aim, G, SPEED, STEP, WATER } from './sim.js';
-import { LEVELS } from './levels.js';
-import * as A from './art.js';
+import { Sim, dims, MUZZLE, aim, G, SPEED, STEP, GROUND } from './sim.js?v=2';
+import { LEVELS } from './levels.js?v=2';
+import * as A from './art.js?v=2';
 const $ = q => document.querySelector(q), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saving ---------- */
@@ -36,12 +36,12 @@ const flip = () => { save.mute = !save.mute; wake(); if (out) out.gain.value = s
 
 /* ---------- 3D stage ---------- */
 const gl = new T.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' });
-let dpr = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(dpr); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
+let dpr = Math.min(devicePixelRatio || 1, 2); gl.setPixelRatio(dpr); gl.shadowMap.enabled = true; gl.toneMapping = 7; gl.toneMappingExposure = 1; gl.shadowMap.type = T.PCFShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .1, 700), hemi = new T.HemisphereLight(), sun = new T.DirectionalLight(0xffffff, 3);
-sun.position.set(-7, 14, 12); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 40 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(hemi, sun, sun.target);
-const gun = A.cannon(); gun.position.set(0, -1.35, 10.6); gun.paint(save.gun); scene.add(gun, A.deck());
+sun.position.set(-7, 14, 12); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -11, near: 2, far: 44 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(hemi, sun, sun.target);
+const gun = A.cannon(); gun.position.set(0, -1.4, 9.2); gun.paint(save.gun); scene.add(gun, A.deck());
 const pm = new T.PMREMGenerator(gl), worlds = [], envs = []; let world = -1;
-function setWorld(i) { if (i === world) return; if (world >= 0) scene.remove(worlds[world]); world = i; const W = A.WORLDS[i]; worlds[i] ||= A.buildWorld(i); envs[i] ||= pm.fromScene(A.envScene(i), .03).texture; scene.add(worlds[i]); scene.environment = envs[i]; scene.environmentIntensity = .55; sun.color.set(W.sun); sun.intensity = W.sunI; hemi.color.set(W.hemi[0]); hemi.groundColor.set(W.hemi[1]); hemi.intensity = W.hemi[2]; }
+function setWorld(i) { if (i === world) return; if (world >= 0) scene.remove(worlds[world]); world = i; A.setTone(i); const W = A.WORLDS[i]; worlds[i] ||= A.buildWorld(i); envs[i] ||= pm.fromScene(A.envScene(i), .03).texture; scene.add(worlds[i]); scene.environment = envs[i]; scene.environmentIntensity = .85; sun.color.set(W.sun); sun.intensity = W.sunI * .92; hemi.color.set(W.hemi[0]); hemi.groundColor.set(W.hemi[1]); hemi.intensity = W.hemi[2] * .62; }
 
 /* flying bits: shards, smoke, drops and confetti all share one fast pool */
 const NB = 420, bits = Array.from({ length: NB }, () => ({ life: 0 })), box = new T.BoxGeometry(1, 1, 1), puffG = new T.IcosahedronGeometry(1, 3);
@@ -67,7 +67,7 @@ function load(i) {
   n = i; setWorld(Math.floor(i / 20) % 4); const L = LEVELS[i]; sim = new Sim(R, L);
   for (const s of sim.stands) { s.mesh = A.standMesh(s, world); holder.add(s.mesh); }
   for (const s of sim.shields) { s.mesh = A.shieldMesh(s); holder.add(s.mesh); }
-  for (const p of sim.pieces) { p.mesh = A.pieceMesh(p); p.mesh.userData.p = p; holder.add(p.mesh); meshes.set(p, p.mesh); }
+  for (const p of sim.pieces) { p.y0 = p.body.translation().y - (sim.level.t[0].y || 0); p.mesh = A.pieceMesh(p); p.mesh.userData.p = p; holder.add(p.mesh); meshes.set(p, p.mesh); }
   ammo = L.b + (tries >= 2 ? 2 : 0); pow = null; endless = 0; cool = .2; slow = 0; over = 0; wait = 0; shotClear = 0; idle = 0; target = null; aiming = false; hideAim(); sync(); fit(); hud();
 }
 function sync() {
@@ -77,9 +77,9 @@ function sync() {
   for (const b of sim.balls) if (b.mesh) { const q = b.stuck ? b.at : b.body.translation(); b.mesh.position.set(q.x, q.y, q.z); if (b.type === 'rocket') { v3.set(b.v.x, b.v.y, b.v.z).add(b.mesh.position); b.mesh.lookAt(v3); puffs(q, [0xffffff, 0xffc931, 0xff8a2e], 1, .4, .22, .4); } else if (!b.stuck) b.mesh.quaternion.copy(b.body.rotation()); if (b.stuck) { const e = b.mesh.lamp; e.visible = Math.sin(sim.time * 34) > 0; b.mesh.scale.setScalar(1 + .12 * Math.abs(Math.sin(sim.time * 17))); } }
 }
 function fit() {
-  const w = innerWidth, h = innerHeight, asp = w / h; gl.setSize(w, h, false); cam.aspect = asp; cam.fov = asp < .8 ? 50 : 42;
-  let hw = 3, top = 3.5; if (sim) for (const s of sim.level.t) { const wd = Math.max(...s.g.map(r => r.length)), round = s.s ? .5 : 0; hw = Math.max(hw, Math.abs(s.x || 0) + wd / 2 + .55 + round + (s.m ? Math.abs(s.m[0]) : 0)); top = Math.max(top, (s.y || 0) + s.g.reduce((a, r) => a + (/[=#]/.test(r) ? .37 : .98), 0)); }
-  const t = Math.tan(cam.fov * Math.PI / 360); dist = Math.max(16, hw / (t * asp), (top + 1.2) / t / 1.1); cam.baseY = asp < .8 ? 3.4 : 2.2 + Math.max(0, top - 4.5) * .3; cam.lookY = asp < .8 ? -.5 : .15 + Math.max(0, top - 4.5) * .35; cam.updateProjectionMatrix();
+  const w = innerWidth, h = innerHeight, asp = w / h; gl.setSize(w, h, false); cam.aspect = asp; cam.fov = asp < .8 ? 52 : 46;
+  let hw = 3, top = 3.5; if (sim) for (const s of sim.level.t) { const d = dims(s), wide = s.r ? (d.hw + d.hd) * .72 : s.s ? Math.hypot(d.hw, d.hd) : d.hw; hw = Math.max(hw, Math.abs(s.x || 0) + wide + .55 + (s.m ? Math.abs(s.m[0]) : 0)); top = Math.max(top, (s.y || 0) + d.top); }
+  const t = Math.tan(cam.fov * Math.PI / 360); dist = Math.max(16.8, hw / (t * asp), (top + 2) / t / 1.15); cam.baseY = asp < .8 ? 3.6 : 3; cam.lookY = asp < .8 ? .1 : .75 + Math.max(0, top - 5) * .25; cam.updateProjectionMatrix();
 }
 addEventListener('resize', fit);
 
@@ -110,18 +110,23 @@ function shoot() {
   const b = sim.fire(type, target);
   b.mesh = type === 'rocket' ? A.rocketMesh() : type === 'bomb' ? A.bombMesh() : new T.Mesh(A.sphere, A.ballMat(save.ball)); if (type === 'ball' || type === 'giant') { b.mesh.scale.setScalar(b.r); b.mesh.castShadow = true; } holder.add(b.mesh);
   gun.want = [Math.atan2(-b.v.x, -b.v.z), Math.atan2(b.v.y, Math.hypot(b.v.x, b.v.z))]; gun.rotation.y = gun.want[0]; gun.tilt.rotation.x = gun.want[1];
+  const tip0 = { ...MUZZLE }; fx(A.beam(), MUZZLE, .5, (m, k) => { const q = b.alive && !b.stuck && !b.hit ? b.body.translation() : m.end || tip0; m.end = { x: q.x, y: q.y, z: q.z }; v3.set(q.x, q.y, q.z); m.lookAt(v3); const w = .3 * k * (type === 'giant' ? 2.4 : 1); m.scale.set(w, w, Math.max(.01, m.position.distanceTo(v3))); m.material.opacity = .85 * k; });
   kick = 1; shake = Math.max(shake, .25); shotClear = 0; idle = 0; snd.fire(); puffs(MUZZLE, [0xffffff, 0xe9eef0, 0xffe9b0], 9, 2.2, .34, .5); tip(''); hud();
 }
 
+/* short light effects */
+const fxs = []; function fx(m, at, life, f) { m.position.set(at.x, at.y, at.z); m.renderOrder = 4; scene.add(m); fxs.push({ m, life, max: life, f }); f(m, 1); return m; }
+function drawFx(dt) { for (let i = fxs.length; i--;) { const e = fxs[i]; e.life -= dt; if (e.life <= 0) { e.m.removeFromParent(); e.m.material.dispose(); fxs.splice(i, 1); } else e.f(e.m, e.life / e.max); } }
 /* ---------- what happened this step ---------- */
 function react(e) {
-  if (e.t === 'break') { const p = e.p; if (p.k === 'p') { shards(e.at, [A.SHARD.p[p.tint], A.SHARD.p[p.tint], 0xfbe3b9], 13, e.v); snd.jar(); } else if (p.k === 'i') { shards(e.at, A.SHARD.i, 15, e.v); snd.ice(); } else shards(e.at, A.SHARD.k, 14, e.v, 8); if (p.inPlay) cleared(p, e.at); }
+  if (e.t === 'break') { const p = e.p; if (p.k === 'p') { shards(e.at, [A.SHARD.p[p.tint], A.SHARD.p[p.tint], 0xfbe3b9], 13, e.v); snd.jar(); } else if (p.k === 'i') { shards(e.at, A.SHARD.i, 15, e.v); snd.ice(); } else if (p.k === 'k') shards(e.at, A.SHARD.k, 14, e.v, 8); else { shards(e.at, A.SHARD.s, 14, e.v, 5); snd.knock('s', 22); snd.jar(); } if (p.inPlay) cleared(p, e.at); }
   else if (e.t === 'clear') cleared(e.p, e.at);
   else if (e.t === 'boom') { snd.boom(); shake = 1; puffs(e.at, [0xffe27a, 0xffb02e, 0xff7a2e], 16, 7, e.R * .2, .5); puffs(e.at, [0x5a5560, 0x86808a, 0xffffff], 9, 4, e.R * .19, .95); shards(e.at, [0xffc931, 0xff7a2e], 12, undefined, 10); }
   else if (e.t === 'knock') snd.knock(e.k, e.dv);
-  else if (e.t === 'splash') { snd.splash(); for (let i = 0; i < (e.big ? 12 : 7); i++) bit({ puff: true, x: e.at.x + J(.3), y: WATER + .1, z: e.at.z + J(.3), vx: J(2), vy: 3 + Math.random() * 5, vz: J(2), g: 13, s: .09 + Math.random() * .14, life: .8, c: 0xffffff }); }
+  else if (e.t === 'gone') puffs(e.at, [0xffffff, 0xfff3d6], 5, 1.2, .3, .4);
+  else if (e.t === 'crack') { snd.ice(); snd.knock('s', 20); A.crackMesh(e.p.mesh); shards(e.at, A.SHARD.s, 7, undefined, 4); }
   else if (e.t === 'poof') puffs(e.at, [0xffffff], 5, 1, .25, .4);
-  else if (e.t === 'stick') snd.stick(); else if (e.t === 'hit') puffs(e.at, [0xffffff, 0xfff0c0], 4, 2.5, .2, .25);
+  else if (e.t === 'stick') snd.stick(); else if (e.t === 'hit') { fx(A.flash(), e.at, .28, (m, k) => { m.scale.setScalar(2.6 + (1 - k) * 2.6); m.material.opacity = k; }); shards(e.at, [...A.SHARD.c[world], 0xffc931], 12, undefined, 8); for (let i = 0; i < 12; i++) bit({ x: e.at.x, y: e.at.y, z: e.at.z, vx: J(9), vy: J(8) + 2, vz: J(6) + 3, g: 9, s: .09, sx: 1, sy: 1, sz: 1, life: .6, c: any([0xfff3a0, 0xffc931, 0xffffff]) }); shake = Math.max(shake, .45); }
 }
 function cleared(p, at) { shotClear++; if (p.k === 't') { save.coins += 15; keep(); snd.coin(); say('+15 coins'); shards(at, [0xffc931, 0xffe27a], 16, undefined, 7); } }
 function say(t) { const s = $('#say'); s.textContent = t; s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }
@@ -129,7 +134,7 @@ function tip(t) { $('#tip').hidden = !t; $('#tip').textContent = t; }
 function cheer() { if (shotClear >= 14) say('Kaboom!'); else if (shotClear >= 9) say('Super smash!'); else if (shotClear >= 6) say('Nice shot!'); }
 
 /* ---------- screens ---------- */
-const kidsOf = i => LEVELS[i].t.map(t => t.g.join('')).join('');
+const kidsOf = i => LEVELS[i].t.map(t => t.q ? t.q.map(p => p[0]).join('') : t.g.join('')).join('');
 function hud() {
   $('#lvl').textContent = 'Level ' + (n + 1); prevLeft = sim.left; $('#left').textContent = prevLeft + ' left';
   const B = $('#balls'); B.lastElementChild.textContent = endless > 0 ? '∞' : ammo; B.classList.toggle('low', ammo <= 1 && endless <= 0);
@@ -141,7 +146,7 @@ function begin(i, again) {
   tries = again ? tries : 0; load(i); show('play');
   let gift = ''; for (const k in PS) if (!save.gift[k] && i + 1 >= PS[k].lv) { save.gift[k] = 1; save.ps[k] += 2; gift = `New power-up: ${PS[k].n}! ${PS[k].d} You get 2.`; } keep(); hud();
   const g = kidsOf(i), first = (k, t) => { if (save.seen[k]) return ''; save.seen[k] = 1; keep(); return t; };
-  tip(gift || (i === 0 && 'Drag to aim. Let go to fire. Knock everything off!') || (tries >= 2 && 'Here are 2 extra balls. You can do it!') || (g.includes('k') && first('k', 'Hit the red powder keg to blow it up!')) || (g.includes('t') && first('t', 'Knock off the treasure chest to win 15 coins.')) || (g.includes('i') && first('i', 'Ice is slippery, and it breaks when you hit it.')) || (LEVELS[i].h && first('h', 'Watch the moving shield. Fire when it is out of the way.')) || (g.includes('m') && first('m', 'Iron is very heavy. Knock out what is under it.')) || (/[sH#]/.test(g) && first('s', 'Stone is heavy. Aim near the top to tip it over.')) || '');
+  tip(gift || (i === 0 && 'Drag to aim. Let go to fire. Jars break when you touch them!') || (tries >= 2 && 'Here are 2 extra balls. You can do it!') || (g.includes('k') && first('k', 'Hit the red powder keg to blow it up!')) || (g.includes('t') && first('t', 'Knock off the treasure chest to win 15 coins.')) || (g.includes('i') && first('i', 'Ice is slippery, and it breaks when you hit it.')) || (LEVELS[i].h && first('h', 'Watch the moving shield. Fire when it is out of the way.')) || (g.includes('m') && first('m', 'Iron never breaks and is very heavy. Knock out what is under it.')) || (/[sH#]/.test(g) && first('s2', 'Stone cracks on the first hard hit and breaks on the second. A fall breaks it too.')) || (g.includes('n') && first('n', 'Tin cans never break. Knock them off the table.')) || (g.includes('o') && first('o', 'Bamboo is light and tall. Hit it low to tip the row.')) || (g.includes('c') && first('c', 'Wood never breaks. Hit what holds it up and push it off.')) || '');
 }
 function win() {
   const L = LEVELS[n], s = ammo >= L.s3 ? 3 : ammo >= 1 ? 2 : 1, old = save.st[n] || 0, c = 10 + ammo * 3 + (s > old ? (s - old) * 5 : 0); save.st[n] = Math.max(old, s); save.coins += c; save.top = Math.max(save.top, Math.min(LEVELS.length - 1, n + 1)); keep(); tries = 0;
@@ -199,9 +204,9 @@ function tick(dt) {
       if (!over && ammo <= 0 && endless <= 0) { idle += dt; if (!pow && ((sim.calm > .9 && !sim.balls.length) || idle > 11)) { over = 3; lose(); } }
     }
   }
-  if (!gun.want) gun.want = [0, .12]; const g = Math.min(1, dt * 14); gun.rotation.y += (gun.want[0] - gun.rotation.y) * g; gun.tilt.rotation.x += (gun.want[1] - gun.tilt.rotation.x) * g; gun.barrel.position.z = kick * kick * .5; gun.position.z = 10.6 + kick * .18;
+  if (!gun.want) gun.want = [0, .12]; const g = Math.min(1, dt * 14); gun.rotation.y += (gun.want[0] - gun.rotation.y) * g; gun.tilt.rotation.x += (gun.want[1] - gun.tilt.rotation.x) * g; gun.barrel.position.z = kick * kick * .5; gun.position.z = 9.2 + kick * .18;
   const W = worlds[world]; if (W) { W.sea.material.uniforms.t.value = clock; if (!still) W.clouds.forEach((c, i) => { c.position.x += dt * (.4 + i * .1); if (c.position.x > 170) c.position.x = -170; }); if (W.fire && !still && Math.random() < dt * .5) { const c = any([0xff7f9f, 0xffd34a, 0x7fe0ff, 0xb9ff9a]), x = J(50), y = 34 + J(9); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.3, u = J(1), r = Math.sqrt(1 - u * u) * 11; bit({ puff: true, x, y, z: -130, vx: Math.cos(a) * r, vy: Math.sin(a) * r, vz: u * 11, g: 3, drag: .9, s: .75, life: 1.7, c }); } } }
-  drawBits(dt);
+  drawBits(dt); drawFx(dt);
   const sway = still ? 0 : 1, s = shake * shake * .28 * sway, tx = mode === 'title' ? Math.sin(clock * .25) * 1.6 * sway : (target && aiming ? target.x * .05 : 0); cam.position.x += (tx - cam.position.x) * Math.min(1, dt * 3); cam.position.y = cam.baseY + J(s); cam.position.z = dist; cam.lookAt(J(s), cam.lookY, 0);
 }
 function frame(t) { requestAnimationFrame(frame); const d = (t - last) / 1000; last = t; if (!(d > 0) || d > 1) return; if (mode !== 'halt' && mode !== 'map' && mode !== 'shop') { tick(Math.min(d, .05)); gl.render(scene, cam); if (d > .027) slowF++; else slowF = Math.max(0, slowF - .5); if (slowF > 80 && dpr > 1) { dpr = Math.max(1, dpr - .4); gl.setPixelRatio(dpr); fit(); slowF = 0; } } }

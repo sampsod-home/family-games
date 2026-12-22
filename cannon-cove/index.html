@@ -36,7 +36,7 @@ svg{display:block}
 .chip svg{width:22px;height:22px;margin-top:-3px}
 .top .sp{flex:1}
 #pause{min-height:46px;width:50px;padding:0;display:grid;place-items:center}
-#balls{position:absolute;left:50%;bottom:calc(12px + var(--b));transform:translateX(-50%);background:var(--ink);border-radius:99px;padding:7px 20px 3px 12px;display:flex;gap:9px;align-items:center;font-size:27px;font-weight:800;font-variant-numeric:tabular-nums}
+#balls{position:absolute;left:50%;bottom:calc(8px + var(--b));transform:translateX(-50%);background:var(--ink);border-radius:99px;padding:7px 20px 3px 12px;display:flex;gap:9px;align-items:center;font-size:27px;font-weight:800;font-variant-numeric:tabular-nums}
 #balls i{width:30px;height:30px;border-radius:50%;margin-top:-4px;background-size:cover;box-shadow:inset -5px -6px 8px #0007,inset 4px 4px 6px #fff8}
 #balls.low{background:var(--red)}
 .boost{position:absolute;bottom:calc(14px + var(--b));display:flex;gap:9px}
@@ -120,7 +120,7 @@ svg{display:block}
 <div class="scr dim" id="end" hidden><div class="card"><h2 id="eh"></h2><div class="stars" id="es"></div><p id="ep"></p><div class="coinline" id="ec"></div><div class="row" id="eb"></div></div></div>
 <div class="scr dim" id="halt" hidden><div class="card"><h2>Paused</h2><div class="row"><button id="go">Keep playing</button><button class="alt" id="redo">Start over</button><button class="alt" data-go="map">Levels</button><button class="alt" id="snd2">Sound</button></div></div></div>
 
-<script type="module" src="game.js?v=1"></script>
+<script type="module" src="game.js?v=2"></script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 /* Cannon Cove physics: no drawing here, so the same rules run in the game and in the level tester. */
-export const G = 16, SPEED = 30, STEP = 1 / 60, WATER = -6.5;
-export const MUZZLE = { x: 0, y: -0.9, z: 9 };
+export const G = 16, SPEED = 30, STEP = 1 / 60, GROUND = -2.75;
+export const MUZZLE = { x: 0, y: -0.95, z: 7.6 };
 /* d = density, f = friction, brk = how hard a knock breaks it (0 = never) */
 export const KIND = {
-  p: { name: 'jar',    d: 1.0, f: .7,  brk: 6.5, shape: 'cyl', r: .4,  h: .96 },
+  p: { name: 'jar',    d: .8, f: .6,  brk: 4.5, shape: 'cyl', r: .4,  h: .96 },
   c: { name: 'crate',  d: 1.0, f: .75, brk: 0,   shape: 'box', x: .96, y: .96, z: .96 },
   b: { name: 'barrel', d: 1.3, f: .6,  brk: 0,   shape: 'cyl', r: .44, h: .96 },
   s: { name: 'stone',  d: 3.0, f: .85, brk: 0,   shape: 'box', x: .97, y: .97, z: .97 },
-  i: { name: 'ice',    d: .9,  f: .12, brk: 8.5, shape: 'box', x: .96, y: .96, z: .96 },
-  m: { name: 'iron',   d: 8.0, f: .7,  brk: 0,   shape: 'box', x: .96, y: .96, z: .96 },
+  i: { name: 'ice',    d: .9,  f: .12, brk: 7.5, shape: 'box', x: .96, y: .96, z: .96 },
+  m: { name: 'iron',   d: 5.5, f: .7,  brk: 0,   shape: 'box', x: .96, y: .96, z: .96 },
   k: { name: 'keg',    d: 1.0, f: .7,  brk: 7,   shape: 'cyl', r: .42, h: .96 },
   t: { name: 'chest',  d: 1.4, f: .8,  brk: 0,   shape: 'box', x: .98, y: .8,  z: .8 },
   '|':{ name: 'post',  d: 1.0, f: .75, brk: 0,   shape: 'box', x: .46, y: .96, z: .6 },
@@ -16,6 +16,15 @@ export const KIND = {
   '=':{ name: 'plank', d: 1.0, f: .75, brk: 0,   shape: 'box', x: 1, y: .36, z: .92 },
   '#':{ name: 'slab',  d: 3.0, f: .85, brk: 0,   shape: 'box', x: 1, y: .36, z: .92 },
 };
+/* Big towers use "q" pieces: [kind, middle x, bottom y, wide, high, z], counted in cells of size u. */
+Object.assign(KIND, {
+  n: { name: 'tin', d: .7, f: .6, brk: 0, shape: 'cyl', r: .47, h: .98 },
+  o: { name: 'bamboo', d: .7, f: .65, brk: 0, shape: 'cyl', r: .47, h: .98 },
+});
+export function dims(s) { // half width, height and depth of what stands on a stand
+  if (s.q) { const u = s.u || .7; let a = 0, h = 0, d = 0; for (const [, x, y, w, g, z] of s.q) { a = Math.max(a, Math.abs(x) + w / 2); h = Math.max(h, y + g); d = Math.max(d, Math.abs(z || 0) + .5); } return { hw: a * u, top: h * u, hd: d * u }; }
+  return { hw: Math.max(...s.g.map(r => r.length)) / 2, top: s.g.reduce((a, r) => a + (/[=#]/.test(r) ? .37 : .98), 0), hd: (s.n || 1) / 2 };
+}
 const len = (x, y, z) => Math.hypot(x, y, z);
 
 /* Launch speed that makes a ball pass through the spot you aimed at (low arc). */
@@ -31,13 +40,15 @@ export class Sim {
     this.R = R; this.level = level; this.time = 0; this.ev = []; this.pieces = []; this.balls = []; this.stands = []; this.shields = []; this.calm = 0; this.fuses = [];
     const w = this.world = new R.World({ x: 0, y: -G, z: 0 }); w.timestep = STEP;
     let low = 1e9;
+    w.createCollider(R.ColliderDesc.cuboid(60, .5, 60).setTranslation(0, GROUND - .5, 0).setFriction(.9));
     for (const s of level.t) {
-      const n = s.n || 1, wide = Math.max(...s.g.map(r => r.length)), o = { x: s.x || 0, y: s.y || 0, z: s.z || 0, w: s.w || wide + .7, d: s.d || n + .7, spin: s.s || 0, move: s.m || null, round: !!s.s };
+      const D = dims(s), n = D.hd * 2, wide = D.hw * 2, o = { x: s.x || 0, y: s.y || 0, z: s.z || 0, w: s.w || wide + .7, d: s.d || n + .7, spin: s.s || 0, move: s.m || null, round: !!s.s || !!s.o, yaw: s.r || 0 };
       if (o.round) o.r = Math.hypot(wide, n) / 2 + .35;
       low = Math.min(low, o.y);
       const moving = o.spin || o.move, body = w.createRigidBody((moving ? R.RigidBodyDesc.kinematicPositionBased() : R.RigidBodyDesc.fixed()).setTranslation(o.x, o.y - .25, o.z));
       w.createCollider((o.round ? R.ColliderDesc.cylinder(.25, o.r) : R.ColliderDesc.cuboid(o.w / 2, .25, o.d / 2)).setFriction(.8), body);
-      o.body = body; this.stands.push(o);
+      o.body = body; this.stands.push(o); if (o.yaw) body.setRotation({ x: 0, y: Math.sin(o.yaw / 2), z: 0, w: Math.cos(o.yaw / 2) });
+      if (s.q) { const u = s.u || .7, c = Math.cos(o.yaw), e = Math.sin(o.yaw); for (const [k, x, y, w, h, z = 0] of s.q) this.addPiece(k, { x: o.x + (x * c + z * e) * u, y: o.y + (y + h / 2) * u, z: o.z + (z * c - x * e) * u }, 0, o, [w, h, u]); continue; }
       for (let j = 0; j < n; j++) {
         let y = o.y;
         for (let r = s.g.length - 1; r >= 0; r--) {
@@ -54,7 +65,7 @@ export class Sim {
         }
       }
     }
-    this.killY = low - 1.1;
+    this.killY = low - .35;
     for (const h of level.h || []) {
       const o = { x: h.x || 0, y: h.y || 1.5, z: h.z || 3, w: h.w || 1.6, hh: h.t || 1.8, a: h.a ?? 2, v: h.v || 1, p: h.p || 0, up: !!h.up };
       o.body = w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(o.x, o.y, o.z));
@@ -62,13 +73,14 @@ export class Sim {
     }
     this.total = this.pieces.length;
   }
-  addPiece(k, pos, wd, stand) {
+  addPiece(k, pos, wd, stand, big) {
     const R = this.R, K = KIND[k], b = this.world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setAngularDamping(.4));
-    const sx = wd || K.x;
-    const c = (K.shape === 'cyl' ? R.ColliderDesc.cylinder(K.h / 2, K.r) : R.ColliderDesc.cuboid(sx / 2, K.y / 2, K.z / 2)).setDensity(K.d).setFriction(K.f).setRestitution(.05);
+    const [w, h, u] = big || [1, 1, 1], sx = big ? K.shape === 'cyl' ? 0 : (w - 1 + K.x) * u : wd || K.x, sy = (h - 1 + (K.shape === 'cyl' ? K.h : K.y)) * u;
+    if (stand.yaw) b.setRotation({ x: 0, y: Math.sin(stand.yaw / 2), z: 0, w: Math.cos(stand.yaw / 2) }, true);
+    const c = (K.shape === 'cyl' ? R.ColliderDesc.cylinder(sy / 2, K.r * u) : R.ColliderDesc.cuboid(sx / 2, sy / 2, K.z * u / 2)).setDensity(K.d).setFriction(K.f).setRestitution(.05);
     if (k === 'i') c.setFrictionCombineRule(R.CoefficientCombineRule.Min);
     this.world.createCollider(c, b);
-    const p = { k, K, body: b, wd: sx, v: { x: 0, y: 0, z: 0 }, alive: true, inPlay: true, mass: b.mass() || 1 };
+    const p = { k, K, body: b, wd: sx, big, v: { x: 0, y: 0, z: 0 }, alive: true, inPlay: true, mass: b.mass() || 1 };
     if (!stand.spin && !stand.move) b.sleep();
     this.pieces.push(p); return p;
   }
@@ -88,6 +100,7 @@ export class Sim {
       const f = 1 - d / R0 * .65;
       if (p.k === 'k') { if (!p.fuse) { p.fuse = 1; this.fuses.push({ p, at: this.time + .13 }); } continue; }
       if (p.K.brk && d < R0 * .75) { this.shatter(p); continue; }
+      if ('sH#'.includes(p.k) && d < R0 * .7) { if (p.crack || d < R0 * .35) { this.shatter(p); continue; } p.crack = true; this.ev.push({ t: 'crack', p, at: { ...q } }); }
       const a = pow * f / Math.pow(p.mass, .55), v = p.body.linvel();
       p.body.setLinvel({ x: v.x + dx / d * a, y: v.y + (dy / d * .6 + .5) * a, z: v.z + dz / d * a }, true);
       p.body.setAngvel({ x: dz / d * a * .8, y: 0, z: -dx / d * a * .8 }, true); p.skip = 2;
@@ -101,6 +114,7 @@ export class Sim {
     if (p.k === 'k') this.blast(at, 3.1, 11, p);
   }
   wakeAll() { for (const p of this.pieces) if (p.alive) p.body.wakeUp(); }
+  near(q, d) { return this.balls.some(b => b.alive && !b.stuck && len(b.body.translation().x - q.x, b.body.translation().y - q.y, b.body.translation().z - q.z) < d + b.r); }
   dropBall(b) { if (b.alive) { b.alive = false; this.world.removeRigidBody(b.body); } }
   step() {
     const T = this.time += STEP;
@@ -115,13 +129,17 @@ export class Sim {
     for (const p of this.pieces) {
       if (!p.alive) continue;
       const q = p.body.translation();
-      if (p.inPlay && q.y < this.killY) { p.inPlay = false; this.ev.push({ t: 'clear', p, at: { ...q } }); }
-      if (q.y < WATER) { p.alive = false; this.ev.push({ t: 'splash', at: { ...q }, big: 1 }); this.world.removeRigidBody(p.body); continue; }
+      if (p.inPlay && q.y < this.killY) { p.inPlay = false; p.out = T; this.ev.push({ t: 'clear', p, at: { ...q } }); }
+      if (p.out && T - p.out > 2.2) { p.alive = false; this.ev.push({ t: 'gone', p, at: { ...q } }); this.world.removeRigidBody(p.body); continue; }
       const v = p.body.linvel(), dv = len(v.x - p.v.x, v.y - p.v.y, v.z - p.v.z);
       p.v.x = v.x; p.v.y = v.y; p.v.z = v.z;
       if (p.skip) p.skip--;
       else if (dv > 2.5) {
         if (p.K.brk && dv > p.K.brk) { this.shatter(p); continue; }
+        if ('sH#'.includes(p.k)) { // stone: a hard direct hit cracks it, the next one breaks it; a fall to the ground breaks it too
+          if (!p.inPlay && dv > 4.5) { this.shatter(p); continue; }
+          if (dv > 5 && T > (p.safe || 0) && this.near(q, 1.5)) { p.safe = T + .25; if (p.crack) { this.shatter(p); continue; } p.crack = true; this.ev.push({ t: 'crack', p, at: { ...q } }); }
+        }
         this.ev.push({ t: 'knock', k: p.k, dv, at: { ...q } });
       }
       const w = p.body.angvel(); if (p.inPlay && (len(v.x, v.y, v.z) > .9 || len(w.x, w.y, w.z) > .8) && !this.stands.some(s => s.spin || s.move)) moving = true;
@@ -151,9 +169,8 @@ export class Sim {
       }
       const sp = len(v.x, v.y, v.z);
       b.slow = sp < 1.2 ? b.slow + STEP : 0;
-      if (q.y < WATER) { this.ev.push({ t: 'splash', at: { ...q } }); this.dropBall(b); }
-      else if (b.slow > .8 || b.age > 6 || q.z < -45) { this.ev.push({ t: 'poof', at: { ...q } }); this.dropBall(b); }
-      else if (q.y > this.killY - 1) moving = true;
+      if (b.slow > .8 || b.age > 6 || q.z < -45) { this.ev.push({ t: 'poof', at: { ...q } }); this.dropBall(b); }
+      else if (q.y > this.killY) moving = true;
     }
     this.balls = this.balls.filter(b => b.alive);
     this.calm = moving ? 0 : this.calm + STEP;
