@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Kitty</title>
+<title>Kitty Quest</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#8fc7cf">
 <link rel="manifest" href="manifest.json">
@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kitty">
+<meta name="apple-mobile-web-app-title" content="Kitty Quest">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -42,7 +42,7 @@ button:focus-visible{outline:4px solid #ffc93c;outline-offset:2px}
 .ov{position:fixed;inset:0;display:grid;place-items:center;padding:calc(12px + var(--t)) 14px calc(12px + var(--b));background:#1d3b4a88;overflow:auto;touch-action:pan-y}
 .box{background:var(--paper);border-radius:24px;padding:22px 26px;width:min(600px,100%);text-align:center}
 .box p{margin:8px 0 14px}
-.box h1{font-size:clamp(46px,11vh,84px);line-height:1;margin:0;color:var(--blue)}
+.box h1{font-size:clamp(40px,min(11vh,12vw),84px);line-height:1;margin:0;color:var(--blue)}
 .box h2{margin:0;font-size:28px;line-height:1.2}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #title{background:none;place-items:end center}
@@ -66,14 +66,14 @@ button:focus-visible{outline:4px solid #ffc93c;outline-offset:2px}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Kitty game view"></canvas>
+<canvas id="view" aria-label="Kitty Quest game view"></canvas>
 <div id="hud" hidden><canvas id="hc" width="600" height="132"></canvas><span class="sp"></span><button id="bz" aria-label="Pause"><i></i><i></i></button><button id="bm">Powers</button><button id="bq" aria-label="Sound on or off">Sound on</button><button id="bh">Help</button></div>
 <div id="quest" hidden></div>
 <div id="stick" hidden><div id="base"><div id="knob"></div></div></div>
 <button class="pad" id="bp" hidden aria-label="Use power"></button>
 <button class="pad" id="bs" hidden>Spin</button>
 <button class="pad" id="bj" hidden>Jump</button>
-<div class="ov" id="title"><div class="box"><h1>Kitty</h1><p>Three kings will not share the crown. Explore, find powers, and win them over!</p>
+<div class="ov" id="title"><div class="box"><h1>Kitty Quest</h1><p>Three kings will not share the crown. Explore, find powers, and win them over!</p>
 <div class="row"><button id="go">Play</button><button id="new" class="alt" hidden>Start over</button><button id="th" class="alt">How to play</button></div>
 <p class="keys" id="kh"></p><a class="home" href="../">← Game Center</a></div></div>
 <div class="ov" id="msg" hidden><div class="box"><canvas id="mi" width="240" height="240" style="width:120px;height:120px"></canvas><h2 id="mt"></h2><p id="mp"></p><button id="mb">OK!</button></div></div>

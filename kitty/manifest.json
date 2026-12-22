@@ -1,6 +1,6 @@
 {
-  "name": "Kitty",
-  "short_name": "Kitty",
+  "name": "Kitty Quest",
+  "short_name": "Kitty Quest",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
