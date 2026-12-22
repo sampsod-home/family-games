@@ -2,12 +2,14 @@
 import * as T from './three.js?v=3';
 import R from './rapier.js';
 import { Sim, dims, MUZZLE, aim, G, SPEED, STEP, GROUND } from './sim.js?v=3';
-import { LEVELS } from './levels.js?v=3';
-import * as A from './art.js?v=3';
+import { LEVELS } from './levels.js?v=4';
+import * as A from './art.js?v=4';
 const $ = q => document.querySelector(q), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- saving ---------- */
 const KEY = 'cannon-cove', save = Object.assign({ top: 0, st: [], coins: 0, ps: { giant: 0, rocket: 0, bomb: 0, endless: 0 }, gift: {}, ball: 0, gun: 0, own: ['b0', 'g0'], mute: false, seen: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+if (save.st[save.top]) save.top++; // the player had finished the last level before more were added
+const placeOf = i => Math.floor(i / 20) % A.WORLDS.length;
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 
 const ic = i => `<i class="ic" style="background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100}%"></i>`, COIN = ic(4), STAR = y => ic(y ? 5 : 6);
@@ -41,7 +43,7 @@ sun.position.set(-7, 14, 12); sun.castShadow = true; sun.shadow.mapSize.set(1536
 const gun = A.cannon(); gun.paint(save.gun); cam.add(gun, A.backdrop); scene.add(cam);
 const floor = new T.Mesh(new T.PlaneGeometry(60, 40), new T.ShadowMaterial({ opacity: .35 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, GROUND, 2); floor.receiveShadow = true; scene.add(floor);
 const pm = new T.PMREMGenerator(gl), envs = []; let world = -1, pitch = .13;
-function setWorld(i) { if (i === world) return; world = i; for (const k in pools) pools[k].b.forEach((b, j) => { b.life = 0; pools[k].m.setMatrixAt(j, zero); }); A.setTone(i); const W = A.WORLDS[i]; envs[i] ||= pm.fromScene(A.envScene(i), .03).texture; scene.environment = envs[i]; scene.environmentIntensity = .5; sun.color.set(W.sun); sun.intensity = W.sunI; hemi.color.set(W.hemi[0]); hemi.groundColor.set(W.hemi[1]); hemi.intensity = W.hemi[2]; floor.material.opacity = W.shade; floor.material.color.set(W.tint); }
+function setWorld(i) { if (i === world) return; world = i; for (const k in pools) pools[k].b.forEach((b, j) => { b.life = 0; pools[k].m.setMatrixAt(j, zero); }); A.setTone(i % 4); const W = A.WORLDS[i]; envs[i] ||= pm.fromScene(A.envScene(i), .03).texture; scene.environment = envs[i]; scene.environmentIntensity = .5; sun.color.set(W.sun); sun.intensity = W.sunI; hemi.color.set(W.hemi[0]); hemi.groundColor.set(W.hemi[1]); hemi.intensity = W.hemi[2]; floor.material.opacity = W.shade; floor.material.color.set(W.tint); }
 
 /* flying bits: shards, smoke, drops and confetti all share one fast pool */
 const NB = 260, box = new T.BoxGeometry(1, 1, 1), pools = {};
@@ -56,7 +58,7 @@ function drawBits(dt) { for (const k in pools) { const P = pools[k]; let any = f
   if (k === 'shard') { if (b.y < GROUND + .04 && b.vy < 0) { b.y = GROUND + .04; b.vy *= -.35; b.vx *= .6; b.vz *= .6; b.sp *= .5; } s *= Math.min(1, h * 4); qt.setFromEuler(eu.set(b.a, b.a * .7, b.a * .4)); } else { s *= b.grow ? (1.5 - h * .8) * Math.min(1, (1 - h) * 9 + .35) * Math.min(1, h * 2.6) : Math.sin(Math.min(1, h) * Math.PI) * (b.tw ? .6 + .4 * Math.sin(clock * b.tw + b.a) : 1); qt.copy(cam.quaternion).multiply(q2.setFromAxisAngle(zAx, b.a)); }
   P.m.setMatrixAt(i, m4.compose(v3.set(b.x, b.y, b.z), qt, s3.set(s * b.sx, s * b.sy, s * b.sz))); } if (any || P.was) P.m.instanceMatrix.needsUpdate = true; P.was = any; } }
 /* little things that drift in the air: sparkles, snow, embers, fireflies */
-function drift(dt) { if (still || Math.random() > dt * [3, 16, 9, 5][world]) return; const x = J(10), k = A.WORLDS[world].bits; if (k === 'glint') bit({ k: 'glint', x: J(16), y: -1.2 + J(.6), z: -16, vx: 0, vy: 0, vz: 0, g: 0, s: .9, sp: .5, life: 1.2 }); else if (k === 'snow') bit({ k: 'smoke', x, y: 8, z: J(5), vx: J(.5), vy: -1.6, vz: 0, g: 0, s: .11 + Math.random() * .1, sp: 1, life: 7 }); else if (k === 'ember') bit({ k: 'glint', x, y: GROUND, z: J(5), vx: J(.4), vy: 1 + Math.random(), vz: 0, g: 0, s: .28, sp: 2, tw: 9, life: 4.5, c: 0xff8a2a }); else bit({ k: 'glint', x, y: -1 + Math.random() * 5, z: J(4), vx: J(.5), vy: J(.3), vz: 0, g: 0, s: .34, sp: .4, tw: 5, life: 4, c: 0xffe27a }); }
+function drift(dt) { if (still || Math.random() > dt * { glint: 3, snow: 16, ember: 9, fly: 5 }[A.WORLDS[world].bits]) return; const x = J(10), k = A.WORLDS[world].bits; if (k === 'glint') bit({ k: 'glint', x: J(16), y: -1.2 + J(.6), z: -16, vx: 0, vy: 0, vz: 0, g: 0, s: .9, sp: .5, life: 1.2 }); else if (k === 'snow') bit({ k: 'smoke', x, y: 8, z: J(5), vx: J(.5), vy: -1.6, vz: 0, g: 0, s: .11 + Math.random() * .1, sp: 1, life: 7 }); else if (k === 'ember') bit({ k: 'glint', x, y: GROUND, z: J(5), vx: J(.4), vy: 1 + Math.random(), vz: 0, g: 0, s: .28, sp: 2, tw: 9, life: 4.5, c: 0xff8a2a }); else bit({ k: 'glint', x, y: -1 + Math.random() * 5, z: J(4), vx: J(.5), vy: J(.3), vz: 0, g: 0, s: .34, sp: .4, tw: 5, life: 4, c: 0xffe27a }); }
 
 /* aim dots and ring */
 const dots = Array.from({ length: 22 }, () => { const d = new T.Mesh(A.sphere, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, depthTest: false })); d.renderOrder = 5; d.visible = false; scene.add(d); return d; });
@@ -67,10 +69,10 @@ let sim, holder = new T.Group(), n = 0, ammo = 0, mode = 'title', tries = 0, pow
 scene.add(holder);
 function load(i) {
   if (sim) { for (const s of [...sim.stands, ...sim.shields]) s.mesh.traverse(m => m.geometry?.dispose()); sim.free(); } holder.clear(); meshes.clear();
-  n = i; setWorld(Math.floor(i / 20) % 4); const L = LEVELS[i]; sim = new Sim(R, L);
+  n = i; setWorld(placeOf(i)); const L = LEVELS[i]; sim = new Sim(R, L);
   for (const s of sim.stands) { s.mesh = A.standMesh(s, world); holder.add(s.mesh); }
   for (const s of sim.shields) { s.mesh = A.shieldMesh(s); holder.add(s.mesh); }
-  for (const p of sim.pieces) { p.y0 = p.body.translation().y - (sim.level.t[0].y || 0); p.mesh = A.pieceMesh(p); p.mesh.userData.p = p; holder.add(p.mesh); meshes.set(p, p.mesh); }
+  A.setJar((i + 1) % 100 === 0 ? (i + 1) / 100 % 4 === 1 ? 1 : 0 : -1); for (const p of sim.pieces) { p.y0 = p.body.translation().y - (sim.level.t[0].y || 0); p.mesh = A.pieceMesh(p); p.mesh.userData.p = p; holder.add(p.mesh); meshes.set(p, p.mesh); }
   ammo = L.b + (tries >= 2 ? 2 : 0); pow = null; endless = 0; cool = .2; slow = 0; over = 0; wait = 0; shotClear = 0; idle = 0; target = null; aiming = false; hideAim(); sync(); fit(); hud();
 }
 function sync() {
@@ -133,7 +135,7 @@ function react(e) {
   else if (e.t === 'gone') cloud('dust', e.at, 3, 1.1, .8, .5, A.WORLDS[world].dust);
   else if (e.t === 'crack') { snd.ice(); snd.knock('s', 20); A.crackMesh(e.p.mesh); shards(e.at, A.SHARD.s, 7, undefined, 4); }
   else if (e.t === 'poof') cloud('dust', e.at, 3, .8, .7, .45, A.WORLDS[world].dust);
-  else if (e.t === 'stick') snd.stick(); else if (e.t === 'hit') { fx(A.fxMesh('star'), e.at, .3, (m, k) => { m.quaternion.copy(cam.quaternion); m.scale.setScalar(3.6 + (1 - k) * 2.4); m.material.opacity = k; }); cloud('smoke', e.at, 4, 2.4, .7, .5); shards(e.at, [...A.SHARD.c[world], 0xffc931], 12, undefined, 8); for (let i = 0; i < 9; i++) bit({ k: 'glint', x: e.at.x, y: e.at.y, z: e.at.z, vx: J(8), vy: J(6) + 2, vz: J(4) + 2, g: 9, s: .5, life: .6 }); shake = Math.max(shake, .45); }
+  else if (e.t === 'stick') snd.stick(); else if (e.t === 'hit') { fx(A.fxMesh('star'), e.at, .3, (m, k) => { m.quaternion.copy(cam.quaternion); m.scale.setScalar(3.6 + (1 - k) * 2.4); m.material.opacity = k; }); cloud('smoke', e.at, 4, 2.4, .7, .5); shards(e.at, [...A.SHARD.c[world % 4], 0xffc931], 12, undefined, 8); for (let i = 0; i < 9; i++) bit({ k: 'glint', x: e.at.x, y: e.at.y, z: e.at.z, vx: J(8), vy: J(6) + 2, vz: J(4) + 2, g: 9, s: .5, life: .6 }); shake = Math.max(shake, .45); }
 }
 function cleared(p, at) { cloud('dust', { x: at.x, y: Math.max(at.y, GROUND + .5), z: at.z }, 1, .8, .8, .55, A.WORLDS[world].dust); shotClear++; if (p.k === 't') { save.coins += 15; keep(); snd.coin(); say('+15 coins'); shards(at, [0xffc931, 0xffe27a], 16, undefined, 7); } }
 function say(t) { const s = $('#say'); s.textContent = t; s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }
@@ -150,16 +152,17 @@ function hud() {
 }
 function show(m) { mode = m; for (const s of ['title', 'map', 'shop', 'end', 'halt']) $('#' + s).hidden = s !== m; $('#hud').hidden = !['play', 'end', 'halt'].includes(m); if (m !== 'play') { aiming = false; pid = null; hideAim(); } }
 async function begin(i, again) {
-  try { await A.ready(Math.floor(i / 20), innerWidth / innerHeight); } catch { }
+  try { await A.ready(placeOf(i), innerWidth / innerHeight); } catch { }
   tries = again ? tries : 0; load(i); show('play');
   let gift = ''; for (const k in PS) if (!save.gift[k] && i + 1 >= PS[k].lv) { save.gift[k] = 1; save.ps[k] += 2; gift = `New power-up: ${PS[k].n}! ${PS[k].d} You get 2.`; } keep(); hud();
   const g = kidsOf(i), first = (k, t) => { if (save.seen[k]) return ''; save.seen[k] = 1; keep(); return t; };
-  tip(gift || (i === 0 && 'Drag to aim. Let go to fire. Jars break when you touch them!') || (tries >= 2 && 'Here are 2 extra balls. You can do it!') || (g.includes('k') && first('k', 'Hit the red powder keg to blow it up!')) || (g.includes('t') && first('t', 'Knock off the treasure chest to win 15 coins.')) || (g.includes('i') && first('i', 'Ice is slippery, and it breaks when you hit it.')) || (LEVELS[i].h && first('h', 'Watch the moving shield. Fire when it is out of the way.')) || (g.includes('m') && first('m', 'Iron never breaks and is very heavy. Knock out what is under it.')) || (/[sH#]/.test(g) && first('s2', 'Stone cracks on the first hard hit and breaks on the second. A fall breaks it too.')) || (g.includes('n') && first('n', 'Tin cans never break. Knock them off the table.')) || (g.includes('o') && first('o', 'Bamboo is light and tall. Hit it low to tip the row.')) || (g.includes('c') && first('c', 'Wood never breaks. Hit what holds it up and push it off.')) || '');
+  tip(gift || (i === 0 && 'Drag to aim. Let go to fire. Jars break when you touch them!') || (tries >= 2 && 'Here are 2 extra balls. You can do it!') || (g.includes('k') && first('k', 'Hit the red powder keg to blow it up!')) || (g.includes('t') && first('t', 'Knock off the treasure chest to win 15 coins.')) || (g.includes('i') && first('i', 'Ice is slippery, and it breaks when you hit it.')) || ((i + 1) % 100 === 0 && `Level ${i + 1}! Smash the number!`) || (LEVELS[i].h && first('h', 'Watch the moving shield. Fire when it is out of the way.')) || (g.includes('m') && first('m', 'Iron never breaks and is very heavy. Knock out what is under it.')) || (/[sH#]/.test(g) && first('s2', 'Stone cracks on the first hard hit and breaks on the second. A fall breaks it too.')) || (g.includes('n') && first('n', 'Tin cans never break. Knock them off the table.')) || (g.includes('o') && first('o', 'Bamboo is light and tall. Hit it low to tip the row.')) || (g.includes('c') && first('c', 'Wood never breaks. Hit what holds it up and push it off.')) || '');
 }
 function win() {
+  A.ready(placeOf(n + 1), innerWidth / innerHeight).catch(() => { });
   const L = LEVELS[n], s = ammo >= L.s3 ? 3 : ammo >= 1 ? 2 : 1, old = save.st[n] || 0, c = 10 + ammo * 3 + (s > old ? (s - old) * 5 : 0); save.st[n] = Math.max(old, s); save.coins += c; save.top = Math.max(save.top, Math.min(LEVELS.length - 1, n + 1)); keep(); tries = 0;
   const last = n === LEVELS.length - 1, nw = !last && (n + 1) % 20 === 0;
-  $('#eh').textContent = last ? 'You beat Cannon Cove!' : nw ? `Next stop: ${A.WORLDS[(n + 1) / 20].name}!` : 'All smashed!'; $('#es').hidden = false; $('#es').innerHTML = [1, 2, 3].map(i => STAR(s >= i)).join('');
+  $('#eh').textContent = last ? 'You beat Cannon Cove!' : nw ? `Next stop: ${A.WORLDS[placeOf(n + 1)].name}!` : 'All smashed!'; $('#es').hidden = false; $('#es').innerHTML = [1, 2, 3].map(i => STAR(s >= i)).join('');
   $('#ep').textContent = s === 3 ? 'Three stars! Great aim.' : `Have ${L.s3} balls left to get three stars.`; $('#ec').hidden = false; $('#ec').innerHTML = COIN + '+' + c;
   $('#eb').innerHTML = (last ? '<button data-a="map">Levels</button>' : '<button data-a="next">Next level</button>') + '<button class="alt" data-a="again">Play again</button>'; show('end'); snd.win(); snd.coin(.7);
   for (let i = 0; i < (still ? 0 : 90); i++) bit({ x: J(6), y: 5 + Math.random() * 4, z: 3 + J(2), vx: J(2), vy: J(2), vz: J(1), g: 3, s: .2, sx: 1, sy: .1, sz: .6, sp: 9, life: 3, c: any([0xe8442e, 0xffc931, 0x0d8fa6, 0xffffff, 0x57c443]) });
@@ -168,10 +171,14 @@ function lose() {
   tries++; const c = 25, can = save.coins >= c; $('#eh').textContent = 'So close!'; $('#es').hidden = true; $('#ec').hidden = false; $('#ec').innerHTML = COIN + save.coins; $('#ep').textContent = `${sim.left} still standing. ${tries >= 2 ? 'Next try you get 2 extra balls.' : 'Try to hit low or near a corner.'}`;
   $('#eb').innerHTML = '<button data-a="retry">Try again</button>' + (can ? `<button class="alt" data-a="more">3 more balls for ${c} coins</button>` : '') + '<button class="alt" data-a="map">Levels</button>'; show('end'); snd.lose();
 }
-function map() {
-  $('#mstar').innerHTML = STAR(1) + save.st.reduce((a, b) => a + (b || 0), 0) + ' / ' + LEVELS.length * 3;
-  $('#isles').innerHTML = A.WORLDS.map((W, w) => `<section class="isle" style="background-image:linear-gradient(#0b334633,#0b334699),url(bg${w}w.webp?v=3)"><h3>${W.name}<span>${w * 20 + 1}–${w * 20 + 20}</span></h3><div class="grid">${Array.from({ length: 20 }, (_, i) => { const k = w * 20 + i, s = save.st[k] || 0; return `<button data-l="${k}" class="${k === save.top ? 'now' : ''}" ${k > save.top ? 'disabled' : ''} aria-label="Level ${k + 1}, ${s} stars">${k + 1}<small>${'★'.repeat(s)}</small></button>`; }).join('')}</div></section>`).join('');
-  show('map'); $('.now')?.scrollIntoView({ block: 'center' });
+let page = 0; const PAGE = 100;
+function map(p) { // 100 levels to a page, 20 to a place
+  page = p ?? Math.floor(Math.min(save.top, LEVELS.length - 1) / PAGE); const pages = Math.ceil(LEVELS.length / PAGE), at = page * PAGE;
+  $('#mstar').innerHTML = STAR(1) + save.st.reduce((a, b) => a + (b || 0), 0).toLocaleString() + ' / ' + (LEVELS.length * 3).toLocaleString();
+  $('#pages').innerHTML = Array.from({ length: pages }, (_, i) => `<button data-page="${i}" class="alt ${i === page ? 'on' : ''}" ${i === page ? 'aria-current="page"' : ''}>${i * PAGE + 1}–${(i + 1) * PAGE}</button>`).join('');
+  $('#isles').innerHTML = Array.from({ length: Math.min(PAGE, LEVELS.length - at) / 20 }, (_, g) => { const a = at + g * 20, w = placeOf(a); return `<section class="isle" style="background-image:linear-gradient(#0b334633,#0b334699),url(bg${w}w.webp?v=3)"><h3>${A.WORLDS[w].name}<span>${a + 1}–${a + 20}</span></h3><div class="grid">${Array.from({ length: 20 }, (_, i) => { const k = a + i, s = save.st[k] || 0; return `<button data-l="${k}" class="${k === save.top ? 'now' : ''}" ${k > save.top ? 'disabled' : ''} aria-label="Level ${k + 1}, ${s} stars">${k + 1}<small>${'★'.repeat(s)}</small></button>`; }).join('')}</div></section>`; }).join('');
+  show('map'); const now = $('.now'); if (now) now.scrollIntoView({ block: 'center' }); else $('#map').scrollTop = 0;
+  const P = $('#pages'), on = P.querySelector('.on'); P.scrollLeft = on.offsetLeft - (P.clientWidth - on.offsetWidth) / 2;
 }
 let from = 'title';
 function shop() {
@@ -185,6 +192,7 @@ function ballIcon() { A.ballMat(save.ball); $('#balls i').style.backgroundImage 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; wake(); const d = b.dataset;
   if (d.l) { snd.tick(); begin(+d.l); }
+  else if (d.page) { snd.tick(); map(+d.page); }
   else if (d.go) { snd.tick(); const g = d.go === 'back' ? from : d.go; g === 'map' ? map() : g === 'play' ? (show('play'), hud()) : (title()); }
   else if (d.b) { const t = d.b[0], id = d.b.slice(1); const c = t === 'p' ? PS[id].c : t === 'b' ? A.BALLS[id].c : A.GUNS[id].c; if (t === 'p' || !save.own.includes(d.b)) { if (save.coins < c) return; save.coins -= c; if (t === 'p') save.ps[id]++; else save.own.push(d.b); } if (t === 'b') { save.ball = +id; ballIcon(); } if (t === 'g') { save.gun = +id; gun.paint(+id); } keep(); snd.coin(); const y = $('#shop').scrollTop; shop(); $('#shop').scrollTop = y; }
   else if (d.p && mode === 'play' && !over) { const P = PS[d.p]; snd.tick(); if (save.top + 1 < P.lv) return tip(`${P.n} opens at level ${P.lv}.`); if (pow === d.p) { pow = null; return hud(); } if (!save.ps[d.p]) { from = 'play'; return shop(); } if (d.p === 'endless') { if (endless > 0) return; save.ps.endless--; endless = 5; pow = null; keep(); tip('Hold down and sweep!'); } else { pow = d.p; tip(P.d); } hud(); }
@@ -219,6 +227,6 @@ function tick(dt) {
 function frame(t) { requestAnimationFrame(frame); const d = (t - last) / 1000; last = t; if (!(d > 0) || d > 1) return; if (mode !== 'halt' && mode !== 'map' && mode !== 'shop') { tick(Math.min(d, .05)); gl.render(scene, cam); if (d > .027) slowF++; else slowF = Math.max(0, slowF - .5); if (slowF > 80 && dpr > 1) { dpr = Math.max(1, dpr - .4); gl.setPixelRatio(dpr); fit(); slowF = 0; } } }
 
 paintSound();
-await Promise.all([R.init(), A.load(), A.ready(Math.floor(Math.min(save.top, LEVELS.length - 1) / 20), innerWidth / innerHeight)]); title(); for (let i = 0; i < 4; i++) if (i !== world) setTimeout(() => A.ready(i, innerWidth / innerHeight).catch(() => { }), 2500 + i * 1200); ballIcon(); $('#play').disabled = false; $('#play').textContent = save.top ? 'Play level ' + (Math.min(save.top, LEVELS.length - 1) + 1) : 'Play';
+await Promise.all([R.init(), A.load(), A.ready(placeOf(Math.min(save.top, LEVELS.length - 1)), innerWidth / innerHeight)]); title(); setTimeout(() => A.ready(placeOf(save.top + 20), innerWidth / innerHeight).catch(() => { }), 3000); /* fetch the next place early */ ballIcon(); $('#play').disabled = false; $('#play').textContent = save.top ? 'Play level ' + (Math.min(save.top, LEVELS.length - 1) + 1) : 'Play';
 window.CC = { tick, draw: () => gl.render(scene, cam), begin, save, win, lose, map, shop, get sim() { return sim; }, get mode() { return mode; }, get ammo() { return ammo; } , T, scene, cam, gun, gl, holder, setWorld };
 if (!location.hash.includes('test')) requestAnimationFrame(frame);

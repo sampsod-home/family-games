@@ -93,6 +93,7 @@ svg{display:block}
 @media(max-height:460px){#balls{font-size:20px;padding:4px 13px 1px 8px;gap:6px;bottom:6px}#balls i{width:22px;height:22px}#title h1{font-size:17vh;margin-top:0}}
 
 /* glossy painted look */
+#pages{display:flex;gap:9px;overflow-x:auto;padding:3px 3px 12px;-webkit-overflow-scrolling:touch}#pages button{flex:none;min-height:46px;padding:9px 14px 4px;font-size:17px}#pages .on{background:linear-gradient(#ffe98f,#ffb31f);color:var(--ink);text-shadow:none;box-shadow:0 5px 0 #a8691c}
 .ic{display:inline-block;width:1.5em;height:1.5em;background:url(icons.webp?v=3) 0 0/400% 200%;flex:none;vertical-align:middle}
 button{background:linear-gradient(#ff8a5c,#f0492c 48%,#d92f16 52%,#ef5230);border:3px solid #fff3d2;border-radius:18px;box-shadow:0 5px 0 #8f1f0d,0 9px 14px #0005,inset 0 2px 0 #ffd0b8;text-shadow:0 2px 2px #7a1a0a}
 button.alt{background:linear-gradient(#4fd6e6,#17a3bd 48%,#0c86a0 52%,#1ba6bf);box-shadow:0 5px 0 #07566a,0 9px 14px #0005,inset 0 2px 0 #c8f8ff;text-shadow:0 2px 2px #064556}
@@ -139,7 +140,7 @@ button:active{box-shadow:0 1px 0 #8f1f0d}button.alt:active{box-shadow:0 1px 0 #0
   <div class="row"><button id="play" disabled>Loading</button><button class="alt" id="toMap">Levels</button><button class="alt" id="toShop">Shop</button></div>
 </div>
 
-<div class="scr page" id="map" hidden><div><div class="bar"><button class="alt" data-go="title">Back</button><h2>Levels</h2><div class="chip" id="mstar"></div></div><div id="isles" style="display:grid;gap:16px"></div></div></div>
+<div class="scr page" id="map" hidden><div><div class="bar"><button class="alt" data-go="title">Back</button><h2>Levels</h2><div class="chip" id="mstar"></div></div><div id="pages" aria-label="Level pages"></div><div id="isles" style="display:grid;gap:16px"></div></div></div>
 <div class="scr page" id="shop" hidden><div><div class="bar"><button class="alt" data-go="back">Back</button><h2>Shop</h2><div class="chip" id="mcoin"></div></div>
   <p style="margin:0">Win levels to get coins. Everything here costs game coins, never real money.</p>
   <h3>Power-ups</h3><div class="shop" id="sb"></div><h3>Cannonballs</h3><div class="shop" id="sk"></div><h3>Cannons</h3><div class="shop" id="sg"></div></div></div>
@@ -147,7 +148,7 @@ button:active{box-shadow:0 1px 0 #8f1f0d}button.alt:active{box-shadow:0 1px 0 #0
 <div class="scr dim" id="end" hidden><div class="card"><h2 id="eh"></h2><div class="stars" id="es"></div><p id="ep"></p><div class="coinline" id="ec"></div><div class="row" id="eb"></div></div></div>
 <div class="scr dim" id="halt" hidden><div class="card"><h2>Paused</h2><div class="row"><button id="go">Keep playing</button><button class="alt" id="redo">Start over</button><button class="alt" data-go="map">Levels</button><button class="alt" id="snd2">Sound</button></div></div></div>
 
-<script type="module" src="game.js?v=3"></script>
+<script type="module" src="game.js?v=4"></script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

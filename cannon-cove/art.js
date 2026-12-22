@@ -16,6 +16,10 @@ export const WORLDS = [
   { name: 'Frozen Bay', sun: 0xfff0ea, sunI: 1.95, hemi: [0xeef4ff, 0xbfdcff, 1.7], sky: 0xcfe2ff, hz: [.315, .235], shade: .26, tint: 0x16427e, dust: 0xe6f4ff, bits: 'snow' },
   { name: 'Ember Isle', sun: 0xffd9a8, sunI: 2.2, hemi: [0xffe0d0, 0xe08a5a, 1.45], sky: 0xffb59a, hz: [.293, .243], shade: .38, tint: 0x3d0f14, dust: 0xe8a06c, bits: 'ember' },
   { name: 'Moonlit Harbour', sun: 0xdfe9ff, sunI: 1.75, hemi: [0xb9ccff, 0x8f86c8, 1.6], sky: 0x6f9be0, hz: [.32, .323], shade: .5, tint: 0x070a2c, dust: 0xaeb6e8, bits: 'fly' },
+  { name: 'Jungle Temple', sun: 0xfff3cf, sunI: 2.1, hemi: [0xf0ffe6, 0xb9d489, 1.55], sky: 0xa6e8c8, hz: [.345, .315], shade: .36, tint: 0x1d3010, dust: 0xe6dcae, bits: 'fly' },
+  { name: 'Candy Coast', sun: 0xfff0ea, sunI: 2.1, hemi: [0xfff2fb, 0xffc4c4, 1.6], sky: 0xc6c8ff, hz: [.322, .27], shade: .3, tint: 0x7a2348, dust: 0xffdfe6, bits: 'glint' },
+  { name: 'Sky Islands', sun: 0xfff3d4, sunI: 2.15, hemi: [0xf4faff, 0xf0e2bd, 1.6], sky: 0xa8dcff, hz: [.322, .27], shade: .32, tint: 0x4a3a1c, dust: 0xffffff, bits: 'glint' },
+  { name: 'Crystal Cave', sun: 0xe4e2ff, sunI: 1.75, hemi: [0xc8c8ff, 0x9a86d8, 1.65], sky: 0x7ab0e8, hz: [.322, .27], shade: .5, tint: 0x0d0a34, dust: 0xc4b8f2, bits: 'fly' },
 ];
 
 /* ---------- backdrop: a painted picture held behind everything, lined up with the real horizon ---------- */
@@ -72,7 +76,7 @@ const PROF = {
   o: [[0, -.49], [.45, -.49], [.47, -.46], [.47, .46], [.45, .49], [.4, .49], [.38, .45], [0, .45]],
 }; PROF.k = PROF.b;
 const bamb = {}, fuseG = new T.CylinderGeometry(.03, .035, .24, 8), fuseM = S({ color: 0xffe08a, emissive: 0xff8a1e, emissiveIntensity: .8 });
-let jn = 0;
+let jn = 0, oneJar = -1; export const setJar = v => { oneJar = v; }; // number levels use jars of one colour
 export function pieceMesh(p) {
   const k = p.k, [w, h, u] = p.big || [1, 1, 1], K = p.K; let g, m;
   if (SPEC[k]) {
@@ -82,7 +86,7 @@ export function pieceMesh(p) {
   } else {
     const H = (h - 1 + K.h) * u, gk = k + h + '_' + u, base = PROF[k];
     g = GEO[gk] ||= flatV(lathe(base.map(([r, y]) => [r * u, y < 0 ? y * u - (H - K.h * u) / 2 : y * u + (H - K.h * u) / 2])), H);
-    if (k === 'p') { p.tint = jn++ % 4; m = M.p[p.tint]; } else if (k === 'n') { p.tint = Math.floor(p.y0 / u + .2) % 3; m = M.n[p.tint]; } else if (k === 'o') m = bamb[h] ||= S({ map: mat(1, [1, h]), roughness: .3 }); else m = M[k];
+    if (k === 'p') { p.tint = oneJar < 0 ? jn++ % 4 : oneJar; m = M.p[p.tint]; } else if (k === 'n') { p.tint = Math.floor(p.y0 / u + .2) % 3; m = M.n[p.tint]; } else if (k === 'o') m = bamb[h] ||= S({ map: mat(1, [1, h]), roughness: .3 }); else m = M[k];
   }
   const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true;
   if (k === 'k') { const f = new T.Mesh(fuseG, fuseM); f.position.y = .56 * u; f.scale.setScalar(u); o.add(f); }
