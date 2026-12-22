@@ -4,7 +4,7 @@ const shade=(c,l=.08)=>[0,-l,l].map(d=>{let o=0;for(const s of [16,8,0]){const v
 const WD=(name,bg,floor,wall,top,pool,deco,prop,wx,gim,mobs,body,boss,moves)=>({name,bg,floor:shade(floor),wall:shade(wall),top,pool,deco,prop,wx,gim,mobs:mobs.split(' '),boss:{body,name:boss,moves:moves.split(' ')}});
 const WORLDS=[
  WD('Mossy Ruins',0x1f5c58,0x8fa88a,0x5f8f86,0x6fb552,0x3fb8c9,0xff7f6b,'oak','leaf','','puff puff spit skit','turtle','Old Mossback','slam charge call'),
- WD('Sunny Farm',0x3f8f9a,0xc9a86a,0xa8683f,0xf2c84b,0x4fb6e0,0xe5533d,'hay','leaf','','puff slime skit slime','slime','Jumbo Jelly','hop call hop slam'),
+ WD('Sunny Farm',0x3f8f9a,0xc9a86a,0xa8683f,0xb8b04c,0x4fb6e0,0xe5533d,'hay','leaf','','puff slime skit slime','slime','Jumbo Jelly','hop call hop slam'),
  WD('Pumpkin Patch',0x7a3f22,0xb98a55,0x7d5a3c,0xe08a2c,0x6b8f3a,0xff8a1f,'pumpkin','leaf','','slime bat twig puff','owl','Hoot the Grump','fan gust call'),
  WD('Whispering Woods',0x1d4a3a,0x7f8f62,0x5a4a38,0x3f8f4a,0x2f8f9a,0xb7e36b,'pine','spark','','twig skit twig spit','spider','Queen Threadleg','spiral charge call'),
  WD('Mushroom Hollow',0x3a2a5c,0x9a8fae,0x6b5a8a,0xc95a8f,0x58d0c0,0x6fe3d2,'shroom','spark','','puff puff spit bomb','slime','King Splat','hop ring call hop'),
