@@ -94,11 +94,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 #planes canvas{width:min(52px,100%);height:auto}
 #stats{display:grid;gap:5px;margin:0 0 14px}
 #stats button{min-height:40px;padding:0;font-size:15px;background:#25793f}#stats button:disabled{background:#e7eeee;color:#5b7078}
-#stats div{display:grid;gap:10px;grid-template-columns:52px minmax(0,1fr) 56px;align-items:center;font-size:15px}
+#stats div{display:grid;gap:10px;grid-template-columns:52px minmax(0,1fr) 88px;align-items:center;font-size:15px}
 #stats i{display:flex;height:12px;border-radius:6px;background:#d9e8e8;overflow:hidden}
 #stats .x{background:#2fa858!important;border-left:2px solid #fff}
 #stats u{display:block;height:100%;background:var(--sea)}
 #pn{font-size:21px}
+#hangar{max-height:calc(100% - 20px)}#hangar h2{font-size:34px;margin-bottom:2px}#hangar p{margin-bottom:8px}#hangar #planes button{min-height:70px}#hangar #planes{margin-bottom:8px}
+@media(max-width:480px){#ptx{display:none}#hangar #planes canvas{width:44px}#hangar #planes button{font-size:12px}}
+#pl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}#pts{background:#ffd23d;color:#3d2a00;border-radius:8px;padding:3px 12px;font-size:19px}
+#earn{margin:0 0 12px}#earn p{margin:0;font-weight:700}#ew{display:flex;gap:6px;font:700 60px/1 Arial,sans-serif;color:#c9d8da}#ew .on{color:#ffb800;-webkit-text-stroke:2px #8a5a00;paint-order:stroke fill;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes pop{from{transform:scale(0) rotate(-60deg)}}@media(prefers-reduced-motion:reduce){#ew .on{animation:none}}
 #hangar .row{position:sticky;bottom:-14px;margin:0;padding:8px 0 14px;background:var(--paper)}
 #prize{display:flex;align-items:center;gap:12px;background:#d9eef2;border-radius:10px;padding:8px 14px;margin:0 0 12px;font-weight:700}
 #prize canvas{width:76px;height:76px;flex:none}#prize p{margin:0}
@@ -110,10 +114,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 </style>
 <div class="panel" id="guide" hidden><h2>Badges</h2><div id="list"></div><div class="row"><button id="gb">Back</button></div></div>
 <div class="panel" id="hangar" hidden>
-  <h2>Pick your plane</h2><p id="hl"></p>
+  <h2>Your planes</h2><p id="hl"></p>
   <div id="planes"></div>
   <p><b id="pn"></b><br><span id="pt"></span></p>
-  <p id="pts" style="font-weight:700;margin-bottom:6px"></p><div id="stats"></div>
+  <p id="pl"><b id="pts"></b><span id="ptx"></span></p><div id="stats"></div>
   <div class="row"><button id="fly">Fly</button><button class="alt" id="hm">Menu</button></div>
 </div>
 <style>
@@ -139,7 +143,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
 <div class="panel" id="namep" hidden><h2>You win!</h2><p><label for="nm">Type your name for the credits. It stays on this device.</label></p><form id="nf"><input id="nm" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Roll credits</button></form></div>
 <button class="alt" id="skip" hidden>Skip</button>
 <div class="panel" id="over" hidden>
-  <h2 id="ot">Game over</h2><p id="os"></p><div id="prize" hidden></div>
+  <h2 id="ot">Game over</h2><div id="earn" hidden><div id="ew" role="img"></div><p id="et"></p></div><p id="os"></p><div id="prize" hidden></div>
   <div class="row"><button id="again">Try this level again</button><button class="alt" id="menu">Menu</button></div>
 </div>
 
@@ -296,10 +300,11 @@ const PLANES=[
  {n:'Shadow',at:12,t:'Homing missiles can not follow it, and enemies aim badly at it.',st:1,v:1.1,b:[4,3,2],f:[4,27],sp:jet({team:1,nb:1,fw:5,w:74,h:76,edge:['#3b1a66','#b06bff'],a:'#4a4560',b:'#2b2740',c:'#14111f',out:[[0,-36],[2.8,-25],[5.5,-15],[11,-22],[14,-13],[9.5,-5],[35,17],[34,25],[15,17],[10.5,21],[18,35],[8,31],[5,25],[0,29]],lines:[[[9,-5],[12,17]]],tails:[[[8,10],[13,16],[14,26],[10,23]]],noz:[[4,24,2.4]],can:[-15,2.6,6.6]})},
  {n:'Frostbite',at:20,t:'Its shots sometimes freeze planes solid.',ic:1,b:[3,3,3],f:[4.4,29],sp:jet({team:1,fw:5.4,w:70,h:74,edge:['#3aa9e0','#ffffff'],a:'#d9f6ff',b:'#8fd6f2',c:'#3f8fbf',out:[[0,-36],[4,-23],[7.5,-8],[18,-12],[33,-24],[30,-9],[22,1],[13,7],[25,17],[21,24],[9.5,18],[10.5,31],[3.5,28],[0,32]],marks:[['#2b8fd0',[[24,-19],[34,-26],[31,-8],[25,-3]]]],lines:[[[7.5,-8],[9.5,18]],[[14,-10],[13,7]]],noz:[[5,28,2.6]],can:[-16,2.9,7]})},
  {n:'Gem Hawk',at:30,t:'Pulls in gems from far away. Every gem is worth 1 extra XP.',gm:1,v:1.08,b:[4,3,3],f:[5,28],sp:jet({team:1,fw:6,w:72,h:72,edge:['#0b6b3a','#ffd84a'],a:'#4fe08a',b:'#16a35a',c:'#07502c',out:[[0,-34],[4,-23],[7,-13],[16,-5],[24,4],[34,19],[24.5,16.5],[25.5,25],[16,19],[14.5,29],[6.5,25],[0,30]],marks:[['#ffd84a',[[27,9],[35,20],[24.5,16.5],[23,10]]]],lines:[[[7,-13],[10,22]],[[16,-5],[20,17]]],noz:[[4.6,25,2.8]],can:[-16,3,6.6],top:g=>{g.fillStyle='#baffd2';g.beginPath();[[0,1],[4,5],[0,13],[-4,5]].forEach(q=>g.lineTo(...q));g.fill();g.fillStyle='#fff';g.beginPath();[[0,1],[0,13],[-4,5]].forEach(q=>g.lineTo(...q));g.fill()}})},
- {n:'Juggernaut',at:45,t:'A flying tank. Very slow, but it starts with 2 shields and the Plasma gun.',g:'P',sh:2,v:.78,b:[1,5,6],f:[9,30],sp:jet({team:1,fw:9.5,w:82,h:68,a:'#a9b38a',b:'#717c54',c:'#3b4429',out:[[0,-29],[7,-26],[11,-15],[20,-14],[21,-20],[28,-20],[29,-13],[39,-8],[39,8],[29,12],[16,12],[15,21],[22,26],[22,31],[0,31]],marks:[['#ffb52e',[[33,-12],[36,-12],[36,12],[33,12]]],['#2b321c',[[21,-21],[28,-21],[28,-14],[21,-14]]]],lines:[[[11,-15],[15,21]],[[20,-14],[20,12]],[[29,-13],[29,12]]],tails:[[[13,14],[18,19],[19,30],[15,28]]],noz:[[9,29,3.6]],can:[-16,3.8,6]})},
+ {n:'Juggernaut',at:45,t:'A flying tank. Very slow, but it starts with 2 shields and the Plasma gun.',g:'P',sh:2,v:.78,r:1.2,b:[1,5,6],f:[9,30],sp:jet({team:1,fw:9.5,w:82,h:68,a:'#a9b38a',b:'#717c54',c:'#3b4429',out:[[0,-29],[7,-26],[11,-15],[20,-14],[21,-20],[28,-20],[29,-13],[39,-8],[39,8],[29,12],[16,12],[15,21],[22,26],[22,31],[0,31]],marks:[['#ffb52e',[[33,-12],[36,-12],[36,12],[33,12]]],['#2b321c',[[21,-21],[28,-21],[28,-14],[21,-14]]]],lines:[[[11,-15],[15,21]],[[20,-14],[20,12]],[[29,-13],[29,12]]],tails:[[[13,14],[18,19],[19,30],[15,28]]],noz:[[9,29,3.6]],can:[-16,3.8,6]})},
  {n:'Storm Caller',at:60,t:'Lightning jumps from the plane you hit to another one.',ch:1,v:1.05,b:[4,4,3],f:[4.4,30],sp:jet({team:1,fw:5.4,w:74,h:76,edge:['#e0a800','#ffe94a'],a:'#5f7bff',b:'#2f45c8',c:'#141f6b',out:[[0,-37],[3,-25],[7,-13],[21,-9],[17,-1],[36,5],[25,12],[32,23],[15,17],[9.5,20],[13,33],[4.5,29],[0,33]],marks:[['#ffe94a',[[22,2],[36,5],[26,10],[24,8]]]],lines:[[[7,-13],[9.5,20]],[[14,-11],[15,17]]],noz:[[4.6,28,2.6]],can:[-17,2.8,7],top:g=>{g.fillStyle='#ffe94a';g.beginPath();[[2.4,-3],[-3.6,6],[-.4,6],[-2.4,15],[4,4],[.8,4]].forEach(q=>g.lineTo(...q));g.fill()}})}
 ];
-PLANES.forEach((p,i)=>p.at=p.at||i);
+PLANES.forEach((p,i)=>{p.at=p.at||i;p.b[3]=p.r?(p.r<1?6:1):3});
+const STATS=['Speed','Power','Armor','Agility'];
 const has=i=>open>PLANES[i].at;
 let pi=clamp(+load('plane')||0,0,PLANES.length-1), PLN=PLANES[pi], ME=PLN.sp;
 const wide=()=>ME.w>100, wo=()=>wide()?37:40, wk=()=>Math.min(.5,34/ME.w), wy=()=>wide()?46:18, gz=()=>S.mode==='gallery'?P0.big:1;
@@ -411,8 +416,8 @@ function hangar(how,n){if(n>=HOME)return begin(n);hang={how,n};S.mode='hangar';S
 const pic=(sp,dim)=>{const c=document.createElement('canvas'),k=132/Math.max(sp.w,sp.h);c.width=c.height=140;const g=c.getContext('2d');g.globalAlpha=dim?.3:1;g.drawImage(dim?sp.sh:sp,70-sp.w*k/2,70-sp.h*k/2,sp.w*k,sp.h*k);return c};
 function drawHangar(){
   $('planes').replaceChildren(...PLANES.map((p,i)=>{const b=document.createElement('button'),lock=!has(i),t=document.createElement('span');b.disabled=lock;b.setAttribute('aria-pressed',i===pi);b.setAttribute('aria-label',lock?`Locked. Beat level ${p.at} to get this plane`:p.n);t.textContent=lock?'Level '+p.at:p.n;b.append(pic(p.sp,lock),t);b.onclick=()=>{usePlane(i);drawHangar();$('planes').children[i].focus()};return b}));
-  $('pts').textContent=points()?`You have ${points()} upgrade point${points()>1?'s':''}. Make this plane better!`:'Collect XP gems to get upgrade points.';$('pn').textContent=PLN.n;$('pt').textContent=PLN.t;
-  $('stats').replaceChildren(...['Speed','Power','Armor'].map((n,i)=>{const d=document.createElement('div'),l=document.createElement('span'),m=document.createElement('i'),u=document.createElement('u');l.textContent=n;u.style.width=PLN.b[i]/15*100+'%';m.append(u);for(let k=0;k<up(i);k++){const e=document.createElement('u');e.className='x';e.style.width='6.667%';m.append(e)}const a=document.createElement('button');a.textContent=up(i)>9?'Max':'+1';a.disabled=points()<1||up(i)>9;a.setAttribute('aria-label',`Upgrade ${n.toLowerCase()}`);a.onclick=()=>{buy(i);drawHangar();const z=$('stats').children[i].querySelector('button');(z.disabled?$('fly'):z).focus({preventScroll:true})};d.append(l,m,a);d.setAttribute('aria-label',`${n} ${PLN.b[i]+up(i)} out of 15`);return d}));
+  $('pts').textContent=`★ ${stars} star${stars===1?'':'s'}`;$('ptx').textContent=stars?'Trade stars to make this plane better.':'Beat a level to win more stars.';$('pn').textContent=PLN.n;$('pt').textContent=PLN.t;
+  $('stats').replaceChildren(...STATS.map((n,i)=>{const d=document.createElement('div'),l=document.createElement('span'),m=document.createElement('i'),u=document.createElement('u');l.textContent=n;u.style.width=PLN.b[i]/15*100+'%';m.append(u);for(let k=0;k<up(i);k++){const e=document.createElement('u');e.className='x';e.style.width='6.667%';m.append(e)}const a=document.createElement('button');const c=cost(i);a.textContent=up(i)>9?'Max':`+1 for ${c}★`;a.disabled=stars<c||up(i)>9;a.setAttribute('aria-label',up(i)>9?`${n} is at the top`:`Upgrade ${n.toLowerCase()} for ${c} star${c>1?'s':''}`);a.onclick=()=>{buy(i);drawHangar();const z=$('stats').children[i].querySelector('button');(z.disabled?$('fly'):z).focus({preventScroll:true})};d.append(l,m,a);d.setAttribute('aria-label',`${n} ${PLN.b[i]+up(i)} out of 15`);return d}));
   $('fly').textContent=`Fly level ${hang.n}`;$('hl').textContent=`${place(hang.n)}. ${world(hang.n)}.`+(()=>{const n=PLANES.find((p,i)=>!has(i));return n?` Beat level ${n.at} to get the next plane.`:' You have every plane!'})();
 }
 /* the planes page: look at every plane up close, also with the link #planes */
@@ -435,7 +440,7 @@ function gallery(i,set=gset){
   const own=mine&&has(gi);$('gn').textContent=o.n;$('gc').textContent=`${mine?'Plane':'Enemy'} ${gi+1} of ${L.length}`;$('gt').textContent=o.t;
   $('gl').textContent=!mine?o.m:showOnly?(gi?`Beat the ${bossFor(o.at).n} on level ${o.at} to get it.`:'You start with this plane.'):own?(gi===pi?'You are flying this plane.':'You have this plane.'):`Locked. Beat the ${bossFor(o.at).n} on level ${o.at} to get it.`;
   $('gu').hidden=!mine||!own||gi===pi||showOnly;$('gb2').hidden=showOnly;$('tm').setAttribute('aria-pressed',mine);$('te').setAttribute('aria-pressed',!mine);
-  $('gs').replaceChildren(...['Speed','Power','Armor'].map((n,k)=>{const d=document.createElement('div'),l=document.createElement('span'),m=document.createElement('i'),u=document.createElement('u'),v=document.createElement('b'),x=mine?up(k,gi):0;l.textContent=n;u.style.width=o.b[k]/15*100+'%';if(!mine)u.style.background='#d2342b';m.append(u);if(x){const e=document.createElement('u');e.className='x';e.style.width=x/15*100+'%';m.append(e)}v.textContent=o.b[k]+x;d.append(l,m,v);return d}));
+  $('gs').replaceChildren(...STATS.slice(0,mine?4:3).map((n,k)=>{const d=document.createElement('div'),l=document.createElement('span'),m=document.createElement('i'),u=document.createElement('u'),v=document.createElement('b'),x=mine?up(k,gi):0;l.textContent=n;u.style.width=o.b[k]/15*100+'%';if(!mine)u.style.background='#d2342b';m.append(u);if(x){const e=document.createElement('u');e.className='x';e.style.width=x/15*100+'%';m.append(e)}v.textContent=o.b[k]+x;d.append(l,m,v);return d}));
   if(fresh)$('gp').replaceChildren(...L.map((p,k)=>{const b=document.createElement('button'),c=pic(p.sp);if(!mine)c.style.transform='rotate(180deg)';b.append(c);b.onclick=()=>gallery(k);return b}));
   [...$('gp').children].forEach((b,k)=>{const lock=mine&&!showOnly&&!has(k);b.setAttribute('aria-pressed',k===gi);b.setAttribute('aria-label',L[k].n+(lock?', locked':''));b.className=lock?'lock':''});
   {const e=$('gp').children[gi];$('gp').scrollLeft=e.offsetLeft-$('gp').clientWidth/2+e.offsetWidth/2}
@@ -443,7 +448,7 @@ function gallery(i,set=gset){
 function leaveGallery(){if(showOnly)return;usePlane(pi);gfoe=null;bad=[];Object.assign(P0,{gt:'T',gun:1,shield:0,wing:0});shots=[];S.mode='menu';if(location.hash==='#planes')location.hash='menu';show()}
 function phase(p){S.ph=p;S.pt=0}
 function level(n){
-  S.level=n;S.k=1+5.6*Math.pow(Math.min(98,n-1)/98,.6);S.wv=0;S.from=S.score;S.kills=0;scene(n);foes=[];bad=[];shots=[];rock=[];holes=[];gifts=[];beams=[];haz=[];gems=[];boss=null;next=0;S.white=1;S.sv=58;
+  S.level=n;S.k=1+5.6*Math.pow(Math.min(98,n-1)/98,.6);S.wv=0;S.from=S.score;S.kills=S.lost=0;scene(n);foes=[];bad=[];shots=[];rock=[];holes=[];gifts=[];beams=[];haz=[];gems=[];boss=null;next=0;S.white=1;S.sv=58;
   Object.assign(P0,{x:W/2,y:H+70,b:0,safe:3,dead:0,roll:0,big:1,wing:0,laser:0});S.gave=S.gaveA=0;S.slow=S.mag=0;S.decoy=null;if(PLN.g&&P0.gt==='T'){P0.gt=PLN.g;P0.gun=Math.max(2,P0.gun)}P0.sr=0;P0.shield=Math.max(P0.shield,(PLN.sh||0)+Math.min(3,up(2))+Math.floor(Math.max(0,up(2)-3)/3));S.mis=Math.min(12,S.mis+(PLN.ms||0));S.las0=S.las;phase('intro');say('Level '+n,n%10===1&&n<LAST?world(n):place(n),2.4);show();
   if(n>=HOME){$('fire').hidden=$('zap').hidden=$('abil').hidden=$('pz').hidden=true;floor=[{s:carrier,x:W/2,y:-330,k:1.9}];S.sv=150;P0.y=H+80;P0.shield=0;phase('win');say('Level 100','Welcome home, ace!',4)}
 }
@@ -479,7 +484,7 @@ function spawnBoss(){
   if(b.L===5)boss.parts=[[-75,48,'gun'],[75,48,'gun'],[-128,-10,'pod'],[128,-10,'pod']].map(([dx,dy,k],i)=>({dx,dy,k,hp:80*ps,hit:0,r:1+i*.4}));
   boss.max=boss.hp+boss.parts.reduce((s,p)=>s+p.hp,0);phase('boss')}
 function show(){
-  const play=S.mode==='play';$('start').hidden=S.mode!=='menu';$('hangar').hidden=S.mode!=='hangar';$('namep').hidden=S.mode!=='name';$('gal').hidden=S.mode!=='gallery';$('skip').hidden=S.mode!=='credits';$('guide').hidden=true;$('over').hidden=!(S.mode==='over'||S.mode==='clear'||S.mode==='won'||S.paused);$('hud').hidden=!play;$('prize').hidden=true;$('pz').hidden=S.paused;$('fire').hidden=$('zap').hidden=$('abil').hidden=!play||!touch||S.paused;
+  const play=S.mode==='play';$('start').hidden=S.mode!=='menu';$('earn').hidden=S.mode!=='clear';$('hangar').hidden=S.mode!=='hangar';$('namep').hidden=S.mode!=='name';$('gal').hidden=S.mode!=='gallery';$('skip').hidden=S.mode!=='credits';$('guide').hidden=true;$('over').hidden=!(S.mode==='over'||S.mode==='clear'||S.mode==='won'||S.paused);$('hud').hidden=!play;$('prize').hidden=true;$('pz').hidden=S.paused;$('fire').hidden=$('zap').hidden=$('abil').hidden=!play||!touch||S.paused;
   if(S.paused){$('ot').textContent='Paused';$('os').textContent=`Level ${S.level}, ${S.score.toLocaleString()} points so far.`;$('again').textContent='Keep flying'}
   else if(play&&document.activeElement)document.activeElement.blur();
   if(S.mode==='menu')ui();
@@ -489,9 +494,11 @@ const record=()=>{keepXp();const top=S.score>best;if(top){best=S.score;save('bes
 function end(){const top=record();S.mode='over';show();$('ot').textContent=top?'New best!':'Game over';$('os').textContent=`You scored ${S.score.toLocaleString()} and got to level ${S.level}, ${place(S.level)}. You can try this level again.`;$('again').textContent='Try this level again'}
 function clear(){
   const n=S.level,b=1000*n+S.lives*200,got=n+1>open?PLANES.find(p=>p.at===n):null,nm=bossFor(n).n;S.score+=b;if(n+1>open){open=n+1;save('open',open)}pick=n+1;record();save('tot',tot);if(S.lives<DIFF[0].lives)S.lives++;S.mis=Math.min(12,S.mis+2);
-  S.mode='clear';scene(n+1);S.sv=58;Object.assign(P0,{x:W/2,y:H*.3,b:0,roll:0,big:1.7,safe:0});show();
+  S.mode='clear';const won=S.lost?S.lost>1?1:2:3;addStars(won);scene(n+1);S.sv=58;Object.assign(P0,{x:W/2,y:H*.3,b:0,roll:0,big:1.7,safe:0});show();
   $('ot').textContent=n%10===0?`World ${n/10} clear!`:`Level ${n} clear!`;$('os').textContent=`You beat the ${nm} and shot down ${S.kills} planes. Bonus: ${b.toLocaleString()} points, 1 extra jet and 2 missiles. `+(n===LAST?'You did it! Level 100 is waiting for you.':`Next stop: ${place(n+1)}${n%10===0?', in '+world(n+1):''}.`);
-  $('again').textContent=n===LAST?'Go to level 100':'Choose your plane';$('prize').hidden=!got;if(got)$('prize').replaceChildren(pic(got.sp),Object.assign(document.createElement('p'),{textContent:`New plane: ${got.n}! ${got.t}`}))}
+  $('again').textContent=n===LAST?'Go to level 100':'Planes and upgrades';
+  $('ew').replaceChildren(...[0,1,2].map(i=>{const e=document.createElement('span');e.textContent='★';e.className=i<won?'on':'';e.style.animationDelay=i*.28+'s';if(i<won)setTimeout(()=>snd('st'+i,[660,880,1175][i],[880,1175,1568][i],.22,'triangle',.13),150+i*280);return e}));
+  $('ew').setAttribute('aria-label',`${won} of 3 stars`);$('et').textContent=(won===3?'Perfect! You never got shot down.':won===2?'Great! Do not get shot down and you win 3.':'You made it! Get shot down less to win more.')+` You have ${stars} star${stars===1?'':'s'} to use.`;$('prize').hidden=!got;if(got)$('prize').replaceChildren(pic(got.sp),Object.assign(document.createElement('p'),{textContent:`New plane: ${got.n}! ${got.t}`}))}
 function won(){const top=record();S.mode='won';show();$('ot').textContent='The end';$('os').textContent=`Thank you for playing${who?', '+who:''}! Final score: ${S.score.toLocaleString()}.${top?' That is a new best!':''}`;$('again').textContent='Play again from level 1'}
 /* level 100: type your name, then the credits roll like an old arcade game */
 let tot=+load('tot')||0,who=(load('who')||'').slice(0,10),CR=null;
@@ -527,7 +534,7 @@ function drawCredits(){
   X.fillStyle='rgba(0,0,0,.2)';for(let y=0;y<H;y+=4)X.fillRect(0,y,W,1.4);
 }
 const pilot2=(x,y)=>{X.save();X.translate(x,y);X.rotate(Math.PI/2);X.scale(.9,.9);flame(-4,30,2.6,14);flame(4,30,2.6,14);X.restore();put(ME,x,y,Math.PI/2,.9)};
-const guide=on=>{$('guide').hidden=!on;$('start').hidden=on;if(on){$('list').replaceChildren(...[['Guns','Pick one up and it replaces your gun. Get the same one again to make it stronger.',GKEYS.map(k=>'g'+k)],['Missiles','Pick one up and it changes your missiles. You also get 2 more.',MKEYS],['XP gems','Planes drop these. Fill the bar on the left to get a prize and an upgrade point. Use points to make your plane better.',GEMS],['Abilities','Pick one up and use it when you need it. A new kind replaces the old one.',AKEYS],['Helpers','',['shield','wing','las']]].flatMap(([t,d,ks])=>{const h3=document.createElement('h3'),p=document.createElement('p');h3.textContent=t;p.textContent=d;return[h3,...(d?[p]:[]),...ks.map(k=>{const e=document.createElement('div'),x=document.createElement('p'),b=document.createElement('b');const gm=k.s;b.textContent=gm?k.n:info(k)[0];x.append(b,document.createElement('br'),gm?`${k.v} XP. ${['Drops the most.','Not too rare.','Rare.','Very rare!'][GEMS.indexOf(k)]}`:info(k)[1]);e.append(pic(gm||BADGE[k]),x);return e})]}));$('guide').scrollTop=0;$('gb').focus({preventScroll:true})}};
+const guide=on=>{$('guide').hidden=!on;$('start').hidden=on;if(on){$('list').replaceChildren(...[['Guns','Pick one up and it replaces your gun. Get the same one again to make it stronger.',GKEYS.map(k=>'g'+k)],['Missiles','Pick one up and it changes your missiles. You also get 2 more.',MKEYS],['XP gems','Planes drop these. Fill the bar on the left to get a prize and a star.',GEMS],['Abilities','Pick one up and use it when you need it. A new kind replaces the old one.',AKEYS],['Helpers','',['shield','wing','las']]].flatMap(([t,d,ks])=>{const h3=document.createElement('h3'),p=document.createElement('p');h3.textContent=t;p.textContent=d;return[h3,...(d?[p]:[]),...ks.map(k=>{const e=document.createElement('div'),x=document.createElement('p'),b=document.createElement('b');const gm=k.s;b.textContent=gm?k.n:info(k)[0];x.append(b,document.createElement('br'),gm?`${k.v} XP. ${['Drops the most.','Not too rare.','Rare.','Very rare!'][GEMS.indexOf(k)]}`:info(k)[1]);e.append(pic(gm||BADGE[k]),x);return e})]}));$('guide').scrollTop=0;$('gb').focus({preventScroll:true})}};
 $('badges').onclick=()=>guide(true);$('see').onclick=()=>{gset='mine';if(location.hash==='#planes')gallery(pi);else location.hash='planes'};
 $('gprev').onclick=()=>gallery(gi-1);$('gnext').onclick=()=>gallery(gi+1);$('gb2').onclick=leaveGallery;$('tm').onclick=()=>gset!=='mine'&&gallery(pi,'mine');$('te').onclick=()=>gset!=='foes'&&gallery(0,'foes');
 $('gu').onclick=()=>{pi=gi;save('plane',gi);gallery(gi)};
@@ -690,28 +697,31 @@ function badge(k){return mk(84,60,g=>{
     g.fillStyle='#04323d';g.beginPath();for(let i=0;i<20;i++){const z=i%2?17:28;g.lineTo(Math.cos(i*TAU/20)*z,Math.sin(i*TAU/20)*z)}g.fill();g.fillStyle='#5fe8ff';g.beginPath();for(let i=0;i<20;i++){const z=i%2?15:25;g.lineTo(Math.cos(i*TAU/20)*z,Math.sin(i*TAU/20)*z)}g.fill();g.fillStyle=c;g.beginPath();g.arc(0,0,14,0,TAU);g.fill();g.fillStyle='#5fe8ff';g.fillRect(-4.5,-13.4,9,27);g.fillStyle='#fff';g.fillRect(-2,-14,4,28);
   }})}
 /* XP gems: green 1, red 2, blue 5, gold 10. The better the gem, the rarer it is */
-/* upgrades: each pilot level is one point, spent on one plane's speed, power or armor */
+/* upgrades: win stars by beating levels, trade them for one plane's speed, power, armor or agility */
 let ups={};try{ups=JSON.parse(load('ups'))||{}}catch(e){}
-const up=(i,p=pi)=>clamp(+((ups[p]||[])[i])||0,0,10), points=()=>Math.max(0,xpL-1-Object.values(ups).flat().reduce((a,b)=>a+(+b||0),0));
+const up=(i,p=pi)=>clamp(+((ups[p]||[])[i])||0,0,10), cost=i=>up(i)<3?1:up(i)<6?2:3;
 const spd=()=>(PLN.v||1)*(1+.08*Math.min(3,up(0))+.03*Math.max(0,up(0)-3)), dmg=()=>(PLN.d||1)*(1+.15*up(1));
-const buy=i=>{if(points()<1||up(i)>9)return;ups[pi]=[up(0),up(1),up(2)];ups[pi][i]++;save('ups',JSON.stringify(ups));snd('buy',520,1300,.25,'triangle',.14)};
+const addStars=n=>{stars+=n;save('stars',stars)}, slim=()=>Math.max(.42,(PLN.r||1)*(1-.04*up(3)));
+const buy=i=>{const c=cost(i);if(stars<c||up(i)>9)return;addStars(-c);ups[pi]=[up(0),up(1),up(2),up(3)];ups[pi][i]++;save('ups',JSON.stringify(ups));snd('buy',520,1300,.25,'triangle',.14)};
 const facet=(g,p,cs,edge)=>{for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];g.fillStyle=cs[i%cs.length];g.beginPath();g.moveTo(0,0);g.lineTo(...a);g.lineTo(...b);g.closePath();g.fill()}g.strokeStyle=edge;g.lineWidth=1.6;g.lineJoin='round';g.beginPath();p.forEach(q=>g.lineTo(...q));g.closePath();g.stroke()};
 const glow=(g,z,c)=>{const f=g.createRadialGradient(0,0,z*.3,0,0,z);f.addColorStop(0,c);f.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=f;g.beginPath();g.arc(0,0,z,0,TAU);g.fill()};
 const GEMS=[
  {n:'Green gem',v:1,odds:62,c:'#25c45a',s:mk(30,30,g=>{glow(g,14,'rgba(120,255,150,.7)');facet(g,[[-5,-9],[5,-9],[8,-5],[8,5],[5,9],[-5,9],[-8,5],[-8,-5]],['#b6ffc4','#5fe884','#25c45a','#189446','#0f7a38','#189446','#3bd66c','#8cf5a5'],'#07421d');g.fillStyle='#6ff092';g.fillRect(-4,-5,8,10);g.fillStyle='#e2ffe8';g.fillRect(-3,-4,2.4,6)})},
  {n:'Red gem',v:2,odds:24,c:'#ff3d5e',s:mk(38,38,g=>{glow(g,18,'rgba(255,130,150,.75)');facet(g,[[-7,-10],[7,-10],[13,-3],[0,14],[-13,-3]],['#ffc2cc','#ff7088','#c4122f','#e8234a','#ff94a6'],'#54030f');g.fillStyle='#ff9db0';poly(g,[[-6,-8],[6,-8],[8,-3],[-8,-3]]);g.fill();g.fillStyle='#fff';poly(g,[[-6,-8],[-1,-8],[-3,-4],[-8,-4]]);g.fill()})},
  {n:'Blue gem',v:5,odds:11,c:'#2f8bff',s:mk(48,48,g=>{glow(g,23,'rgba(110,190,255,.8)');const p=[];for(let i=0;i<12;i++){const z=i%2?9.5:18,a=i*TAU/12-TAU/4;p.push([Math.cos(a)*z,Math.sin(a)*z])}facet(g,p,['#d9f0ff','#5fb2ff','#8fd0ff','#1c62d8'],'#06255e');g.fillStyle='#eaf7ff';g.beginPath();g.arc(0,0,5,0,TAU);g.fill();g.fillStyle='#7fc4ff';g.beginPath();g.arc(1,1,3.4,0,TAU);g.fill()})},
- {n:'Gold star',v:10,odds:1.6,c:'#ffc31f',s:mk(66,60,g=>{glow(g,30,'rgba(255,225,110,.9)');for(const q of[-1,1])for(const[y,l]of[[-5,27],[1,23],[7,18]]){g.fillStyle='#fff3bf';g.strokeStyle='#8a5a00';g.lineWidth=1;g.beginPath();g.moveTo(q*8,y-3);g.quadraticCurveTo(q*l*.8,y-7,q*l,y-6);g.quadraticCurveTo(q*l*.8,y+3,q*8,y+4);g.closePath();g.fill();g.stroke()}
+ {n:'Gold wings',v:10,odds:1.6,c:'#ffc31f',s:mk(66,60,g=>{glow(g,30,'rgba(255,225,110,.9)');for(const q of[-1,1])for(const[y,l]of[[-5,27],[1,23],[7,18]]){g.fillStyle='#fff3bf';g.strokeStyle='#8a5a00';g.lineWidth=1;g.beginPath();g.moveTo(q*8,y-3);g.quadraticCurveTo(q*l*.8,y-7,q*l,y-6);g.quadraticCurveTo(q*l*.8,y+3,q*8,y+4);g.closePath();g.fill();g.stroke()}
    const p=[];for(let i=0;i<10;i++){const z=i%2?8:18,a=i*TAU/10-TAU/4;p.push([Math.cos(a)*z,Math.sin(a)*z])}facet(g,p,['#fff6c2','#e59a00'],'#6e4300');g.fillStyle='#ffd84a';g.beginPath();g.arc(0,0,6.5,0,TAU);g.fill();g.fillStyle='#8a5a00';g.font='700 8px Saira,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('10',0,.6)})}
 ];
 let gems=[],xpL=Math.max(1,+load('xpl')||1),xp=+load('xp')||0;
+/* first time with stars: keep unused points, and give one star for each level already beaten */
+let stars=load('stars');if(stars===null||stars===''||isNaN(stars)){stars=Math.max(0,xpL-1-Object.values(ups).flat().reduce((a,b)=>a+(+b||0),0))+open-1;save('stars',stars)}stars=+stars;
 const need=()=>Math.min(160,20+xpL*10), keepXp=()=>{save('xp',xp);save('xpl',xpL)};
 const pickGem=(lucky=1)=>{const w=GEMS.map((q,i)=>i?q.odds*lucky:q.odds);let x=R(w.reduce((a,b)=>a+b,0));for(let i=0;i<4;i++)if((x-=w[i])<0)return i;return 0};
 const spill=(x,y,i)=>gems.push({i,x,y,vx:R(-50,50),vy:R(-70,-10),t:R(1)});
 function gain(v,x,y){
   xp+=v;S.score+=v*10;S.xpF=.25;
-  while(xp>=need()){xp-=need();xpL++;let w;const p=P0;if(p.gun<3){p.gun++;w='Gun power '+p.gun}else if(!p.shield){p.shield=1;w='Free shield'}else{S.mis=Math.min(12,S.mis+2);w='2 more missiles'}
-    if(live())say('Pilot level '+xpL,w+' and 1 upgrade point',1.6);keepXp();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd('u'+i,f,f,.25,'triangle',.13),i*80));for(let i=0;i<22;i++){const a=i/22*TAU;fx.push({k:5,x:p.x,y:p.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,r:3,t:0,d:.6,c:'#ffd84a'})}}
+  while(xp>=need()){xp-=need();xpL++;addStars(1);let w;const p=P0;if(p.gun<3){p.gun++;w='Gun power '+p.gun}else if(!p.shield){p.shield=1;w='Free shield'}else{S.mis=Math.min(12,S.mis+2);w='2 more missiles'}
+    if(live())say('Pilot level '+xpL,w+' and 1 star',1.6);keepXp();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd('u'+i,f,f,.25,'triangle',.13),i*80));for(let i=0;i<22;i++){const a=i/22*TAU;fx.push({k:5,x:p.x,y:p.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,r:3,t:0,d:.6,c:'#ffd84a'})}}
 }
 function moveGems(dt){
   const p=P0,all=S.ph==='die'||S.ph==='exit';S.xpF=Math.max(0,(S.xpF||0)-dt);
@@ -737,7 +747,7 @@ const drop=(k,x,y)=>gifts.push({k,x:clamp(x,L+20,L+PW-20),y,t:0});
 function kill(e){boom(e.x,e.y,e.k==='ace'||e.k==='heli'?1.4:e.k==='seek'?.5:1);const m=e.st==='dive'?2:1;S.score+=e.pt*m;if(TYPE[e.k].mini)return;S.kills++;tot++;spill(e.x,e.y,pickGem(e.k==='ace'||e.k==='heli'?2.2:1));if(m>1)fx.push({k:4,x:e.x,y:e.y,vx:0,vy:-30,r:0,t:0,d:.8,s:'+'+e.pt*2});
   if(S.level%3===0&&!S.gave&&S.kills>=6){S.gave=1;drop('las',e.x,e.y)}else if(!S.gaveA&&S.kills>=14){S.gaveA=1;drop(AKEYS[Math.floor(R(4))],e.x,e.y)}else if(e.k==='heli'&&R()<.55||e.k==='ace'&&R()<.2||++dropN%26===0)drop(lucky(),e.x,e.y)}
 function hurt(){const p=P0;if(p.safe>0||p.dead||S.god||!live())return;if(p.shield){p.shield--;p.safe=1.4;snd('s',500,120,.4,'sawtooth',.14);say(p.shield?'Shield hit! '+p.shield+' left':'Shield lost');return}
-  boom(p.x,p.y,2);shake=calm?0:1;S.lives--;p.dead=1.6;p.laser=0;S.slow=S.mag=0;if(p.gun>1)p.gun--;else p.gt=PLN.g||'T';p.wing=0}
+  boom(p.x,p.y,2);shake=calm?0:1;S.lives--;S.lost++;p.dead=1.6;p.laser=0;S.slow=S.mag=0;if(p.gun>1)p.gun--;else p.gt=PLN.g||'T';p.wing=0}
 
 /* ---------- bosses ---------- */
 const inside=(o,x,y)=>{let r=false;for(let i=0,j=o.length-1;i<o.length;j=i++){const[a,b]=o[i],[c,d]=o[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
@@ -924,7 +934,7 @@ function step(dt){
   for(const b of[...bad]){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.w){const c=Math.cos(b.w*dt),q=Math.sin(b.w*dt),u=b.vx;b.vx=u*c-b.vy*q;b.vy=u*q+b.vy*c;b.w*=1-dt*.7}if(b.t!==undefined){b.t+=dt;if(b.ax)b.vx+=b.ax*dt;if(b.ay)b.vy+=b.ay*dt;if(b.ac){const n=Math.hypot(b.vx,b.vy)||1,k=1+b.ac*dt/n;b.vx*=k;b.vy*=k;if(R()<dt*22)fx.push({k:1,x:b.x,y:b.y,vx:0,vy:0,r:4,t:0,d:.4})}
     if(b.sw!==undefined)b.x+=Math.sin(b.t*(b.q==='zap'?7:3)+b.sw)*(b.q==='zap'?130:80)*dt;if(b.life&&b.t>b.life){b.gone=1;continue}
     if(b.q==='snow'&&b.t>1.05&&b.y>H*.42){b.gone=1;fx.push({k:3,x:b.x,y:b.y,vx:0,vy:0,r:36,t:0,d:.3});for(let i=0;i<8;i++)sh(b.x,b.y,i*TAU/8+.2,bv()*.8,{q:'ice'});continue}}
-    if(b.mine&&(b.mine-=dt)<=0){b.gone=1;fx.push({k:3,x:b.x,y:b.y,vx:0,vy:0,r:30,t:0,d:.3});ring(b.x,b.y,8,bv()*.75,b.x);continue}if(!p.dead&&Math.hypot(b.x-p.x,b.y-p.y)<(b.mine?15:b.r||9)*(PLN.r||1)){b.gone=1;hurt()}if(b.y>H+20||b.y<-40||b.x<-20||b.x>W+20)b.gone=1}
+    if(b.mine&&(b.mine-=dt)<=0){b.gone=1;fx.push({k:3,x:b.x,y:b.y,vx:0,vy:0,r:30,t:0,d:.3});ring(b.x,b.y,8,bv()*.75,b.x);continue}if(!p.dead&&Math.hypot(b.x-p.x,b.y-p.y)<(b.mine?15:b.r||9)*slim()){b.gone=1;hurt()}if(b.y>H+20||b.y<-40||b.x<-20||b.x>W+20)b.gone=1}
   if(!p.dead&&p.safe<=0){for(const e of foes)if(!e.gone&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+8){e.gone=1;kill(e);hurt()}if(boss&&(onBoss(p.x,p.y-20)||onBoss(p.x-18,p.y)||onBoss(p.x+18,p.y)))hurt()}
   for(const g of gifts){g.t+=dt;g.y+=88*dt;if(!p.dead&&Math.hypot((g.x-p.x)*.9,g.y-p.y)<33){g.gone=g.got=1;take(g.k,p)}if(g.y>H+30){g.gone=1;if(g.k==='las'&&!g.got)S.gave=0}}
   const ok=o=>!o.gone;foes=foes.filter(ok);shots=shots.filter(ok);rock=rock.filter(ok);bad=bad.filter(ok);gifts=gifts.filter(ok);
@@ -1043,7 +1053,7 @@ function boot(d){
   if(d&&d.mode==='play'&&d.lives>0){dn=d.dn??dn;begin(d.level);S.score=S.from=d.score;S.lives=d.lives;S.mis=d.mis;S.las=d.las||0;S.ab=ABIL[d.ab]?d.ab:'';S.abn=S.ab?d.abn||0:0;P0.gun=d.gun||1;P0.gt=GUNS[d.gt]?d.gt:'T';S.mt=MISS[d.mt]?d.mt:'H';pause(true)}
   let prev=performance.now();
   const loop=now=>{let dt=Math.min(.05,(now-prev)/1000);prev=now;if(!S.paused)while(dt>0){step(Math.min(dt,1/60));dt-=1/60}draw();music();requestAnimationFrame(loop)};
-  if(window.jetTest)window.G={S,P0,keys,step,draw,begin,spawnBoss,salvo,zap,ability,AKEYS,gallery,drop,take,spill,lvl,place,world,bossFor,credits,CR:()=>CR,up:v=>{ups[pi]=v},haz:()=>haz,fake:n=>{xpL=n},buy,points,gems:()=>gems,xp:()=>[xpL,xp],GKEYS,MKEYS,holes:()=>holes,usePlane,unlock:n=>{open=n;ui()},level,size:fit,set:n=>dn=n,get:()=>({foes,bad,boss,gifts,beams,fx,H,W})};else requestAnimationFrame(loop);
+  if(window.jetTest)window.G={S,P0,keys,step,draw,begin,spawnBoss,salvo,zap,ability,AKEYS,gallery,drop,take,spill,lvl,place,world,bossFor,credits,CR:()=>CR,up:v=>{ups[pi]=v},haz:()=>haz,fake:n=>{xpL=n},buy,cost,stars:n=>{if(n!==undefined)addStars(n-stars);return stars},slim,won:()=>clear(),gems:()=>gems,xp:()=>[xpL,xp],GKEYS,MKEYS,holes:()=>holes,usePlane,unlock:n=>{open=n;ui()},level,size:fit,set:n=>dn=n,get:()=>({foes,bad,boss,gifts,beams,fx,H,W})};else requestAnimationFrame(loop);
   if(S.mode==='menu')route();
 }
 const hot=window.claude&&window.claude.hot;
