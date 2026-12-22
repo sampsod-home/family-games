@@ -57,6 +57,10 @@ svg.i{width:26px;height:26px;flex:none;display:block}
 @media(max-height:520px){#bar .tools button{min-height:48px}.tools canvas{width:34px!important;height:34px!important}}
 @media(max-width:480px){#bar .tools{gap:6px}#bar .tools button{flex:1 1 0;flex-direction:column;font-size:14px;padding:5px 2px;gap:2px}#hud .pill{padding:0 6px 0 4px;font-size:16px;gap:3px}#hud .sq{width:42px}}
 #hud .pill{white-space:nowrap}
+.care{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 auto 10px;max-width:460px}.care:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,1fr);max-width:260px}
+.care button{flex-direction:column;gap:2px;padding:6px 3px;font-size:15px;min-height:76px;white-space:nowrap}.care svg{width:34px;height:34px}.main{margin-bottom:10px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:12px}.who button{flex-direction:column;gap:0;padding:6px 4px;font-size:15px}.who button[aria-pressed=true]{background:#ffd45c}.who small{font-size:13px;font-weight:500}
+.mini{width:62px;height:62px;flex:none;pointer-events:none}
 canvas.pc{flex:none;pointer-events:none}
 #card>canvas.pc{display:block;margin:0 auto 8px}
 .stock{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:17px;white-space:nowrap}
@@ -90,6 +94,7 @@ canvas.pc{flex:none;pointer-events:none}
 @media(max-height:520px){#card{padding:12px 18px}#card canvas.pic{width:104px;height:104px;margin-bottom:4px}#card canvas.shot{width:190px;border-width:6px;border-bottom-width:14px;margin-bottom:6px}#card h2{font-size:23px}#card p{margin-bottom:7px}#card ul{gap:3px;margin-bottom:8px}#card li{padding:3px 10px}#card>canvas.pc{width:104px!important;height:104px!important}}
 @media(max-width:480px){#hud{gap:5px}#hud .pill{padding:0 8px 0 5px;font-size:17px}#hud .sq{width:46px}#bar button{padding:8px 13px;font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:520px){#card ul{grid-auto-flow:column;gap:5px}#card li{font-size:13px;padding:2px 5px}.care button{min-height:54px;font-size:14px;padding:2px}.care canvas,.care svg{width:27px!important;height:27px!important}.care{margin-bottom:6px}#card canvas.pic{width:74px!important;height:74px!important}#card h2{font-size:20px!important;margin-bottom:2px}#card button{min-height:42px}.who{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.mini{width:48px;height:48px}}
 </style>
 </head>
 <body>
@@ -115,7 +120,7 @@ canvas.pc{flex:none;pointer-events:none}
   <h1>Paw City Rescue</h1>
   <div class="row"><button id="play" class="go">Loading…</button><button id="fresh" class="small" hidden>Start over</button></div>
 </div>
-<script src="data.js?v=5"></script>
-<script src="game.js?v=6"></script>
+<script src="data.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
