@@ -1,4 +1,4 @@
-/* Cragdelve worlds. Each line is one world: colors, scenery, weather, special rule, monsters and boss.
+/* Blockhaven Heroes worlds. Each line is one world: colors, scenery, weather, special rule, monsters and boss.
    shade(): makes three close colors from one, so blocks do not look flat. */
 const shade=(c,l=.08)=>[0,-l,l].map(d=>{let o=0;for(const s of [16,8,0]){const v=(c>>s)&255;o|=Math.max(0,Math.min(255,Math.round(v*(1+d))))<<s}return o});
 const WD=(name,bg,floor,wall,top,pool,deco,prop,wx,gim,mobs,body,boss,moves)=>({name,bg,floor:shade(floor),wall:shade(wall),top,pool,deco,prop,wx,gim,mobs:mobs.split(' '),boss:{body,name:boss,moves:moves.split(' ')}});

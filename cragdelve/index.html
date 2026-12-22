@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Cragdelve</title>
+<title>Blockhaven Heroes</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0d3033">
 <link rel="manifest" href="manifest.json">
@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cragdelve">
+<meta name="apple-mobile-web-app-title" content="Blockhaven">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -69,7 +69,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .scr>div{margin:auto;width:100%}
 #title{background:linear-gradient(90deg,#0d3033f2 0,#0d3033b0 45%,#0d303300 75%)}
 #title>div{margin:auto 0;max-width:440px}
-h1{font:700 clamp(50px,11vw,92px)/.95 var(--px);margin:0 0 10px;text-shadow:0 5px 0 #0a2022}
+h1{font:700 clamp(44px,9vw,76px)/.95 var(--px);margin:0 0 10px;text-shadow:0 5px 0 #0a2022}
 h2{font:700 32px/1.05 var(--px);margin:0 0 10px}
 p{margin:0 0 14px}.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 #diff button{min-height:46px;padding:6px 16px;background:var(--panel);font:700 17px var(--px)}#diff button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
@@ -88,7 +88,7 @@ input{font:700 28px var(--px);width:150px;min-height:50px;padding:4px 12px;backg
 </style>
 <div class="scr" id="title"><div>
  <a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:#b9d8cf;font-weight:700">Back to Game Center</a>
- <h1>Cragdelve</h1>
+ <h1>Blockhaven Heroes</h1>
  <p>Pick your hero, travel the map, and beat all 25 worlds. Each one has its own boss.</p>
  <div class="row"><button class="btn" id="play" disabled>Loading…</button><button class="btn" id="cont" hidden>Continue</button><button class="btn alt" id="team">Play together</button><button class="btn alt" id="newg" hidden>New game</button></div>
  <p class="how" id="how">Touch: drag on the left side to move, and use the buttons on the right.<br>Keyboard: WASD or arrows to move, J to hit, K to shoot, Space to roll, E to heal, 1 to 3 for powers, B for bag. The mouse also works: click to hit, right click to shoot.</p>
@@ -101,6 +101,7 @@ input{font:700 28px var(--px);width:150px;min-height:50px;padding:4px 12px;backg
 #mtop{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;pointer-events:none}#mtop h2{margin:0 auto 0 4px;text-shadow:0 3px 0 #0a2f3a}#mtop button{min-height:46px;padding:0 14px;background:#0d3033e8;font:700 17px var(--px)}
 #mcard{position:absolute;left:12px;right:12px;bottom:12px;max-width:760px;margin:auto;background:var(--deep);padding:14px 18px;pointer-events:auto;display:grid;grid-template-columns:1fr auto;gap:8px 18px;align-items:center;box-shadow:0 0 0 4px var(--panel2)}#mcard h2{margin:0;font-size:26px}#mcard p{margin:0;color:var(--soft)}#mcard>div:first-child{grid-row:span 2}#wgo{min-width:130px}#diff{margin:0;gap:6px;justify-content:center}#diff button{min-height:44px;padding:4px 10px}
 .st,#ws{list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;padding:0;margin:6px 0 0;font-size:15px;color:var(--soft)}.st{margin:0 0 14px}.st li::before,#ws li::before{content:"★";font-size:19px;margin-right:5px;color:#0008}.st li.on::before,#ws li.on::before{color:#ffd66b}
+@media(max-width:700px){#title,#heroes{background:#0d3033d9}}
 @media(max-width:600px){#hgrid{gap:7px}#hgrid button{font-size:16px}#mcard{grid-template-columns:1fr;padding:12px}#mtop h2{font-size:0}#nodes button{font-size:15px}#wgo{order:3}}
 @media(max-height:480px){#mcard p{display:none}}
 </style>
