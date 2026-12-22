@@ -71,7 +71,16 @@ function newer(c,sp,q){if(!ready(q.s))return;const a=ATLAS[q.s][q.a],d=sp.d,n=NE
  const w=d*q.w,H=q.cut||a[3],h=w*H/a[2];if(q.m==='side'){c.save();c.translate(sp.ex+d*.74,sp.top+d*.12);c.rotate(.2);c.drawImage(im,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);c.restore();return}
  const x=sp.ex-w/2,y=sp.top+d*q.k-h;if(!q.cut){c.drawImage(im,a[0],a[1],a[2],a[3],x,y,w,h);return}
  c.save();c.beginPath();c.moveTo(x-9,y-9);c.lineTo(x+w+9,y-9);c.lineTo(x+w+9,y+h);c.lineTo(x+w,y+h);c.quadraticCurveTo(x+w/2,y+h-w*.24,x,y+h);c.closePath();c.clip();c.drawImage(im,a[0],a[1],a[2],H,x,y,w,h);c.strokeStyle='#2f5c2c';c.lineWidth=7;c.beginPath();c.moveTo(x,y+h);c.quadraticCurveTo(x+w/2,y+h-w*.24,x+w,y+h);c.stroke();c.restore()}
-function thing(c,sp,id){const q=THINGS.find(a=>a.id===id);if(!q||q.a===undefined)return;if(q.s)return newer(c,sp,q);if(!ready('acc'))return;const a=ATLAS.acc[q.a],d=sp.d,cx=sp.ex;let w,x,y,rot=0;
+/* the hat without its dark inside: everything under the curve is rubbed out and the edge gets a new outline */
+function trim(id,im,a,t){const k='h'+id;if(cuts[k])return cuts[k];const c=canv(a[2],a[3]),x=c.getContext('2d'),m=t[2]*2-t[1],p=()=>{x.beginPath();x.moveTo(t[0],t[1]);x.quadraticCurveTo((t[0]+t[3])/2,m,t[3],t[1])};x.drawImage(im,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);
+ x.globalCompositeOperation='destination-out';p();x.lineTo(a[2]+9,t[1]);x.lineTo(a[2]+9,a[3]+9);x.lineTo(-9,a[3]+9);x.lineTo(-9,t[1]);x.fill();
+ x.globalCompositeOperation='source-atop';x.strokeStyle=t[4];x.lineWidth=6;p();x.stroke();return cuts[k]=c}
+function hat(c,sp,q,back){const s=q.s||'acc';if(!ready(s))return;const a=ATLAS[s][q.a],h=HATS[q.id],[half,brow,top]=HEADS[sp.i],z=half*2*h.w/h.o,zy=z*(h.z||1),x=sp.ex-h.x*z,at=sp.ey+brow+(top-brow)*h.f,y=at-h.r*zy;
+ let im=IM[s].m,sx=a[0],sy=a[1];if(h.cut){im=trim(q.id,im,a,h.cut);sx=sy=0}
+ if(h.back){const b=h.back;if(back)c.drawImage(im,sx,sy,a[2],b,x,y,a[2]*z,b*zy);else c.drawImage(im,sx,sy+b,a[2],a[3]-b,x,y+b*zy,a[2]*z,(a[3]-b)*zy);return}
+ if(!h.band){c.drawImage(im,sx,sy,a[2],a[3],x,y,a[2]*z,a[3]*zy);return}
+ const b=h.band,end=Math.max(12,sp.ey+brow*.35-(y+b*z));c.drawImage(im,sx,sy,a[2],b+1,x,y,a[2]*z,(b+1)*z);c.drawImage(im,sx,sy+b,a[2],a[3]-b,x,y+b*z,a[2]*z,end)}
+function thing(c,sp,id){const q=THINGS.find(a=>a.id===id);if(!q||q.a===undefined)return;if(HATS[q.id])return hat(c,sp,q);if(q.s)return newer(c,sp,q);if(!ready('acc'))return;const a=ATLAS.acc[q.a],d=sp.d,cx=sp.ex;let w,x,y,rot=0;
  const put=()=>{const h=w*a[3]/a[2];c.save();c.translate(x,y);if(rot)c.rotate(rot);c.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);c.restore()},H=()=>w*a[3]/a[2];
  if(q.a<3){w=d*1.45;x=cx+d*.72;y=sp.top+d*.12;rot=.24}
  else if(q.a===3){w=d*2.15;x=cx;y=sp.top+d*.2}
@@ -85,6 +94,7 @@ function thing(c,sp,id){const q=THINGS.find(a=>a.id===id);if(!q||q.a===undefined
 /* x,y = where the paws are; z = size; o: sx, sy (squash), r (tilt), mud, flip */
 function pet(c,p,x,y,z,o={}){const sp=SPECIES[p.sp],w=p.wear||{},b=w.body?THINGS.find(a=>a.id===w.body).b:0;let n=sp.fam+b;if(!ready(n)){load(n);n=sp.fam+0}if(!ready(n))return;
  c.save();c.translate(x,y);if(o.r)c.rotate(o.r);c.scale(z*(o.sx||1)*(o.flip?-1:1),z*(o.sy||1));c.translate(-274,-575);
+ const hb=w.head&&HATS[w.head]&&HATS[w.head].back;if(hb)hat(c,sp,THINGS.find(a=>a.id===w.head),1);/* back of the flower crown goes behind the head */
  c.drawImage(IM[n].m,sp.sx,sp.sy,548,620,0,0,548,620);
  if(p.dirty&&o.mud!==false){const m=mudC(p);if(m)c.drawImage(m,0,0,548,620)}
  if(w.neck)thing(c,sp,w.neck);if(w.face)thing(c,sp,w.face);if(w.head)thing(c,sp,w.head);c.restore()}
@@ -117,7 +127,7 @@ function on(id,f){const b=btn(id);if(b)b.onclick=()=>{wake();fx.tap();f()}}
 function bar(s){const b=$('bar');b.hidden=!s;html(b,s||'')}
 function earn(n,x,y){S.coins+=n;fx.coin();save();hud()}
 function facts(sp){return `<ul><li>${sp.lively?'Loves to run and play':'Calm and loves naps'}</li><li>${HOMES[sp.home]}</li><li>Eats ${sp.food}</li></ul>`}
-function picOf(c,p,o={}){const x=c.getContext('2d'),k=c.width;x.clearRect(0,0,k,k);const sp=SPECIES[p.sp],hat=p.wear&&p.wear.head?90:0,z=k*.86/Math.max(sp.h+hat,430);pet(x,p,k/2,k*.94,z,o)}
+function picOf(c,p,o={}){const x=c.getContext('2d'),k=c.width;x.clearRect(0,0,k,k);const sp=SPECIES[p.sp],hat=p.wear&&p.wear.head?130:0,z=k*.86/Math.max(sp.h+hat,430);pet(x,p,k/2,k*.94,z,o)}
 
 /* ==================== THE CITY ==================== */
 const P={x:1432,y:600,dir:0,flip:false,walk:0,moving:false,hist:[]};
