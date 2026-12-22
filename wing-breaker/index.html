@@ -192,7 +192,7 @@ const PLANES=[
  {n:'Tiger',t:'Always fires a wide spread of shots.',g:3,b:[3,4,3],f:[4.4,30],sp:jet({w:66,h:70,a:'#ff7a5c',b:'#d8331f',c:'#8a1610',out:[[0,-33],[2.8,-23],[11,-17],[11,-12],[6,-10],[7,0],[30,-6],[31,0],[10,15],[16,24],[15,29],[6,30],[0,27]],marks:[['#2a1512',[[13,-4],[17,-5],[14,11],[11,12]]],['#2a1512',[[21,-7],[25,-8],[21,6],[18,8]]],['#fff',[[0,-34],[3,-25],[0,-24]]]],tails:[[[8,12],[12,16],[14,26],[10,24]]],noz:[[4.4,28,2.5]],can:[-15,2.6,6.5]})},
  {n:'Guardian',t:'Grows a new shield 15 seconds after losing one.',sh:1,re:15,v:.95,b:[2,3,5],f:[6,30],sp:jet({w:68,h:68,a:'#8fd0ff',b:'#3d86d8',c:'#1b4788',out:[[0,-30],[5,-24],[8,-12],[20,-6],[31,8],[31,16],[20,16],[13,20],[13,30],[1,30],[0,27]],marks:[['#fff',[[22,-3],[31,8],[31,12],[22,4]]],['#ffd24a',[[0,2],[5,-2],[8,4],[0,14]]]],lines:[[[8,-12],[13,20]],[[8,2],[30,12]]],noz:[[6.5,28,3]],can:[-16,3.2,6]})},
  {n:'Twin Star',t:'Two small wingmen always fly with you.',wi:1,b:[3,5,3],f:[9,29],sp:jet({w:64,h:68,a:'#e6a4ff',b:'#a548d8',c:'#571b7c',out:[[0,-14],[4,-14],[6,-28],[9,-33],[12,-28],[14,-8],[29,8],[29,14],[14,12],[14,28],[5,29],[4,10],[0,8]],marks:[['#ffe27a',[[20,0],[29,8],[29,13],[20,10]]]],lines:[[[4,-10],[4,10]],[[14,-8],[14,12]]],noz:[[9,27,2.6]],top:g=>{for(const q of[-1,1]){g.fillStyle='#17323f';g.beginPath();g.ellipse(q*9,-19,1.9,6,0,0,TAU);g.fill()}g.fillStyle='#ffe27a';g.beginPath();g.arc(0,-3,3,0,TAU);g.fill()}})},
- {n:'Lightning',t:'Gets a laser every level, and the beam lasts 8 seconds.',la:1,lm:8,v:1.12,b:[4,5,3],f:[4,30],sp:jet({w:66,h:70,a:'#8cf4ff',b:'#16b4d4',c:'#0a5a78',out:[[0,-34],[3,-22],[9,-14],[24,-18],[14,-4],[31,4],[18,8],[27,20],[12,18],[8,30],[1,30],[0,26]],marks:[['#fff',[[17,-17],[24,-18],[16,-7],[12,-9]]],['#ffe14d',[[0,-6],[5,-10],[3,0],[7,0],[0,14]]]],lines:[[[3,-22],[8,24]]],noz:[[4.2,28,2.4]],can:[-17,2.4,6]})},
+ {n:'Lightning',t:'Fast, with strong shots. Its laser lasts 4 seconds.',lm:4,d:1.3,v:1.12,b:[4,5,3],f:[4,30],sp:jet({w:66,h:70,a:'#8cf4ff',b:'#16b4d4',c:'#0a5a78',out:[[0,-34],[3,-22],[9,-14],[24,-18],[14,-4],[31,4],[18,8],[27,20],[12,18],[8,30],[1,30],[0,26]],marks:[['#fff',[[17,-17],[24,-18],[16,-7],[12,-9]]],['#ffe14d',[[0,-6],[5,-10],[3,0],[7,0],[0,14]]]],lines:[[[3,-22],[8,24]]],noz:[[4.2,28,2.4]],can:[-17,2.4,6]})},
  {n:'Phoenix',t:'The best jet of all: fast, strong, with a shield and wingmen.',v:1.2,d:1.5,sh:1,wi:1,ms:2,b:[5,5,5],f:[4.6,31],sp:jet({w:74,h:72,a:'#fff2a0',b:'#f2b91f',c:'#a8640a',out:[[0,-35],[3,-25],[6,-14],[14,-12],[35,-2],[29,2],[33,9],[24,9],[25,16],[13,14],[11,20],[19,30],[10,29],[6,32],[0,28]],marks:[['#e0402c',[[27,-7],[36,-3],[30,2],[34,10],[25,9]]],['#e0402c',[[10,20],[20,31],[10,29]]],['#e0402c',[[0,-36],[3.4,-25],[0,-22]]]],lines:[[[6,-14],[11,20]],[[14,-10],[13,14]]],noz:[[4.6,29,2.6]],can:[-17,2.8,6.5]})}
 ];
 let pi=clamp(+load('plane')||0,0,PLANES.length-1), PLN=PLANES[pi], ME=PLN.sp;
@@ -288,10 +288,10 @@ function drawHangar(){
 function phase(p){S.ph=p;S.pt=0}
 function level(n){
   S.level=n;S.k=1+(n-1)*.5;S.wv=0;S.from=S.score;S.kills=0;theme(n-1);foes=[];bad=[];shots=[];rock=[];gifts=[];beams=[];boss=null;next=0;S.white=1;S.sv=58;
-  Object.assign(P0,{x:W/2,y:H+70,b:0,safe:3,dead:0,roll:0,big:1,wing:0,laser:0});S.gave=0;P0.gun=Math.max(P0.gun,PLN.g||1);P0.sr=0;if(PLN.sh)P0.shield=1;S.mis=Math.min(12,S.mis+(PLN.ms||0));S.las=Math.min(5,S.las+(PLN.la||0));phase('intro');say('Level '+n,T[n-1].n,2.4);show();
+  Object.assign(P0,{x:W/2,y:H+70,b:0,safe:3,dead:0,roll:0,big:1,wing:0,laser:0});S.gave=0;P0.gun=Math.max(P0.gun,PLN.g||1);P0.sr=0;if(PLN.sh)P0.shield=1;S.mis=Math.min(12,S.mis+(PLN.ms||0));S.las0=S.las;phase('intro');say('Level '+n,T[n-1].n,2.4);show();
 }
 function begin(n=pick){wakeUp();D=DIFF[dn];Object.assign(S,{mode:'play',paused:false,score:0,lives:D.lives,mis:3,las:0});P0.gun=n>6?3:n>2?2:1;P0.shield=0;fx=[];level(n)}
-function retry(){wakeUp();S.score=S.from;S.mode='play';S.lives=D.lives;S.mis=Math.max(3,S.mis);P0.gun=S.level>6?3:S.level>2?2:1;P0.shield=1;fx=[];level(S.level)}
+function retry(){wakeUp();S.score=S.from;S.las=S.las0||0;S.mode='play';S.lives=D.lives;S.mis=Math.max(3,S.mis);P0.gun=S.level>6?3:S.level>2?2:1;P0.shield=1;fx=[];level(S.level)}
 function squad(){
   S.wv++;S.E=(S.k-1)*3+S.wv;const n=Math.floor(S.E),z0=S.level+S.wv;if(S.wv>1)say('Wave '+S.wv);
   const heli=S.level>1&&S.wv%2===0?Math.min(3,1+Math.floor((S.level-2)/3)):0, rows=[['ace',2+Math.min(2,Math.floor(n/3))],['strike',n<3?4:6],['jet',n<2?6:8],['drone',8]];if(n>7&&!heli)rows.splice(2,0,['jet',8]);
@@ -340,8 +340,8 @@ function gamepad(){let g;try{g=[...(navigator.getGamepads?.()||[])].find(Boolean
 function boom(x,y,s=1){boomS(s>1.6);const n=Math.round(9*s);for(let i=0;i<n;i++){const a=R(TAU),v=R(20,110)*s;fx.push({k:i%3?0:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+30,r:R(6,14)*Math.sqrt(s),t:0,d:R(.35,.75)*Math.sqrt(s)})}
   for(let i=0;i<n;i++){const a=R(TAU),v=R(90,240);fx.push({k:2,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:R(1.5,3.5),t:0,d:R(.4,.8),a})}fx.push({k:3,x,y,vx:0,vy:0,r:36*s,t:0,d:.4})}
 function salvo(){if(!live()||S.paused||P0.dead||S.mis<1)return;S.mis--;const n=PLN.mi||6,m=(n-1)/2;for(let i=0;i<n;i++)rock.push({x:P0.x+(i-m)*7,y:P0.y,a:(i-m)*.32,v:140,t:0});snd('m',180,700,.4,'sawtooth',.1)}
-/* the giant laser: one use from the stock, burns for 5 seconds, follows the jet */
-const LASER=5, LW=27;
+/* the giant laser: one use from the stock, burns for 2 seconds, follows the jet */
+const LASER=2, LW=27; /* one laser to find on levels 3, 6 and 9 */
 function zap(){if(!live()||S.ph==='die'||S.paused||P0.dead||P0.laser>0||S.las<1)return;S.las--;P0.laser=P0.lmax=PLN.lm||LASER;P0.lt=0;shake=calm?0:.5;snd('y',140,1500,.5,'sawtooth',.13)}
 function burn(dt){
   const p=P0;p.laser-=dt;snd('z'+(Math.floor(S.t*9)%2),210,150,.16,'sawtooth',.05);
@@ -363,7 +363,7 @@ const mine=(x,y,vx,vy)=>bad.push({x,y,vx,vy,mine:1.5});
 const GIFT={gun:['S','#d2342b','Spread shot'],mis:['M','#e08a12','+2 missiles'],shield:['O','#1f5fd0','Shield'],wing:['W','#2d8a57','Wingmen'],las:['L','#007f9c','Giant laser']};
 const drop=(k,x,y)=>gifts.push({k,x:clamp(x,L+20,L+PW-20),y,t:0});
 function kill(e){boom(e.x,e.y,e.k==='ace'||e.k==='heli'?1.4:e.k==='seek'?.5:1);const m=e.st==='dive'?2:1;S.score+=e.pt*m;if(e.k==='seek')return;S.kills++;if(m>1)fx.push({k:4,x:e.x,y:e.y,vx:0,vy:-30,r:0,t:0,d:.8,s:'+'+e.pt*2});
-  if(!S.gave&&S.kills>=6){S.gave=1;drop('las',e.x,e.y)}else if(e.k==='heli'||e.k==='ace'&&R()<.45||++dropN%14===0)drop(Object.keys(GIFT)[Math.floor(R(5))],e.x,e.y)}
+  if(S.level%3===0&&!S.gave&&S.kills>=6){S.gave=1;drop('las',e.x,e.y)}else if(e.k==='heli'||e.k==='ace'&&R()<.45||++dropN%14===0)drop(Object.keys(GIFT)[Math.floor(R(4))],e.x,e.y)}
 function hurt(){const p=P0;if(p.safe>0||p.dead||S.god||!live())return;if(p.shield){p.shield=0;p.safe=1.4;snd('s',500,120,.4,'sawtooth',.14);say('Shield lost');return}
   boom(p.x,p.y,2);shake=calm?0:1;S.lives--;p.dead=1.6;p.laser=0;p.gun=Math.max(PLN.g||1,p.gun-1);p.wing=0}
 
@@ -485,7 +485,7 @@ function step(dt){
     if(m.t>3||m.y<-60)m.gone=1;else if(smash(m.x,m.y,4)){m.gone=1;boom(m.x,m.y,.6)}}
   for(const b of[...bad]){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.w){const c=Math.cos(b.w*dt),q=Math.sin(b.w*dt),u=b.vx;b.vx=u*c-b.vy*q;b.vy=u*q+b.vy*c;b.w*=1-dt*.7}if(b.mine&&(b.mine-=dt)<=0){b.gone=1;fx.push({k:3,x:b.x,y:b.y,vx:0,vy:0,r:30,t:0,d:.3});ring(b.x,b.y,8,bv()*.75,b.x);continue}if(!p.dead&&Math.hypot(b.x-p.x,b.y-p.y)<(b.mine?15:9)*(PLN.r||1)){b.gone=1;hurt()}if(b.y>H+20||b.y<-40||b.x<-20||b.x>W+20)b.gone=1}
   if(!p.dead&&p.safe<=0){for(const e of foes)if(!e.gone&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+8){e.gone=1;kill(e);hurt()}if(boss&&(onBoss(p.x,p.y-20)||onBoss(p.x-18,p.y)||onBoss(p.x+18,p.y)))hurt()}
-  for(const g of gifts){g.t+=dt;g.y+=95*dt;if(!p.dead&&Math.hypot(g.x-p.x,g.y-p.y)<36){g.gone=1;const k=g.k;if(k==='gun')p.gun=Math.min(3,p.gun+1);if(k==='mis')S.mis=Math.min(9,S.mis+2);if(k==='shield')p.shield=1;if(k==='wing')p.wing=18;if(k==='las'){S.las=Math.min(5,S.las+1);if(!S.told){S.told=1;say('Giant laser ready!',touch?'Tap Fire laser':'Press Z to fire it',2.2)}}S.score+=100;fx.push({k:4,x:p.x,y:p.y-34,vx:0,vy:-30,r:0,t:0,d:1.1,s:GIFT[k][2]});snd('p',520,1300,.25,'triangle',.14)}if(g.y>H+30)g.gone=1}
+  for(const g of gifts){g.t+=dt;g.y+=95*dt;if(!p.dead&&Math.hypot(g.x-p.x,g.y-p.y)<36){g.gone=g.got=1;const k=g.k;if(k==='gun')p.gun=Math.min(3,p.gun+1);if(k==='mis')S.mis=Math.min(9,S.mis+2);if(k==='shield')p.shield=1;if(k==='wing')p.wing=18;if(k==='las'){S.las=Math.min(5,S.las+1);if(!S.told){S.told=1;say('Giant laser ready!',touch?'Tap Fire laser':'Press Z to fire it',2.2)}}S.score+=100;fx.push({k:4,x:p.x,y:p.y-34,vx:0,vy:-30,r:0,t:0,d:1.1,s:GIFT[k][2]});snd('p',520,1300,.25,'triangle',.14)}if(g.y>H+30){g.gone=1;if(g.k==='las'&&!g.got)S.gave=0}}
   const ok=o=>!o.gone;foes=foes.filter(ok);shots=shots.filter(ok);rock=rock.filter(ok);bad=bad.filter(ok);gifts=gifts.filter(ok);
   if(S.ph==='waves'&&!foes.length&&(next+=dt)>1.6){next=0;if(S.wv<WAVES[S.level-1])squad();else{phase('warn');bad=[];say('Warning!',(S.level===N?'Ultimate boss: ':'Boss: ')+BOSS[S.level-1].n,2.3);for(let i=0;i<3;i++)setTimeout(()=>snd('w'+i,330,220,.45,'sawtooth',.1),i*600);if(S.mis<3)S.mis=3}}
 }
