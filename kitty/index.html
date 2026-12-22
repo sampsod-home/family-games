@@ -45,6 +45,12 @@ button:focus-visible{outline:4px solid #ffc93c;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #title{background:none;place-items:end center}
 #title .box{margin-bottom:2vh}
+#hl{text-align:left;margin:12px 0 16px}
+#hl h3{margin:14px 0 4px;font-size:20px;color:var(--blue)}
+#hl div{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:7px 0;border-top:2px solid #ead9ba;font-size:17px;line-height:1.3}
+#hl b{font-weight:600}
+#help{place-items:start center}
+#help .box{margin:auto}
 .home{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font-weight:600;text-decoration:none}
 .keys{font-size:16px;color:#6b5546}
 #pow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
@@ -53,22 +59,25 @@ button:focus-visible{outline:4px solid #ffc93c;outline-offset:2px}
 #pow button:disabled{opacity:.5;cursor:default}
 #pow canvas{width:54px;height:54px}
 #map{width:100%;border-radius:12px;display:block;background:#cfe6e6}
-@media(max-width:620px){#hud canvas{max-width:36vw}#hud button{padding:4px 11px;font-size:16px;white-space:nowrap}#quest{top:calc(78px + var(--t));max-width:92vw}#pow{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:940px){#hud #bq{display:none}}
+@media(max-width:620px){#hud #bq{display:none}#hl div{grid-template-columns:104px 1fr}#hud canvas{max-width:36vw}#hud button{padding:4px 11px;font-size:16px;white-space:nowrap}#quest{top:calc(78px + var(--t));max-width:92vw}#pow{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="Kitty game view"></canvas>
-<div id="hud" hidden><canvas id="hc" width="600" height="132"></canvas><span class="sp"></span><button id="bm">Powers</button><button id="bq" aria-label="Sound on or off">Sound on</button></div>
+<div id="hud" hidden><canvas id="hc" width="600" height="132"></canvas><span class="sp"></span><button id="bm">Powers</button><button id="bq" aria-label="Sound on or off">Sound on</button><button id="bh">Help</button></div>
 <div id="quest" hidden></div>
 <div id="stick" hidden><div id="base"><div id="knob"></div></div></div>
 <button class="pad" id="bp" hidden aria-label="Use power"></button>
 <button class="pad" id="bs" hidden>Spin</button>
 <button class="pad" id="bj" hidden>Jump</button>
 <div class="ov" id="title"><div class="box"><h1>Kitty</h1><p>Three kings will not share the crown. Explore, find powers, and win them over!</p>
-<div class="row"><button id="go">Play</button><button id="new" class="alt" hidden>Start over</button></div>
+<div class="row"><button id="go">Play</button><button id="new" class="alt" hidden>Start over</button><button id="th" class="alt">How to play</button></div>
 <p class="keys" id="kh"></p><a class="home" href="../">← Game Center</a></div></div>
 <div class="ov" id="msg" hidden><div class="box"><canvas id="mi" width="240" height="240" style="width:120px;height:120px"></canvas><h2 id="mt"></h2><p id="mp"></p><button id="mb">OK!</button></div></div>
-<div class="ov" id="menu" hidden><div class="box"><h2>Pick a power</h2><div id="pow"></div><canvas id="map" width="1000" height="270"></canvas><p class="keys" id="mc"></p><div class="row"><button id="mx">Keep playing</button><a class="home" href="../">← Game Center</a></div></div></div>
+<div class="ov" id="menu" hidden><div class="box"><h2>Pick a power</h2><div id="pow"></div><canvas id="map" width="1000" height="270"></canvas><p class="keys" id="mc"></p><div class="row"><button id="mx">Keep playing</button><button id="mh" class="alt">Help</button><a class="home" href="../">← Game Center</a></div></div></div>
+<div class="ov" id="help" hidden><div class="box"><h2>How to play</h2><div id="hl"></div>
+<div class="row"><button id="hx">Got it!</button><button id="hs" class="alt">Sound on</button><button id="hk" class="alt"></button></div></div></div>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),A={"km1":[0,0,276,317,0],"ks1":[280,0,273,314,0],"kx1":[557,0,324,310,0],"kx6":[885,0,342,310,0],"ks2":[1231,0,289,307,0],"ks6":[1524,0,345,304,0],"ks4":[0,321,295,299,0],"km3":[299,321,326,299,0],"km6":[629,321,352,295,0],"km4":[985,321,296,293,0],"kf1":[1285,321,278,291,0],"km5":[1567,321,287,282,0],"ks5":[0,624,283,279,0],"kf6":[287,624,352,275,0],"kf2":[643,624,308,264,0],"km2":[955,624,364,262,0],"kf3":[1323,624,305,252,0],"kx4":[1632,624,337,252,0],"ks3":[0,907,297,251,0],"kx3":[301,907,322,251,0],"kx5":[627,907,331,250,0],"kf4":[962,907,317,245,0],"kf5":[1283,907,316,239,0],"p_leaf":[1603,907,204,230,0],"x_wave":[0,1162,213,230,0],"x_crown":[217,1162,275,230,0],"x_fire":[496,1162,236,230,0],"kx2":[736,1162,338,229,0],"glid1":[1078,1162,251,222,0],"glid1s":[1333,1162,251,222,0],"glid1m":[1588,1162,251,222,0],"glid1d":[0,1396,251,222,0],"glid2":[255,1396,258,214,0],"glid2s":[517,1396,258,214,0],"glid2m":[779,1396,258,214,0],"glid2d":[1041,1396,258,214,0],"p_snow":[1303,1396,211,207,0],"p_bubble":[1518,1396,209,205,0],"p_magnet":[1731,1396,196,200,0],"p_boot":[0,1622,198,195,0],"jump":[202,1622,138,192,0],"jump_k":[344,1622,138,192,0],"p_moon":[486,1622,207,190,0],"w_sword":[697,1622,67,190,0],"w_swordg":[768,1622,67,190,0],"w_swords":[839,1622,67,190,0],"w_wand":[910,1622,70,190,0],"w_wandg":[984,1622,70,190,0],"w_wands":[1058,1622,70,190,0],"w_hammer":[1132,1622,124,190,0],"w_hammerg":[1260,1622,124,190,0],"w_hammers":[1388,1622,124,190,0],"w_moon":[1516,1622,114,190,0],"w_moong":[1634,1622,114,190,0],"w_moons":[1752,1622,114,190,0],"w_whip":[0,1821,147,190,0],"w_whipg":[151,1821,147,190,0],"w_whips":[302,1821,147,190,0],"w_sling":[453,1821,138,190,0],"w_slingg":[595,1821,138,190,0],"w_slings":[737,1821,138,190,0],"w_drum":[879,1821,113,190,0],"w_drumg":[996,1821,113,190,0],"w_drums":[1113,1821,113,190,0],"w_flute":[1230,1821,161,190,0],"w_fluteg":[1395,1821,161,190,0],"w_flutes":[1560,1821,161,190,0],"cat2":[1725,1821,237,186,0],"cat2s":[0,2015,237,186,0],"cat2m":[241,2015,237,186,0],"cat2d":[482,2015,237,186,0],"cat1":[723,2015,243,184,0],"cat1s":[970,2015,243,184,0],"cat1m":[1217,2015,243,184,0],"cat1d":[1464,2015,243,184,0],"chest2":[1711,2015,190,180,0],"coin":[0,2205,172,168,0],"idle":[176,2205,135,164,0],"p_board":[315,2205,214,164,0],"idle_k":[533,2205,135,164,0],"cheer":[672,2205,147,163,0],"cheer_k":[823,2205,147,163,0],"block":[974,2205,174,161,0],"p_bike":[1152,2205,213,161,0],"run1":[1369,2205,149,158,0],"helmet":[1522,2205,166,158,0],"run1_k":[1692,2205,149,158,0],"puff":[0,2377,164,157,0],"hurt":[168,2377,120,157,0],"puff_k":[292,2377,164,157,0],"hurt_k":[460,2377,120,157,0],"run3":[584,2377,177,156,0],"run3_k":[765,2377,177,156,0],"run2":[946,2377,167,155,0],"run2_k":[1117,2377,167,155,0],"chest1":[1288,2377,181,154,0],"spin":[1473,2377,195,153,0],"spin_k":[1672,2377,195,153,0],"heart":[0,2538,169,146,0],"fall":[173,2538,151,141,0],"fall_k":[328,2538,151,141,0],"swim":[483,2538,210,95,0],"swim_k":[697,2538,210,95,0],"glide":[911,2538,203,92,0],"glide_k":[1118,2538,203,92,0],"acorn":[1325,2538,44,54,0],"s_t1":[0,0,326,517,1],"door_d":[330,0,591,463,1],"door_m":[925,0,560,461,1],"f_t2":[1489,0,222,454,1],"cast_m":[1715,0,648,445,1],"f_t1":[0,521,372,430,1],"cast_s":[376,521,649,423,1],"s_t3":[1029,521,382,417,1],"d_t2":[1415,521,280,417,1],"d_t1":[1699,521,371,401,1],"lampon":[2074,521,218,397,1],"lampoff":[0,955,218,396,1],"f_t3":[222,955,343,386,1],"m_t1":[569,955,294,385,1],"door_s":[867,955,355,374,1],"m_t2":[1226,955,355,371,1],"cast_x":[1585,955,457,368,1],"s_t2":[2046,955,271,360,1],"door_c":[0,1355,343,355,1],"m_t3":[347,1355,281,354,1],"cast_f":[632,1355,369,348,1],"d_t3":[1005,1355,296,336,1],"s_p1":[1305,1355,255,333,1],"m_p2":[1564,1355,315,323,1],"d_p2":[1883,1355,205,306,1],"m_p3":[2092,1355,281,300,1],"s_p3":[0,1714,238,295,1],"d_p3":[242,1714,262,290,1],"sign":[508,1714,199,280,1],"f_isl":[711,1714,345,278,1],"d_p1":[1060,1714,325,273,1],"s_p2":[1389,1714,340,270,1],"s_isl":[1733,1714,344,265,1],"m_p1":[2081,1714,288,264,1],"d_isl":[0,2013,340,250,1],"f_p1":[344,2013,325,248,1],"f_p3":[673,2013,323,239,1],"m_isl":[1000,2013,323,236,1],"f_p2":[1327,2013,305,229,1],"s_plk":[1636,2013,395,161,1],"f_plk":[2035,2013,327,151,1],"d_plk":[0,2267,347,141,1],"m_plk":[351,2267,351,138,1]},cv=$('view'),g=cv.getContext('2d');
@@ -253,7 +262,7 @@ function step(dt){time+=dt;t+=dt;if(toastT>0)toastT-=dt;shake=Math.max(0,shake-d
  for(const p of fx){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}fx=fx.filter(p=>p.l>0);if(fx.length>160)fx.splice(0,40);
  const tx=P.x-W/2+P.f*50,ty=P.y-H*.62;cam.x+=(tx-cam.x)*Math.min(1,dt*(P.zip?14:5));cam.y+=(ty-cam.y)*Math.min(1,dt*(P.zip||Math.abs(P.vy)>700?10:5));clampCam()}
 function pop(f){f.dead=.001;f.ice=f.bub=0;if(f.k==='cat'&&R()<.25){const ks=Object.keys(GEAR),q=R();drops.push({k:ks[R()*ks.length|0],v:q<.6?'':q<.8?'g':'s',x:f.x,y:f.y,l:14})}snd('hit');puff(f.x,f.y-26,14,f.k==='cat'?'#cfd3da':'#ffc99a',220);V.coins+=2;P.kill=(P.kill||0)+1;if(P.kill%3===0&&P.hp<maxHp()){P.hp++;toast('You found a heart!')}}
-function usePower(){const s=V.sel;if(!s){toast('No powers yet. Find chests!');return}
+function usePower(){const s=V.sel;if(!s){toast('No powers yet. The first one is in the shrine!');return}
  if((s==='board'||s==='bike')&&P.board){P.board=0;CD[s]=2;snd('hit');return}
  if(CD[s]>0){toast('Resting... '+Math.ceil(CD[s]));snd('hit');return}
  if(s==='board'||s==='bike'){if(P.wet){toast('Hop out of the water first!');return}P.board=1;P.bike=s==='bike';P.bt=DUR[s];snd('super');puff(P.x,P.y,12,P.bike?'#ffb52e':'#7ff0ff',170);return}
@@ -441,13 +450,23 @@ function menu(){if(mode==='menu'){mode='play';ui();return}if(mode!=='play')retur
  const dot=(x,y,c,r)=>{m.fillStyle=c;m.strokeStyle='#3b2a20';m.lineWidth=3;m.beginPath();m.arc(x*k,y*k+oy,r,0,TAU);m.fill();m.stroke()};for(const d of D.doors)if(d.k!=='d'||V.open.bike)dot(d.x,d.y-60,DGL[d.k],10);const q=mapId===cur?P:mapId==='shrine'?{x:4150,y:2100}:mapId==='arena'?{x:9150,y:1300}:{x:mapId==='arenaX'?4850:5230,y:D===MAPS.ice?520:D===MAPS.dark?880:860};part(m,'idle',C(q.x*k-22,0,956),C(q.y*k-46+oy,0,220),44,50);
  $('mc').textContent={world:'Forest World',ice:'Snow World',lava:'Magma World',dark:'Dark Forest'}[cur]+'. The colored dots are doors. Crowns: '+beatN()+' of 3.'+(V.gear?' Weapon: '+gname(V.gear)+', '+V.gear.d+' uses left.':'');ui()}
 $('bm').onclick=menu;$('mx').onclick=menu;
-$('bq').onclick=()=>{mute=!mute;$('bq').textContent=mute?'Sound off':'Sound on';$('bq').blur()};
+const sound=()=>{mute=!mute;for(const i of['bq','hs'])$(i).textContent=mute?'Sound off':'Sound on';$('bq').blur()};$('bq').onclick=$('hs').onclick=sound;
+/* ---------- help ---------- */
+let hTouch=true;
+function helpText(){const T=hTouch,L=[['Moving'],['Move',T?'Slide your left thumb on the circle.':'Left and right arrow keys.'],['Jump',T?'Tap the blue Jump button.':'Press Space.'],['Glide','Hold Jump in the air.'],['Swim',T?'Push the circle up, or hold Jump. Waterfalls too!':'Hold the up arrow or Space. Waterfalls too!'],['Go in a door',T?'Stand at the door. The red button says Go in. Tap it.':'Stand at the door and press X.'],
+ ['Fighting'],['Attack',T?'Tap the red button. Jumping on bad guys works too.':'Press X. Jumping on bad guys works too.'],['Weapons',(T?'Walk over one to pick it up. To trade, tap Swap.':'Walk over one to pick it up. To trade, press X.')+' The bar shows uses left. The last use goes BOOM!'],['Kings','Wait until the king sits down dizzy. Then hit him!'],
+ ['Powers'],['1. Get one','Open chests and beat kings. The first power is in the shrine by the lake.'],['2. Pick one',T?'Tap Powers at the top and choose.':'Press E and choose.'],['3. Use it',T?'Tap the round white button above Jump.':'Press C.'],['Timer','The bar on the left shows the time left. Then the power needs a short rest.'],
+ ['Good to know'],['Yellow arrow','It shows where to go next.'],['Stone lamps','Touch one to save and fill your hearts.']];
+ const o=$('hl');o.textContent='';for(const q of L){if(q.length===1){const e=document.createElement('h3');e.textContent=q[0];o.append(e)}else{const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=q[0];p.textContent=q[1];d.append(b,p);o.append(d)}}
+ $('hk').textContent=T?'Show keyboard':'Show touch'}
+function help(){if(!$('help').hidden){$('help').hidden=true;if(mode==='help'){mode='play';ui()}return}if(mode==='menu')mode='play';if(mode==='msg')return;hTouch=touch;helpText();if(mode==='play')mode='help';ui();$('help').hidden=false;$('help').scrollTop=0}
+for(const i of['bh','th','mh','hx'])$(i).onclick=help;$('hk').onclick=()=>{hTouch=!hTouch;helpText()};
 function start(n){audio();if(n){V=fresh();for(const m in MAPS){MAPS[m].coins.forEach(c=>c.length=2);MAPS[m].gates.forEach(q=>q.up=q.off=0)}save()}P=null;mode='play';const c=V.cp;enter(c[0],c[1],c[2]);if(mode==='play')P.hp=maxHp();icon();ui()}
 $('go').onclick=()=>start(!had);$('new').onclick=()=>{const b=$('new');if(b.dataset.s)start(true);else{b.dataset.s=1;b.textContent='Sure? Tap again'}};
 /* ---------- input ---------- */
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',KeyZ:'j',KeyX:'s',KeyJ:'s',KeyC:'p',KeyK:'p'};
 const press=k=>{K[k]=1;if(k in E)E[k]=.13};
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;audio();if(touch){touch=false;ui()}if((e.code==='KeyE'||e.code==='Escape')&&!e.repeat){menu();return}const k=KM[e.code];if(!k)return;if(mode==='play'){e.preventDefault();if(!e.repeat){press(k)}}});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;audio();if(touch){touch=false;ui()}if(!e.repeat&&(e.code==='KeyH'||!$('help').hidden&&(e.code==='Escape'||e.code==='KeyE'))){help();return}if((e.code==='KeyE'||e.code==='Escape')&&!e.repeat){menu();return}const k=KM[e.code];if(!k)return;if(mode==='play'){e.preventDefault();if(!e.repeat){press(k)}}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 addEventListener('pointerdown',e=>{audio();if(e.pointerType==='touch'&&!touch){touch=true;ui()}},true);
@@ -464,7 +483,7 @@ let last=0,acc=0,auto=true;
 function frame(n){requestAnimationFrame(frame);if(!auto)return;const d=Math.min(.1,(n-last)/1000||0);last=n;acc+=d;while(acc>=1/60){acc-=1/60;if(mode==='play')step(1/60);else t+=1/60}
  if(mode==='title'){cam.x=3080+Math.sin(t*.12)*160;cam.y=2100-H*.6;clampCam()}draw();if(mode!=='title')hud()}
 const had=load();mapId='world';M=MAPS.world;enter('world',3450,2100);mode='title';if(had){$('go').textContent='Keep playing';$('new').hidden=false}
-$('kh').textContent=touch?'Move with your left thumb. Buttons are on the right.':'Move: arrow keys. Jump and glide: Space. Spin: X. Power: C. Map: E.';ui();
+$('kh').textContent=touch?'Move with your left thumb. Buttons are on the right.':'Move: arrow keys. Jump and glide: Space. Spin: X. Power: C. Map: E. Help: H.';ui();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(ac)ac.suspend()}else if(ac)ac.resume()});
 requestAnimationFrame(frame);
 window.G={K,E,press,step,draw:()=>{draw();if(mode!=='title')hud()},get P(){return P},get V(){return V},get boss(){return boss},get mode(){return mode},get map(){return mapId},MAPS,get foes(){return foes},get shots(){return shots},get mine(){return mine},get peds(){return peds},get CD(){return CD},get clone(){return clone},attack,get balls(){return balls},manual(){auto=false},enter,ok(){msgAt=0;$('mb').onclick()},start};
