@@ -123,7 +123,6 @@ export function buildWorld(i) {
     const R = [[-46, -62, 17, 25, 13, 4], [-31, -78, 10, 15, 9, 9], [45, -60, 16, 22, 12, 6], [30, -84, 9, 12, 8, 2], [-88, -110, 34, 34, 20, 5], [90, -120, 36, 40, 20, 7]];
     R.forEach(([x, z, w, h, d, s]) => put(rock(w, h, d, 0xe6b883, 0x63b54c, s), x, z)); sd = 11;
     for (const [x, z, y, h] of [[-40, -56, 15, 7], [-49, -54, 16, 8], [-31, -76, 7, 7], [41, -54, 13, 7], [50, -54, 14, 8], [30, -82, 5, 6]]) { const p = put(palm(h), x, z, 1.2, y); p.rotation.y = rnd() * 6; }
-    const fall = new T.Mesh(new T.PlaneGeometry(3, 19), new T.MeshBasicMaterial({ color: 0xe9fbff, transparent: true, opacity: .85 })); fall.position.set(-37, 2, -48.5); g.add(fall);
     put(ship(0xfff6e2), 14, -105, 1.7).rotation.y = .4;
   } else if (i === 1) {
     [[-44, -60, 17, 34, 12, 3], [-29, -76, 9, 18, 8, 8], [43, -62, 16, 30, 12, 5], [28, -88, 9, 15, 8, 6], [-90, -120, 34, 52, 20, 2], [88, -130, 38, 46, 20, 9], [-10, -140, 12, 13, 8, 12]].forEach(([x, z, w, h, d, s]) => put(rock(w, h, d, 0x86bfe8, 0xffffff, s, 1), x, z));
