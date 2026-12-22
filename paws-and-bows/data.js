@@ -30,6 +30,8 @@ const SPECIES=[
 ['Kangaroo joey','hop',1,'yard','grass and hay',[1484,1560,854],780,924]
 ].map((a,i)=>{const fam=['dogs','cats','zoo'][i>>3],c=i%4,r=(i%8)>>2,base={dogs:[602,1257],cats:[598,1196],zoo:[575,1114]}[fam][r],X=x=>x-438*c+51,Y=y=>y-base+575;
 return{i,name:a[0],kind:a[1],lively:a[2],home:a[3],food:a[4],fam,sx:c*548,sy:r*620,h:TALL[i],ex:(X(a[5][0])+X(a[5][1]))/2,ey:Y(a[5][2]),d:a[5][1]-a[5][0],top:Y(a[6]),neck:Y(a[7])}});
+/* where each neck really is: left edge, right edge, height at the sides, height in the middle */
+const NECKS=[[183,355,282,312],[194,345,232,263],[212,326,397,412],[169,370,355,378],[195,343,314,321],[196,344,253,284],[176,362,265,306],[179,360,355,387],[146,411,345,369],[211,336,326,344],[134,375,316,341],[187,338,311,329],[171,379,335,355],[207,344,403,417],[163,357,330,352],[153,366,335,375],[199,340,414,418],[203,338,386,400],[179,360,406,412],[162,377,416,417],[181,351,372,390],[195,345,396,408],[176,365,396,412],[204,314,374,388]];
 const HOMES={yard:'Needs a big yard',water:'Needs clean water to swim in',quiet:'Needs a calm, cozy home'};
 /* slot, label, picture number, price (0 = free from the start) */
 const THINGS=[

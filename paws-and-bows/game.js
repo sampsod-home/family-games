@@ -56,6 +56,15 @@ function mudC(p){const k=p.id;if(muds[k])return muds[k];const sp=SPECIES[p.sp],b
  let n=0,guard=0;while(n<11&&guard++<200){const px=70+r()*400,py=575-sp.h+r()*sp.h;if(D(px,py,sp.ex,sp.ey)<sp.d*1.05)continue;const a=b.getContext('2d').getImageData(px/2|0,py/2|0,1,1).data[3];if(a<200)continue;n++;
   const z=15+r()*19;for(const[col,o]of[['#6b4630',0],['#8a5f41',-3]]){x.fillStyle=col;for(let i=0;i<5;i++){const q=i/5*TAU+n;x.beginPath();x.arc(px/2+Math.cos(q)*z*.32,py/2+Math.sin(q)*z*.28+o*.6,z*(.26+((i*37+n*13)%10)/55)+o*.35,0,TAU);x.fill()}}}
  x.globalCompositeOperation='destination-in';x.drawImage(b,0,0);return muds[k]=c}
+/* things for the neck. The back half of a loop goes behind the neck, so it is cut away. */
+const cuts={};
+function front(k,a){if(cuts[k])return cuts[k];const c=canv(a[2],a[3]),x=c.getContext('2d');x.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);
+ const e=k===13?[5,17,48]:[3,28,51];x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(-9,-9);x.lineTo(-9,e[1]);x.lineTo(e[0],e[1]);x.quadraticCurveTo(a[2]/2,e[2]*2-e[1],a[2]-e[0],e[1]);x.lineTo(a[2]+9,e[1]);x.lineTo(a[2]+9,-9);x.fill();
+ x.globalCompositeOperation='source-atop';x.strokeStyle=k===13?'#1c5c5c':'#4a2766';x.lineWidth=5;x.beginPath();x.moveTo(e[0],e[1]);x.quadraticCurveTo(a[2]/2,e[2]*2-e[1],a[2]-e[0],e[1]);x.stroke();return cuts[k]=c}
+function neckwear(c,sp,k,a){const n=NECKS[sp.i],cx=(n[0]+n[1])/2,w=n[1]-n[0],dip=n[3]-n[2];
+ if(k===12){const z=C(w*.62,sp.d*1.05,sp.d*1.6)/a[2];c.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],cx-a[2]*z/2,n[3]+8-a[3]*z*.4,a[2]*z,a[3]*z);return}
+ if(k===14){const W=w*.94,h=C(W*.42,50,92);c.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],cx-W/2,n[2]+4,W,h+Math.max(0,dip)*.5);return}
+ const f=front(k,a),W=w+8,zx=W/a[2],zy=C(zx,.62,k===13?1.05:.95),rim=k===13?48:51;c.drawImage(f,cx-W/2,n[3]+2-rim*zy,W,a[3]*zy)}
 function thing(c,sp,id){const q=THINGS.find(a=>a.id===id);if(!q||q.a===undefined||!ready('acc'))return;const a=ATLAS.acc[q.a],d=sp.d,cx=sp.ex;let w,x,y,rot=0;
  const put=()=>{const h=w*a[3]/a[2];c.save();c.translate(x,y);if(rot)c.rotate(rot);c.drawImage(IM.acc.m,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);c.restore()},H=()=>w*a[3]/a[2];
  if(q.a<3){w=d*1.45;x=cx+d*.72;y=sp.top+d*.12;rot=.24}
@@ -65,10 +74,7 @@ function thing(c,sp,id){const q=THINGS.find(a=>a.id===id);if(!q||q.a===undefined
  else if(q.a===6){w=d*2.1;x=cx+d*.12;y=sp.top-H()/2+d*.34}
  else if(q.a===7){w=d*2.4;x=cx;y=sp.top-H()/2+d*.36}
  else if(q.a<12){w=a[2]*d/106*1.04;x=cx;y=sp.ey+d*.02}
- else if(q.a===12){w=d*1.35;x=cx;y=sp.neck+d*.16}
- else if(q.a===13){w=d*1.95;x=cx;y=sp.neck+H()/2-d*.26}
- else if(q.a===14){w=d*1.95;x=cx;y=sp.neck+d*.1}
- else{w=d*1.6;x=cx;y=sp.neck+H()/2-d*.24}
+ else return neckwear(c,sp,q.a,a);
  put()}
 /* x,y = where the paws are; z = size; o: sx, sy (squash), r (tilt), mud, flip */
 function pet(c,p,x,y,z,o={}){const sp=SPECIES[p.sp],w=p.wear||{},b=w.body?THINGS.find(a=>a.id===w.body).b:0;let n=sp.fam+b;if(!ready(n)){load(n);n=sp.fam+0}if(!ready(n))return;
@@ -100,7 +106,8 @@ function hud(){html($('coins'),I.coin+S.coins);const n=mode==='city'?foll.length
 function open(s,wide){html($('card'),s);$('card').classList.toggle('wide',!!wide);$('veil').hidden=false;$('card').scrollTop=0;const b=$('card').querySelector('button');if(b&&matchMedia('(hover:hover)').matches)b.focus()}
 function close(){$('veil').hidden=true;html($('card'),'')}
 const isOpen=()=>!$('veil').hidden;
-function on(id,f){const b=$(id);if(b)b.onclick=()=>{wake();fx.tap();f()}}
+const btn=id=>(isOpen()&&$('card').querySelector('#'+id))||$(id);
+function on(id,f){const b=btn(id);if(b)b.onclick=()=>{wake();fx.tap();f()}}
 function bar(s){const b=$('bar');b.hidden=!s;html(b,s||'')}
 function earn(n,x,y){S.coins+=n;fx.coin();save();hud()}
 function facts(sp){return `<ul><li>${sp.lively?'Loves to run and play':'Calm and loves naps'}</li><li>${HOMES[sp.home]}</li><li>Eats ${sp.food}</li></ul>`}
@@ -365,10 +372,10 @@ cv.addEventListener('pointerdown',e=>{wake();if(isOpen())return;ptr={id:e.pointe
  else if(mode==='bath'){bath.on=true;bath.x=e.clientX;bath.y=e.clientY;rub(e.clientX,e.clientY)}else if(mode==='dress'){dress.pop=.35;fx.call(SPECIES[dress.p.sp].kind)}});
 cv.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId)return;if(mode==='bath'&&bath.on){const x0=bath.x,y0=bath.y,n=C(Math.ceil(D(x0,y0,e.clientX,e.clientY)/28),1,14);for(let i=1;i<=n&&mode==='bath'&&!bath.done;i++)rub(x0+(e.clientX-x0)*i/n,y0+(e.clientY-y0)*i/n);bath.x=e.clientX;bath.y=e.clientY}ptr.x=e.clientX;ptr.y=e.clientY});
 const lift=e=>{if(ptr&&ptr.id===e.pointerId){ptr=null;if(bath)bath.on=false}};cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter'&&$('okB'))$('okB').click();return}if(e.key==='Escape'&&isOpen()&&$('xB')){$('xB').click();return}if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;keys[e.code]=true;if(mode==='city'){if(/^Arrow|Space/.test(e.code))e.preventDefault();if(!e.repeat&&(e.code==='Space'||e.code==='KeyE'||e.code==='Enter'))act();if(!e.repeat&&e.code==='KeyT')toss()}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')btn('okB').click();return}if(e.key==='Escape'&&isOpen()&&$('card').querySelector('#xB')){btn('xB').click();return}if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;keys[e.code]=true;if(mode==='city'){if(/^Arrow|Space/.test(e.code))e.preventDefault();if(!e.repeat&&(e.code==='Space'||e.code==='KeyE'||e.code==='Enter'))act();if(!e.repeat&&e.code==='KeyT')toss()}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{keys={};ptr=null});
 $('act').onclick=act;$('treat').onclick=toss;$('bookB').onclick=()=>{wake();if(!isOpen()&&mode!=='meet')album()};$('snd').onclick=()=>{S.mute=!S.mute;save();hud();if(!S.mute){wake();fx.pop()}};
-$('veil').addEventListener('pointerdown',e=>{if(e.target===$('veil')&&$('xB')&&mode==='shop'&&!$('yB'))$('xB').click()});
+$('veil').addEventListener('pointerdown',e=>{if(e.target===$('veil')&&$('card').querySelector('#xB')&&mode==='shop'&&!$('yB'))btn('xB').click()});
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S)save();if(ac)ac.suspend()}else if(ac&&!S.mute)ac.resume()});
 html($('home'),I.house);html($('bookB'),I.book);addEventListener('resize',size);
 S=read()||blank();const had=S.pets.length||Object.keys(S.book).length;hud();size();
