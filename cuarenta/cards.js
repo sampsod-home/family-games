@@ -29,7 +29,7 @@ function court(r,s){const p=PAL[s];let g='';
   <path d="M40.5 33.5Q50 26.5 59.5 33.5L59.2 29Q50 22 40.8 29z" fill="#d99a1f"/><circle cx="50" cy="26.3" r="2.6" fill="#1e9c95" stroke="#8c5a12" stroke-width=".6"/><path d="M44 52.5h12l-6 8z" fill="#efb52f" stroke="#8c5a12" stroke-width=".6"/><circle cx="50" cy="55" r="1.5" fill="#b3203f"/><path d="M44.5 43.8q2-.9 2.6.2M52.9 44q.6-1.1 2.6-.2" stroke="#8a4f2a" stroke-width=".6" fill="none"/>
   <path d="M29 71V30" stroke="#6b3d1e" stroke-width="2.6"/><path d="M29 36v3M29 43v3M29 50v3" stroke="#efb52f" stroke-width="2.8"/><circle cx="29" cy="28" r="3.2" fill="#efb52f"/><path d="M25.5 66q3.5-3 7.5 0l.5 5h-8.5z" fill="#bd8152"/>`}
  return`<rect x="20.5" y="12.5" width="59" height="115" fill="#f6e3b8" stroke="#28409a" stroke-width="1"/><g clip-path="url(#half)">${g}</g><g transform="rotate(180 50 70)"><g clip-path="url(#half)">${g}</g></g><path d="M20.5 70h59" stroke="${p[1]}" stroke-width="1.6"/>`}
-const PIP=[,,[[50,34],[50,106]],[[50,30],[50,70],[50,110]],[[37,34],[63,34],[37,106],[63,106]],[[37,34],[63,34],[50,70],[37,106],[63,106]],[[37,32],[63,32],[37,70],[63,70],[37,108],[63,108]],[[37,32],[63,32],[37,70],[63,70],[37,108],[63,108],[50,51]]];
+const PIP=[,,[[50,34],[50,106]],[[50,30],[50,70],[50,110]],[[39,34],[61,34],[39,106],[61,106]],[[39,34],[61,34],[50,70],[39,106],[61,106]],[[39,32],[61,32],[39,70],[61,70],[39,108],[61,108]],[[39,32],[61,32],[39,70],[61,70],[39,108],[61,108],[50,51]]];
 /* Galápagos deck: a blue-footed booby, a flamingo queen and a tortoise king */
 const crown=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 0L-10-9L-5-4.5L0-11L5-4.5L10-9L9 0z" fill="#efb52f" stroke="#8c5a12" stroke-width=".7" stroke-linejoin="round"/><circle cy="-11" r="1.5" fill="#c3202f"/><circle cx="-10" cy="-9" r="1.2" fill="#1e9c95"/><circle cx="10" cy="-9" r="1.2" fill="#1e9c95"/></g>`;
 const SEA=['#ffd9a8','#bfe6ea','#ffc9b0','#c9e4d2'],SEB=['#1786a0','#1c5f8f','#1a8f8a','#2b5a8c'];
@@ -50,12 +50,12 @@ const DECKS={
 let deck='andes';const faceCache={};
 const paper=d=>`<rect x=".6" y=".6" width="98.8" height="138.8" rx="8" fill="${d.bg}" stroke="${d.ln}" stroke-width="1.2"/>`;
 function cardSVG(c,dk=deck){const key=dk+c;if(faceCache[key])return faceCache[key];const d=DECKS[dk],r=c%10+1,s=Math.floor(c/10),u='#'+SUIT[s],k=d.c[s];let b='';
- if(d.big)b=`<text x="50" y="68" font-size="74" text-anchor="middle" fill="${k}" font-family="Caprasimo,serif">${RN[r]}</text><use href="${u}" x="25" y="78" width="50" height="50" fill="${k}"/>`;
- else{const ix=`<text x="11.5" y="23" font-size="${r>8?18:22}" text-anchor="middle" fill="${k}" font-family="Caprasimo,serif">${RN[r]}</text><use href="${u}" x="5" y="27.5" width="13" height="13" fill="${k}"/>`;
+ if(d.big)b=`<text x="50" y="68" font-size="80" text-anchor="middle" fill="${k}" font-family="Figtree,sans-serif" font-weight="800">${RN[r]}</text><use href="${u}" x="25" y="78" width="50" height="50" fill="${k}"/>`;
+ else{const ix=`<text x="${r>7?13:14.5}" y="${r>7?27:31}" font-size="${r>7?29:37}" text-anchor="middle" fill="${k}" font-family="Figtree,sans-serif" font-weight="800">${RN[r]}</text><use href="${u}" x="${r>7?5.5:7}" y="${r>7?31:35}" width="15" height="15" fill="${k}"/>`;
   if(r===1)b=`<circle cx="50" cy="70" r="31" fill="none" stroke="${d.dot}" stroke-width="1.5" stroke-dasharray=".1 4" stroke-linecap="round"/><use href="${u}" x="27" y="47" width="46" height="46" fill="${k}"/>`;
-  else if(r<8)b=PIP[r].map(([x,y])=>`<use href="${u}" x="${x-10.5}" y="${y-10.5}" width="21" height="21" fill="${k}"${y>70?` transform="rotate(180 ${x} ${y})"`:''}/>`).join('');else b=d.court(r,s);
+  else if(r<8)b=PIP[r].map(([x,y])=>`<use href="${u}" x="${x-9.5}" y="${y-9.5}" width="19" height="19" fill="${k}"${y>70?` transform="rotate(180 ${x} ${y})"`:''}/>`).join('');else b=`<g transform="translate(50 70) scale(.84) translate(-50 -70)">${d.court(r,s)}</g>`;
   b+=ix+`<g transform="rotate(180 50 70)">${ix}</g>`}
  return faceCache[key]=`<svg viewBox="0 0 100 140" aria-hidden="true">${paper(d)}${b}</svg>`}
 const back=(dk=deck)=>`<svg viewBox="0 0 100 140" aria-hidden="true">${paper(DECKS[dk])}${DECKS[dk].back}</svg>`;
 /* score cards: the 8s, 9s and 10s that are not in the game */
-const tanto=i=>`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="1" y="1" width="98" height="138" rx="10" fill="#fffaf0" stroke="#bda98a" stroke-width="2"/><text x="50" y="66" text-anchor="middle" font-size="58" font-family="Caprasimo,serif" fill="${SUITC[i%4]}">${[8,9,10][i%3]}</text><use href="#${SUIT[i%4]}" x="28" y="78" width="44" height="44" fill="${SUITC[i%4]}"/></svg>`;
+const tanto=i=>`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="1" y="1" width="98" height="138" rx="10" fill="#fffaf0" stroke="#bda98a" stroke-width="2"/><text x="50" y="66" text-anchor="middle" font-size="62" font-family="Figtree,sans-serif" font-weight="800" fill="${SUITC[i%4]}">${[8,9,10][i%3]}</text><use href="#${SUIT[i%4]}" x="28" y="78" width="44" height="44" fill="${SUITC[i%4]}"/></svg>`;
