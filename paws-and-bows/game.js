@@ -173,7 +173,7 @@ function stepCity(dt){
   if(s.how==='shy'&&!s.want){if(d<185&&P.moving&&s.tired<3&&!s.run){const a=Math.atan2(s.y-P.y,s.x-P.x)+R(-.5,.5);s.run=.85;s.vx=Math.cos(a)*300;s.vy=Math.sin(a)*300;s.tired++;fx.call(SPECIES[s.p.sp].kind);if(!S.seen.shy){S.seen.shy=1;tip('This one is shy! Toss a treat to make friends.',6)}}
    if(s.run>0){s.run-=dt;if(!slide(s,s.vx*dt,s.vy*dt,24)){s.vx*=-1;s.vy=R(-200,200)}s.walk=(s.walk||0)+dt*14;if(s.run<=0){s.run=0;if(s.tired>=3)s.how='sit'}}
    else if(s.love>0)s.love=Math.max(0,s.love-dt*.2);continue}
-  if(d<118){if(full()){sayFull();continue}s.love+=dt*.95;if(Math.floor(s.love*5)!==Math.floor((s.love-dt*.95)*5)){tone(500+s.love*400,.07,.05);bit('heart',s.x+R(-20,20),s.y-90,{s:7})}if(s.love>=1)befriend(s)}else s.love=Math.max(0,s.love-dt*.3)}
+  if(d<140){if(full()){sayFull();continue}s.love+=dt*.95;if(Math.floor(s.love*5)!==Math.floor((s.love-dt*.95)*5)){tone(500+s.love*400,.07,.05);bit('heart',s.x+R(-20,20),s.y-90,{s:7})}if(s.love>=1)befriend(s)}else s.love=Math.max(0,s.love-dt*.3)}
  if(D(P.x,P.y,DOOR.x,DOOR.y)<125)near={door:true};
  const a=$('act');a.hidden=!near;if(near){const w=near.door?'door':'look';if(a.dataset.w!==w){a.dataset.w=w;html(a,near.door?I.house+'Go in':I.eye+'Look')}}
  if(strays.length<8&&R()<dt*.25)newStray();
@@ -360,10 +360,10 @@ function size(){vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2)
 function step(dt){t+=dt;if(tipT>0&&(tipT-=dt)<=0)$('tip').classList.add('off');if(mode==='city')stepCity(dt);else if(mode==='shop')stepShop(dt);else if(mode==='meet')stepMeet(dt);else stepBits(dt);if(bath&&bath.wig>0)bath.wig-=dt;if(dress&&dress.pop>0)dress.pop-=dt}
 function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(mode==='city')drawCity();else if(mode==='shop')drawShop();else if(mode==='bath')drawBath();else if(mode==='dress')drawDress();else if(mode==='meet')drawMeet()}
 let last=0;function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(auto&&mode!=='title'){step(dt);draw()}requestAnimationFrame(frame)}
-cv.addEventListener('pointerdown',e=>{wake();if(isOpen())return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,city:mode==='city'};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+cv.addEventListener('pointerdown',e=>{wake();if(isOpen())return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,city:mode==='city'};if(ptr.city)target={x:cam.x+ptr.x/cam.z,y:cam.y+ptr.y/cam.z};try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(mode==='shop'){for(const[p,x,y,w,h]of boxes.slice().reverse())if(e.clientX>x&&e.clientX<x+w&&e.clientY>y&&e.clientY<y+h){petCard(p);break}ptr=null}
  else if(mode==='bath'){bath.on=true;bath.x=e.clientX;bath.y=e.clientY;rub(e.clientX,e.clientY)}else if(mode==='dress'){dress.pop=.35;fx.call(SPECIES[dress.p.sp].kind)}});
-cv.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId)return;if(mode==='bath'&&bath.on){for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents().slice(-3):[e])if(mode==='bath')rub(q.clientX,q.clientY);bath.x=e.clientX;bath.y=e.clientY}ptr.x=e.clientX;ptr.y=e.clientY});
+cv.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId)return;if(mode==='bath'&&bath.on){const x0=bath.x,y0=bath.y,n=C(Math.ceil(D(x0,y0,e.clientX,e.clientY)/28),1,14);for(let i=1;i<=n&&mode==='bath'&&!bath.done;i++)rub(x0+(e.clientX-x0)*i/n,y0+(e.clientY-y0)*i/n);bath.x=e.clientX;bath.y=e.clientY}ptr.x=e.clientX;ptr.y=e.clientY});
 const lift=e=>{if(ptr&&ptr.id===e.pointerId){ptr=null;if(bath)bath.on=false}};cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter'&&$('okB'))$('okB').click();return}if(e.key==='Escape'&&isOpen()&&$('xB')){$('xB').click();return}if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter'))return;keys[e.code]=true;if(mode==='city'){if(/^Arrow|Space/.test(e.code))e.preventDefault();if(!e.repeat&&(e.code==='Space'||e.code==='KeyE'||e.code==='Enter'))act();if(!e.repeat&&e.code==='KeyT')toss()}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{keys={};ptr=null});
