@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cannon Cove</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d8fdc">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cannon Cove">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:"Rammetto One";src:url(title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Grandstander;src:url(text.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#0b3346;--sail:#fff;--red:#e8442e;--redd:#a92715;--sun:#ffc931;--sea:#0d8fa6;--pale:#dff3f5;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;position:fixed;inset:0;overflow:hidden;background:#4fb8d8;color:var(--ink);font:600 17px/1.4 Grandstander,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,.big{font-family:"Rammetto One",Grandstander,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:800 19px/1.1 Grandstander,system-ui,sans-serif;color:#fff;background:var(--red);border:0;border-radius:14px;min-height:54px;padding:13px 24px 7px;box-shadow:0 5px 0 var(--redd);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
+button.alt{background:var(--sea);box-shadow:0 5px 0 #075c6c}button.alt:active{box-shadow:0 1px 0 #075c6c}
+button:focus-visible,a:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+svg{display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff}
+#hud button{pointer-events:auto}
+.top{position:absolute;top:calc(12px + var(--t));left:calc(14px + var(--l));right:calc(14px + var(--r));display:flex;align-items:center;gap:10px}
+.chip{background:var(--ink);border-radius:12px;min-height:46px;padding:7px 14px 2px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip svg{width:22px;height:22px;margin-top:-3px}
+.top .sp{flex:1}
+#pause{min-height:46px;width:50px;padding:0;display:grid;place-items:center}
+#balls{position:absolute;left:50%;bottom:calc(12px + var(--b));transform:translateX(-50%);background:var(--ink);border-radius:99px;padding:7px 20px 3px 12px;display:flex;gap:9px;align-items:center;font-size:27px;font-weight:800;font-variant-numeric:tabular-nums}
+#balls i{width:30px;height:30px;border-radius:50%;margin-top:-4px;background-size:cover;box-shadow:inset -5px -6px 8px #0007,inset 4px 4px 6px #fff8}
+#balls.low{background:var(--red)}
+.boost{position:absolute;bottom:calc(14px + var(--b));display:flex;gap:9px}
+#bl{left:calc(12px + var(--l))}#br{right:calc(12px + var(--r))}
+.boost button{position:relative;width:62px;height:62px;padding:0;background:#fff;box-shadow:0 5px 0 #a9ccd3;display:grid;place-items:center}
+.boost button.on{background:var(--sun);box-shadow:0 5px 0 #c08a00}
+.boost button.lock{background:#7fa9b4;box-shadow:0 5px 0 #56808b}
+.boost button svg{width:42px;height:42px}
+.boost b{position:absolute;right:-6px;top:-8px;min-width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-size:15px;line-height:29px;padding:0 6px}
+.lock b{background:var(--ink)}
+@media(max-width:430px){.boost button{width:54px;height:54px;min-height:54px}.boost{gap:7px}#balls{padding:5px 14px 2px 9px;font-size:23px;gap:6px}#balls i{width:25px;height:25px}}
+#say{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:clamp(34px,8vw,64px);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;color:var(--sun);opacity:0}
+#say.go{animation:pop 1.1s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.12)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+#tip{position:absolute;left:50%;top:calc(74px + var(--t));transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 28px));background:#fff;color:var(--ink);border-radius:14px;padding:11px 18px 8px;text-align:center;font-size:18px}
+
+.scr{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l))}
+.dim{background:#0b334699}
+.card{background:var(--sail);border-radius:24px;padding:26px 24px 28px;width:min(440px,100%);text-align:center;display:grid;gap:16px;justify-items:center}
+.card h2{font-size:30px}.card p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.stars{display:flex;gap:8px;align-items:end}.stars svg{width:70px;height:70px}.stars svg:nth-child(2){width:88px;height:88px}
+.star{fill:#cfdfe3}.star.y{fill:var(--sun);stroke:#c08a00;stroke-width:1.4}
+.coinline{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800}.coinline svg{width:28px;height:28px;margin-top:-4px}
+
+#title{align-content:space-between;justify-items:center;pointer-events:none}
+#title>*{pointer-events:auto}
+#title h1{font-size:min(clamp(46px,13vw,104px),19vh);color:#fff;-webkit-text-stroke:clamp(12px,2.6vw,20px) var(--ink);paint-order:stroke fill;text-align:center;line-height:.98;margin-top:3vh}
+#title .row{margin-bottom:max(3vh,8px)}
+#title #play{font-size:27px;min-height:70px;padding:18px 46px 9px}
+.home{position:absolute;left:calc(14px + var(--l));top:calc(12px + var(--t));background:var(--ink);color:#fff;border-radius:12px;min-height:46px;padding:12px 16px 6px;font-weight:800;text-decoration:none}
+#snd{position:absolute;right:calc(14px + var(--r));top:calc(12px + var(--t));width:50px;min-height:46px;padding:0;display:grid;place-items:center}
+
+.page{background:var(--pale);place-items:start center}
+.page>div{width:min(860px,100%);display:grid;gap:16px}
+.bar{display:flex;align-items:center;gap:12px}.bar h2{font-size:clamp(24px,6vw,36px);flex:1}
+.bar button{min-height:48px;padding:11px 18px 5px}
+.bar .chip{color:#fff}
+.isle{border-radius:20px;padding:16px;color:#fff}.isle h3{margin:0 0 12px;font:800 21px/1 Grandstander,sans-serif;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:9px}
+.grid button{background:#fff;color:var(--ink);box-shadow:0 4px 0 #0b334655;padding:8px 0 4px;min-height:58px;font-size:20px}
+.grid button small{display:block;height:13px;font-size:13px;letter-spacing:1px;color:#b17a00;line-height:1}
+.grid button:disabled{background:#ffffff40;color:#fff9;box-shadow:none;cursor:default}
+.grid button.now{background:var(--sun)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{background:#fff;border-radius:18px;padding:14px 12px 16px;text-align:center;display:grid;gap:8px;justify-items:center;align-content:space-between}
+.item svg,.item i{width:62px;height:62px}.item i{border-radius:50%;background-size:cover;box-shadow:inset -9px -11px 16px #0007,inset 7px 7px 12px #fff9}
+.item p{margin:0;font-size:15px;line-height:1.25}.item strong{font-size:18px}
+.item button{min-height:46px;padding:10px 14px 4px;font-size:17px;display:flex;align-items:center;gap:6px}.item button svg{width:20px;height:20px;margin-top:-3px}
+.item button:disabled{background:#b9cdd2;box-shadow:none;color:var(--ink)}
+.page h3{margin:6px 0 0;font:800 22px/1 Grandstander,sans-serif}
+@media(max-width:620px){#title h1{margin-top:66px}}
+@media(max-height:460px){#balls{font-size:20px;padding:4px 13px 1px 8px;gap:6px;bottom:6px}#balls i{width:22px;height:22px}#title h1{font-size:17vh;margin-top:0}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Cannon Cove game view"></canvas>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="chip" id="lvl">Level 1</div><div class="chip" id="left"></div><span class="sp"></span>
+    <button id="pause" class="alt" aria-label="Pause"><svg width="20" height="22" viewBox="0 0 20 22"><path fill="#fff" d="M2 1h5v20H2zM13 1h5v20h-5z"/></svg></button>
+  </div>
+  <div id="say" class="big"></div><div id="tip" hidden></div>
+  <div class="boost" id="bl"></div><div class="boost" id="br"></div>
+  <div id="balls"><i></i><span>5</span></div>
+</div>
+
+<div class="scr" id="title">
+  <a class="home" href="../">Game Center</a>
+  <button id="snd" class="alt" aria-label="Sound"></button>
+  <h1>Cannon<br>Cove</h1>
+  <div class="row"><button id="play" disabled>Loading</button><button class="alt" id="toMap">Levels</button><button class="alt" id="toShop">Shop</button></div>
+</div>
+
+<div class="scr page" id="map" hidden><div><div class="bar"><button class="alt" data-go="title">Back</button><h2>Levels</h2><div class="chip" id="mstar"></div></div><div id="isles" style="display:grid;gap:16px"></div></div></div>
+<div class="scr page" id="shop" hidden><div><div class="bar"><button class="alt" data-go="back">Back</button><h2>Shop</h2><div class="chip" id="mcoin"></div></div>
+  <p style="margin:0">Win levels to get coins. Everything here costs game coins, never real money.</p>
+  <h3>Power-ups</h3><div class="shop" id="sb"></div><h3>Cannonballs</h3><div class="shop" id="sk"></div><h3>Cannons</h3><div class="shop" id="sg"></div></div></div>
+
+<div class="scr dim" id="end" hidden><div class="card"><h2 id="eh"></h2><div class="stars" id="es"></div><p id="ep"></p><div class="coinline" id="ec"></div><div class="row" id="eb"></div></div></div>
+<div class="scr dim" id="halt" hidden><div class="card"><h2>Paused</h2><div class="row"><button id="go">Keep playing</button><button class="alt" id="redo">Start over</button><button class="alt" data-go="map">Levels</button><button class="alt" id="snd2">Sound</button></div></div></div>
+
+<script type="module" src="game.js?v=1"></script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
