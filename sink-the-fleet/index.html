@@ -47,7 +47,13 @@ fieldset input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2p
 .checks label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
 .checks input{width:22px;height:22px;accent-color:var(--red);margin:0;flex:none}
 .acts{display:flex;gap:10px;flex-wrap:wrap}.acts button{min-height:50px}
-#record:empty{display:none}
+#record:empty,#jm:empty{display:none}
+#netbox{display:grid;gap:8px}#jf{display:flex;gap:8px}
+#code{flex:1;min-height:50px;font:700 24px Saira,sans-serif;letter-spacing:.12em;padding:4px 14px;border:2px solid #9fbcc0;border-radius:8px;background:#fff;color:var(--ink)}
+#code::placeholder{letter-spacing:0;font-weight:500;color:#5b7078}
+#jm{font-weight:700;color:#a3211a}
+.big{font:400 clamp(58px,17vw,92px)/1 "Saira Stencil One",Saira,sans-serif;letter-spacing:.06em;color:var(--red);margin:6px 0 10px}
+@media(max-width:480px){fieldset span{font-size:15px}}
 .home{display:inline-flex;align-items:center;justify-self:start;min-height:44px;margin:-10px 0 -14px;color:#1f5f9c;font-weight:700;text-decoration:none}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -58,12 +64,18 @@ fieldset input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2p
   <fieldset><legend>Who is playing?</legend>
     <label><input type="radio" name="mode" id="m-cpu" value="cpu" checked><span>Me against the computer</span></label>
     <label><input type="radio" name="mode" id="m-two" value="two"><span>Two players, one screen</span></label>
+    <label id="netpick"><input type="radio" name="mode" id="m-net" value="net"><span>Two players, two devices</span></label>
   </fieldset>
   <fieldset id="levels"><legend>How hard?</legend>
     <label><input type="radio" name="level" id="l-1" value="1"><span>Easy</span></label>
     <label><input type="radio" name="level" id="l-2" value="2" checked><span>Normal</span></label>
     <label><input type="radio" name="level" id="l-3" value="3"><span>Hard</span></label>
   </fieldset>
+  <div id="netbox" hidden>
+    <p>One player taps <b>Get a code</b>. The other player types the code here.</p>
+    <form id="jf"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="Code" aria-label="Game code"><button>Join game</button></form>
+    <p id="jm" role="status"></p>
+  </div>
   <div class="checks">
     <label><input type="checkbox" id="o-pow" checked>Special weapons</label>
     <label><input type="checkbox" id="o-again">Hit a ship, shoot again</label>
@@ -121,6 +133,7 @@ figure{margin:0}figcaption{font-weight:700;font-size:15px;margin-bottom:6px;colo
 </style>
 <div id="over" role="dialog" aria-modal="true" aria-labelledby="oh" hidden><div><h2 id="oh"></h2><div id="ob"></div><div class="row" id="oa"></div></div></div>
 
+<script src="peerjs.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), N=10, wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -388,7 +401,7 @@ function draw(b,p,own,t){
   x.restore()}
 function loop(t){sea(t);if(G&&!$('game').hidden){const me=view();
   if(G.phase==='place')draw(big,G.p[G.placing],true,t);else{draw(big,G.p[1-me],false,t);draw(small,G.p[me],true,t)}}requestAnimationFrame(loop)}
-const view=()=>G.mode==='two'?G.turn:0;
+const view=()=>G.mode==='two'?G.turn:G.mode==='net'?G.net.me:0;
 const fx=(b,d,f)=>b.fx.push({t:performance.now(),d,f});
 function splash(b,i){const[a,y]=mid(b,i),c=b.c,ds=Array.from({length:12},()=>[Math.random()*6.3,.3+Math.random()*.7]);
   fx(b,700,(x,q)=>{x.strokeStyle=`rgba(243,251,248,${1-q})`;x.lineWidth=c*.09;x.beginPath();x.arc(a,y,c*(.15+q*.75),0,6.3);x.stroke();for(const[r,v]of ds)dot(x,a+Math.cos(r)*v*q*c,y+Math.sin(r)*v*q*c*.6-Math.sin(q*3.14)*c*.8*v,c*.09*(1-q*.6),'#f3fbf8')})}
@@ -406,15 +419,16 @@ function say(t,c=''){$('say').textContent=t;$('say').className=c}
 const foe=()=>G.mode==='two'?`Player ${2-G.turn}`:'the computer';
 function ui(){
   if(!G)return;const place=G.phase==='place',me=view(),p=G.p[me],e=G.p[1-me];
-  $('who').textContent=place?(G.mode==='two'?`Player ${G.placing+1}: hide your ships`:'Hide your ships'):G.mode==='two'?`Player ${G.turn+1}'s turn`:G.turn?'Computer is aiming':'Your turn';
-  $('dock').hidden=!place;$('arms').hidden=place||!G.powers;$('small').classList.toggle('now',G.phase==='battle'&&G.mode==='cpu'&&G.turn===1);
+  $('who').textContent=place?(G.mode==='two'?`Player ${G.placing+1}: hide your ships`:'Hide your ships'):G.mode==='two'?`Player ${G.turn+1}'s turn`:G.turn===me?'Your turn':G.mode==='net'?'Their turn':'Computer is aiming';
+  $('dock').hidden=!place||!!(G.rdy&&G.rdy[G.net.me]);$('arms').hidden=place||!G.powers;$('small').classList.toggle('now',G.phase==='battle'&&G.mode!=='two'&&G.turn!==me);
   $('arms').innerHTML=Object.entries(ARMS).map(([k,v])=>`<button data-w="${k}" aria-pressed="${arm===k}" ${k!=='shell'&&!p.pw[k]||G.phase==='over'?'disabled':''}><svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true">${v[2]}</svg>${v[0]}</button>`).join('');
   $('track').innerHTML='<b>Ships to sink</b>'+e.ships.map(s=>{const d=sunk(e,s);return`<div class="${d?'down':''}"><i>${'<s></s>'.repeat(TYPES[s.k][1])}</i>${TYPES[s.k][0]}</div>`}).join('');
   $('snd').textContent=prefs.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',prefs.sound);layout()}
 const prompt=()=>say(arm==='shell'?'Touch a square to aim. Slide to move. Let go to fire.':`${ARMS[arm][0]}: ${ARMS[arm][1]} One use.`);
 
 async function attack(w,i){
-  const my=gen,a=G.turn,d=1-a,p=G.p[d],me=G.p[a],b=G.mode==='two'||d===1?big:small,you=G.mode==='two'||a===0;
+  const my=gen,a=G.turn,d=1-a,p=G.p[d],me=G.p[a],you=G.mode==='two'||a===view(),b=you?big:small,They=G.mode==='net'?'The other player':'The computer';
+  if(G.acts){G.acts.push([w,i]);save();push()}
   busy=true;aim=null;if(w!=='shell')me.pw[w]=0;let hit=0,last=null,sank=[];
   const land=j=>{if(p.shots[j])return false;const s=at(p,j);me.fired++;p.shots[j]=s?2:1;if(s){hit++;me.hits++;last=j;boom(b,j);sfx.boom();if(sunk(p,s))sank.push(s)}else{splash(b,j);sfx.splash()}return!!s};
   if(w==='radar'){const l=area(i),n=l.filter(j=>at(p,j)&&!p.shots[j]).length,[x0,y0]=mid(b,l[4]);sfx.ping();
@@ -424,12 +438,12 @@ async function attack(w,i){
     while(n<N&&!(at(p,r*N+n)&&!p.shots[r*N+n]))n++;const stop=Math.min(n,N-1),tot=(stop+1)*step;
     fx(b,tot,(x,q)=>{const u=b.m+q*(stop+.5)*b.c,c=b.c;x.fillStyle='rgba(243,251,248,.5)';x.beginPath();x.moveTo(u,y-c*.05);x.lineTo(u-c*2.4,y-c*.2);x.lineTo(u-c*2.4,y+c*.2);x.lineTo(u,y+c*.05);x.fill();box(x,u-c*.5,y-c*.12,c*.7,c*.24,c*.12,'#0c2b36');dot(x,u+c*.14,y,c*.11,'#d92f26')});
     for(let j=0;j<=stop;j++){await wait(step);if(my!==gen)return;const k=r*N+j;if(j===n)land(k);else if(!p.shots[k]){p.shots[k]=1;}}}
-  else{await (w==='bomb'?raid(b,i,G.mode==='two'||a===0):fly(b,i));if(my!==gen)return;
+  else{await (w==='bomb'?raid(b,i,you):fly(b,i));if(my!==gen)return;
     for(const j of w==='bomb'?plus(i):[i]){land(j);if(w==='bomb'){await wait(110);if(my!==gen)return}}}
   if(w!=='radar'){
-    if(sank.length){const n=sank.map(s=>TYPES[s.k][0]).join(' and ');for(const s of sank)cells(s).forEach((j,q)=>setTimeout(()=>my===gen&&boom(b,j,1.2),q*110));sfx.sink();say(you?`You sank the ${n}!`:`The computer sank your ${n}!`,'hit')}
-    else if(hit)say(you?`Direct hit at ${name(last)}!`:`The computer hit you at ${name(last)}!`,'hit');
-    else say(you?(w==='shell'?`Splash! Nothing at ${name(i)}.`:'Splash! No ships there.'):`The computer missed${w==='shell'?' at '+name(i):''}.`)}
+    if(sank.length){const n=sank.map(s=>TYPES[s.k][0]).join(' and ');for(const s of sank)cells(s).forEach((j,q)=>setTimeout(()=>my===gen&&boom(b,j,1.2),q*110));sfx.sink();say(you?`You sank the ${n}!`:`${They} sank your ${n}!`,'hit')}
+    else if(hit)say(you?`Direct hit at ${name(last)}!`:`${They} hit you at ${name(last)}!`,'hit');
+    else say(you?(w==='shell'?`Splash! Nothing at ${name(i)}.`:'Splash! No ships there.'):`${They} missed${w==='shell'?' at '+name(i):''}.`)}
   arm='shell';ui();save();
   if(p.ships.every(s=>sunk(p,s))){await wait(1300);if(my===gen)finish(a);return}
   await wait(sank.length?1900:G.mode==='two'?1500:1050);if(my!==gen)return;
@@ -438,13 +452,13 @@ async function turn(same){
   const my=gen;arm='shell';
   if(G.mode==='two'&&!same){pass(`Player ${G.turn+1}, it is your turn`,()=>{busy=false;ui();prompt()});return}
   ui();if(G.mode==='cpu'&&G.turn===1){busy=true;await wait(550);if(my!==gen)return;const c=cpuPick();return attack(c.w,c.i)}
-  busy=false;if(same&&G.again&&G.p[G.turn].fired)say('You hit, so shoot again!','win')}
+  busy=false;if(G.mode==='net'&&queue.length)return pump();if(same&&G.again&&G.p[G.turn].fired&&G.turn===view())say('You hit, so shoot again!','win')}
 function finish(w){
-  G.phase='over';busy=true;save();ui();const won=G.mode==='two'||w===0;won?sfx.win():sfx.lose();
+  G.phase='over';busy=true;save();ui();const won=G.mode==='two'||w===view();won?sfx.win():sfx.lose();
   if(G.mode==='cpu'){won?prefs.win++:prefs.loss++;keep('stf-prefs',prefs)}
-  const p=G.p[w===0||G.mode==='two'?w:0],acc=p.fired?Math.round(p.hits/p.fired*100):0;
-  $('who').textContent='Battle over';say(G.mode==='two'?`Player ${w+1} wins!`:won?'You win!':'The computer wins.',won?'win':'hit');
-  show(G.mode==='two'?`Player ${w+1} wins!`:won?'You sank them all!':'Your fleet is sunk',`<p>${G.mode==='two'?`Player ${w+1}`:'You'} fired at ${p.fired} squares and hit ${p.hits}. That is ${acc}% on target.</p>`,[['Play again',()=>begin(G),1],['See the boards',hide],['Menu',menu]],true)}
+  const p=G.p[G.mode==='two'?w:view()],acc=p.fired?Math.round(p.hits/p.fired*100):0;
+  $('who').textContent='Battle over';say(G.mode==='two'?`Player ${w+1} wins!`:won?'You win!':G.mode==='net'?'The other player wins.':'The computer wins.',won?'win':'hit');
+  show(G.mode==='two'?`Player ${w+1} wins!`:won?'You sank them all!':'Your fleet is sunk',`<p>${G.mode==='two'?`Player ${w+1}`:'You'} fired at ${p.fired} squares and hit ${p.hits}. That is ${acc}% on target.</p>`,[['Play again',()=>G.mode==='net'?rematch():begin(G),1],['See the boards',hide],['Menu',leave]],true);if(G.wants)theyWant()}
 
 /* ---------- dialogs and screens ---------- */
 let back=null;
@@ -453,19 +467,20 @@ function hide(){$('over').hidden=true;$('menu').inert=$('game').inert=false;back
 const pass=(h,f)=>{busy=true;show(h,'<p>Pass the screen over. No peeking at the other fleet!</p>',[["I'm ready",f,1]])};
 function menu(){gen++;busy=false;drag=null;G=null;$('game').hidden=true;$('menu').hidden=false;saved=read('stf-game');if(saved&&!valid(saved))saved=null;$('cont').hidden=!saved;
   $('record').textContent=prefs.win+prefs.loss?`Against the computer: ${prefs.win} won, ${prefs.loss} lost.`:'';scrollTo(0,0)}
-const valid=g=>g&&Array.isArray(g.p)&&g.p.length===2&&g.p.every(p=>p.shots?.length===100&&p.ships?.length===5)&&(g.phase==='place'||g.phase==='battle');
+const valid=g=>g&&Array.isArray(g.p)&&g.p.length===2&&g.p.every(p=>p.shots?.length===100&&p.ships?.length===5)&&(g.phase==='place'||g.phase==='battle')&&(g.mode!=='net'||CAN&&/^\d{5}$/.test(g.net?.code)&&Array.isArray(g.acts));
 function open(){$('menu').hidden=true;$('game').hidden=false;scrollTo(0,0);ui()}
 function begin(o){gen++;G={mode:o.mode,level:o.level,powers:o.powers,again:o.again,phase:'place',placing:0,turn:0,p:[player(),player()]};busy=false;arm='shell';open();placeSay();save()}
 const placeSay=()=>say('Drag a ship to move it. Tap a ship to turn it.');
-function resume(g){gen++;G=g;busy=false;arm='shell';open();if(G.phase==='place'){if(G.mode==='two')pass(`Player ${G.placing+1}, hide your ships`,placeSay);else placeSay()}else{prompt();turn(false)}}
-$('start').onclick=()=>begin({mode:document.querySelector('[name=mode]:checked').value,level:+document.querySelector('[name=level]:checked').value,powers:$('o-pow').checked,again:$('o-again').checked});
+function resume(g){if(g.mode==='net')return resumeNet(g);gen++;G=g;busy=false;arm='shell';open();if(G.phase==='place'){if(G.mode==='two')pass(`Player ${G.placing+1}, hide your ships`,placeSay);else placeSay()}else{prompt();turn(false)}}
+$('start').onclick=()=>$('m-net').checked?host():begin({mode:document.querySelector('[name=mode]:checked').value,level:+document.querySelector('[name=level]:checked').value,powers:$('o-pow').checked,again:$('o-again').checked});
 $('cont').onclick=()=>saved&&resume(saved);
-$('quit').onclick=()=>{if(G&&G.phase!=='over')save();menu()};
+$('quit').onclick=()=>leave();
 $('snd').onclick=()=>{prefs.sound=!prefs.sound;keep('stf-prefs',prefs);ui();wakeUp()};
-for(const r of document.getElementsByName('mode'))r.onchange=()=>$('levels').hidden=$('m-two').checked;
-$('how').onclick=()=>show('How to play',`<ul><li>Hide your five ships on the grid. Drag to move one. Tap to turn it.</li><li>Take turns firing at the other grid. Fire means a hit. A white ring means a miss.</li><li>Sink all five ships to win.</li><li>You get each special weapon once:<br>${['torpedo','bomb','radar'].map(k=>`<b>${ARMS[k][0]}.</b> ${ARMS[k][1]}`).join('<br>')}</li></ul>`,[['Got it',null,1]]);
+const modes=()=>{const n=$('m-net').checked;$('levels').hidden=!$('m-cpu').checked;$('netbox').hidden=!n;$('start').textContent=n?'Get a code':'New game'};
+for(const r of document.getElementsByName('mode'))r.onchange=modes;
+$('how').onclick=()=>show('How to play',`<ul><li>Hide your five ships on the grid. Drag to move one. Tap to turn it.</li><li>Take turns firing at the other grid. Fire means a hit. A white ring means a miss.</li><li>Sink all five ships to win.</li><li>To play on two devices, one player gets a code and the other player types it in.</li><li>You get each special weapon once:<br>${['torpedo','bomb','radar'].map(k=>`<b>${ARMS[k][0]}.</b> ${ARMS[k][1]}`).join('<br>')}</li></ul>`,[['Got it',null,1]]);
 $('mix').onclick=()=>{G.p[G.placing].ships=randomFleet();save()};
-$('ready').onclick=()=>{drag=null;
+$('ready').onclick=()=>{drag=null;if(G.mode==='net')return netReady();
   if(G.mode==='two'&&G.placing===0){pass('Player 2, hide your ships',()=>{ui();placeSay();busy=false});G.placing=1;save();return}
   G.phase='battle';G.turn=0;save();if(G.mode==='two')return turn(false);ui();prompt();busy=false};
 $('arms').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;arm=b.dataset.w;ui();prompt();$('arms').querySelector(`[data-w=${arm}]`).focus()};
@@ -473,11 +488,11 @@ $('arms').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;arm=
 /* ---------- pointer and keys ---------- */
 const spot=e=>{const r=big.el.getBoundingClientRect();return[(e.clientX-r.left-big.m)/big.c,(e.clientY-r.top-big.m)/big.c]};
 const idx=([x,y])=>x<0||y<0||x>=N||y>=N?null:Math.floor(y)*N+Math.floor(x);
-const canFire=()=>G&&G.phase==='battle'&&!busy&&(G.mode==='two'||G.turn===0);
+const canFire=()=>G&&G.phase==='battle'&&!busy&&(G.mode==='two'||G.turn===view()&&(G.mode!=='net'||linked()&&!queue.length));
 function fire(i){if(i==null||!canFire())return;const p=G.p[1-G.turn];if(arm==='shell'&&p.shots[i]){say('You already fired there. Pick another square.');return}attack(arm,i)}
 let held=false;
 big.el.onpointerdown=e=>{if(!G||e.button)return;const q=spot(e),i=idx(q);
-  if(G.phase==='place'){const f=G.p[G.placing].ships,s=i!=null&&f.find(o=>cells(o).includes(i));if(!s)return;drag={s,dx:q[0]-s.c,dy:q[1]-s.r,x:s.c,y:s.r,q,i,moved:false,ok:true}}
+  if(G.phase==='place'){if(G.rdy&&G.rdy[G.net.me])return;const f=G.p[G.placing].ships,s=i!=null&&f.find(o=>cells(o).includes(i));if(!s)return;drag={s,dx:q[0]-s.c,dy:q[1]-s.r,x:s.c,y:s.r,q,i,moved:false,ok:true}}
   else if(canFire()){held=true;aim=i}else return;
   try{big.el.setPointerCapture(e.pointerId)}catch{}};
 big.el.onpointermove=e=>{if(!G)return;const q=spot(e);
@@ -497,11 +512,109 @@ big.el.onkeydown=e=>{if(!canFire())return;const v={ArrowUp:-N,ArrowDown:N,ArrowL
   if(v){e.preventDefault();if(aim==null)aim=44;else{const n=aim+v;if(n>=0&&n<100&&(Math.abs(v)===N||Math.floor(n/N)===Math.floor(aim/N)))aim=n}say(`Aiming at ${name(aim)}.`)}
   else if((e.key==='Enter'||e.key===' ')&&aim!=null){e.preventDefault();fire(aim)}};
 
+/* ---------- two devices ----------
+   PeerJS joins the two browsers with a 5-number code. Then they talk straight to each other.
+   Both keep the same list of shots. Each one sends its whole list, so a lost message or a
+   dropped link always fixes itself. */
+const CAN=typeof Peer==='function', ROOM='sink-the-fleet-room-', VER=1;
+let net=null, queue=[];
+const linked=()=>!!(net&&net.c&&net.c.open&&net.live);
+const send=m=>{try{net?.c?.open&&net.c.send(m)}catch{}};
+const other=()=>1-G.net.me;
+const push=()=>{if(G?.mode==='net')send({t:'sync',v:VER,o:[G.powers,G.again],round:G.round,rdy:G.rdy[G.net.me],ships:G.rdy[G.net.me]?G.p[G.net.me].ships:null,acts:[...G.acts,...queue]})};
+const okFleet=f=>Array.isArray(f)&&f.length===5&&f.every((x,k)=>x&&x.k===k&&[x.r,x.c].every(Number.isInteger)&&typeof x.h==='boolean')&&f.every(x=>fits(f,x,x.r,x.c,x.h));
+const okAct=a=>Array.isArray(a)&&Object.hasOwn(ARMS,a[0])&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<100;
+const link=(role,code)=>{unlink();net={role,code,live:false,seen:0,stop:false,tries:0};dial(net)};
+function unlink(){if(!net)return;const n=net;net=null;n.stop=true;clearTimeout(n.timer);clearInterval(n.beat);try{n.p?.destroy()}catch{}}
+function again(n,ms){if(n.stop)return;clearTimeout(n.timer);n.timer=setTimeout(()=>dial(n),ms)}
+function dial(n){
+  if(n.stop||n.live)return;
+  if(n.p&&!n.p.destroyed&&!n.p.disconnected){if(n.role==='guest'&&n.p.open)call(n);else again(n,3000);return}
+  try{n.p?.destroy()}catch{}
+  const p=n.p=n.role==='host'?new Peer(ROOM+n.code,window.STF_PEER):new Peer(window.STF_PEER);
+  p.on('open',()=>{if(n.p!==p||n.stop)return;n.up=true;if(n.role==='guest')call(n);else if(!G)showCode()});
+  p.on('connection',c=>{if(n.p===p&&n.role==='host')take(n,c)});
+  p.on('disconnected',()=>{if(n.p===p&&!n.stop&&!n.live)again(n,2500)});
+  p.on('error',e=>{if(n.p!==p||n.stop)return;
+    if(e.type==='unavailable-id'){if(!G&&!n.up){const code=newCode();n.code=code;p.destroy();again(n,100)}else{p.destroy();again(n,4000)}return}
+    if(e.type==='peer-unavailable'){if(!G){if(++n.tries>2)return fail('No game found with that code. Check the numbers and try again.');}again(n,G?3000:1500);return}
+    if(!G&&['browser-incompatible','ssl-unavailable'].includes(e.type))return fail('This browser cannot play on two devices.');
+    if(!G&&++n.tries>3)return fail('Could not connect. Check the internet and try again.');
+    if(!n.live)again(n,2500)});
+  again(n,12000)}
+function call(n){if(n.live)return;try{n.c?.close()}catch{}take(n,n.p.connect(ROOM+n.code,{reliable:true,serialization:'json',metadata:{tok:token()}}));again(n,9000)}
+function token(){let t=read('stf-id');if(typeof t!=='string'){t=[...crypto.getRandomValues(new Uint32Array(3))].map(x=>x.toString(36)).join('');keep('stf-id',t)}return token.t=token.t||t}
+function take(n,c){
+  if(n.role==='host'){const t=String(c.metadata?.tok||'').slice(0,60),mine=G?.net?.tok||n.tok;
+    if(mine&&mine!==t){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),600)});return}n.tok=t}
+  const old=n.c;n.c=c;if(old&&old!==c)try{old.close()}catch{}
+  c.on('open',()=>{if(n.c!==c||n.stop)return;n.live=true;n.seen=Date.now();clearTimeout(n.timer);clearInterval(n.beat);
+    n.beat=setInterval(()=>{if(n.c!==c||!n.live)return;send({t:'hi'});if(Date.now()-n.seen>11000)lost(n,c)},3000);
+    if(!G&&n.role==='host')startNet({powers:$('o-pow').checked,again:$('o-again').checked,round:1,me:0,code:n.code,tok:n.tok});
+    if(G){if(G.phase!=='over')hide();push();ui();pump()}});
+  c.on('data',m=>{if(n.c===c&&!n.stop){n.seen=Date.now();hear(m)}});
+  c.on('close',()=>lost(n,c));c.on('error',()=>lost(n,c))}
+function lost(n,c){if(n.stop||n.c!==c)return;const was=n.live;n.live=false;clearInterval(n.beat);try{c.close()}catch{}again(n,n.role==='host'?200:1200);
+  if(was&&G&&G.phase!=='over')waitFor()}
+const waitFor=()=>show('Connection lost','<p>Trying to find the other player again. Keep the game open on both devices.</p>',[['Stop playing',leave]],true);
+function hear(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='full')return fail('That game already has two players.');
+  if(m.t==='bye')return gone();
+  if(m.t==='again'&&G?.phase==='over'){G.wants=true;return G.iwant?nextRound():theyWant()}
+  if(m.t!=='sync')return;
+  if(m.v!==VER){return fail('Refresh the page on both devices, then try again.')}
+  if(!Number.isInteger(m.round)||m.round<1||!Array.isArray(m.acts)||m.acts.length>400||!m.acts.every(okAct))return;
+  if(!G){if(net.role!=='guest'||!Array.isArray(m.o))return;startNet({powers:!!m.o[0],again:!!m.o[1],round:m.round,me:1,code:net.code});push()}
+  if(m.round>G.round){if(G.phase!=='over'&&!G.iwant&&m.round>G.round+1)return;nextRound(m.round)}
+  if(m.round<G.round)return;
+  const o=other();
+  if(m.rdy&&!G.rdy[o]&&okFleet(m.ships)){G.p[o].ships=m.ships.map(({k,r,c,h})=>({k,r,c,h}));G.rdy[o]=true;save();if(!G.rdy[G.net.me])say('The other player is ready. Tap Ready when your ships are hidden.')}
+  fight();
+  const have=G.acts.length+queue.length;if(m.acts.length>have)queue.push(...m.acts.slice(have));
+  pump()}
+function startNet(o){gen++;queue=[];G={mode:'net',level:0,powers:o.powers,again:o.again,phase:'place',placing:o.me,turn:0,round:o.round,rdy:[false,false],acts:[],net:{code:o.code,me:o.me,tok:o.tok},p:[player(),player()]};
+  busy=false;arm='shell';drag=null;$('over').hidden=true;$('menu').inert=$('game').inert=false;open();placeSay();save()}
+function netReady(){G.rdy[G.net.me]=true;save();push();ui();say('Waiting for the other player to hide their ships.');fight()}
+function fight(){if(G.phase!=='place'||!G.rdy[0]||!G.rdy[1])return;G.phase='battle';G.turn=(G.round+1)%2;busy=false;save();ui();G.turn===G.net.me?prompt():say('The other player shoots first.')}
+function pump(){if(G?.mode!=='net'||G.phase!=='battle'||busy||!queue.length)return;const[w,i]=queue.shift(),q=G.p[G.turn];
+  if(w!=='shell'&&!(G.powers&&q.pw[w])||w==='shell'&&G.p[1-G.turn].shots[i]){queue=[];return}attack(w,i)}
+function rematch(){G.iwant=true;send({t:'again'});if(G.wants)return nextRound();show('Play again?',linked()?'<p>Waiting for the other player to say yes.</p>':'<p>The other player is not connected now.</p>',[['Menu',leave]],true)}
+function theyWant(){if($('over').hidden||$('ob').querySelector('.w'))return;$('ob').insertAdjacentHTML('beforeend','<p class="w"><b>The other player wants to play again.</b></p>')}
+function nextRound(n=G.round+1){startNet({...G,...G.net,round:n});push()}
+function gone(){unlink();if(!G)return;const done=G.phase==='over';G.phase='over';save();show('The other player left',done?'<p>Thanks for playing!</p>':'<p>The game has ended.</p>',[['Menu',menu,1]],true)}
+function leave(){if(G?.mode==='net'){send({t:'bye'});const n=net;net=null;if(n){n.stop=true;clearTimeout(n.timer);clearInterval(n.beat);setTimeout(()=>n.p?.destroy(),500)}keep('stf-game',null)}else if(G&&G.phase!=='over')save();menu()}
+function fail(t){unlink();if(G)return gone();hide();$('m-net').checked=true;modes();$('jm').textContent=t}
+const newCode=()=>String(10000+crypto.getRandomValues(new Uint32Array(1))[0]%90000);
+function host(){$('jm').textContent='';show('Getting your code','<p>One moment.</p>',[['Cancel',stopNet]]);link('host',newCode())}
+const stopNet=()=>{unlink();hide()};
+function showCode(){const u=location.href.split('#')[0]+'#'+net.code,b=[['Cancel',stopNet]];
+  show('Your game code',`<p class="big">${net.code}</p><p>On the other device, open Sink the Fleet and pick <b>Two players, two devices</b>. Type this code and tap <b>Join game</b>.</p><p>Waiting for the other player.</p>`,b);
+  const e=document.createElement('button');e.textContent=navigator.share?'Send link':'Copy link';e.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Sink the Fleet',text:'Play Sink the Fleet with me',url:u});else{await navigator.clipboard.writeText(u);e.textContent='Copied'}}catch{}};$('oa').prepend(e)}
+$('jf').onsubmit=e=>{e.preventDefault();const c=$('code').value.replace(/\D/g,'');if(c.length!==5){$('jm').textContent='The code has 5 numbers.';return}$('jm').textContent='';$('code').blur();show('Joining the game',`<p>Looking for game ${c}.</p>`,[['Cancel',stopNet]]);link('guest',c)};
+/* after a page reload: play the saved list of shots again, fast */
+function resumeNet(g){const f=g.p.map(p=>p.ships),n=g.net;gen++;queue=[];
+  G={...g,phase:'place',turn:0,placing:n.me,wants:false,iwant:false,acts:[],p:[player(),player()]};G.p.forEach((p,i)=>p.ships=f[i]);
+  if(g.rdy[0]&&g.rdy[1]){G.phase='battle';G.turn=(G.round+1)%2;for(const a of g.acts)quick(a[0],a[1])}
+  busy=false;arm='shell';open();save();link(n.me?'guest':'host',n.code);
+  const w=[0,1].find(a=>G.p[1-a].ships.every(s=>sunk(G.p[1-a],s)));w===undefined?waitFor():finish(w)}
+function quick(w,i){const a=G.turn,p=G.p[1-a],me=G.p[a];let hit=0;if(w!=='shell')me.pw[w]=0;
+  const land=j=>{if(p.shots[j])return;const s=at(p,j);me.fired++;p.shots[j]=s?2:1;if(s){hit++;me.hits++}};
+  if(w==='radar'){const l=area(i);p.scans.push({i:l[4],n:l.filter(j=>at(p,j)&&!p.shots[j]).length})}
+  else if(w==='torpedo'){const r=Math.floor(i/N)*N;for(let j=0;j<N;j++){if(at(p,r+j)&&!p.shots[r+j]){land(r+j);break}if(!p.shots[r+j])p.shots[r+j]=1}}
+  else(w==='bomb'?plus(i):[i]).forEach(land);
+  G.acts.push([w,i]);if(!(G.again&&hit))G.turn=1-a}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net&&!net.stop){if(net.live){net.seen=Date.now()-7000;send({t:'hi'})}else dial(net)}});
+addEventListener('pagehide',()=>{try{net?.p?.destroy()}catch{}});
+$('netpick').hidden=!CAN;
+
 /* ---------- start ---------- */
 menu();requestAnimationFrame(loop);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:G}));
 const boot=d=>{if(valid(d?.g))resume(d.g)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
+if(CAN&&/^#\d{5}$/.test(location.hash)){$('m-net').checked=true;$('code').value=location.hash.slice(1);history.replaceState(null,'',location.pathname)}
+modes();
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
