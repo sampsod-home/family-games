@@ -27,6 +27,8 @@ button:focus-visible{outline:4px solid #ffc93c;outline-offset:2px}
 #hud canvas{width:300px;max-width:50vw;height:66px;object-fit:contain;object-position:left top}
 #hud .sp{flex:1}
 #hud button{pointer-events:auto;min-height:46px;padding:4px 16px;font-size:17px;background:#fff8eaee;color:var(--ink)}
+#hud #bz{width:50px;padding:0;display:flex;gap:6px;align-items:center;justify-content:center;flex:none}
+#bz i{width:6px;height:20px;border-radius:2px;background:var(--ink)}
 #quest{position:fixed;top:calc(12px + var(--t));left:50%;transform:translateX(-50%);background:#3b2a20cc;color:#fff;border-radius:14px;padding:6px 16px;font-size:17px;pointer-events:none;text-align:center;max-width:42vw}
 #stick{position:fixed;left:0;bottom:0;width:46%;height:70%;touch-action:none}
 #base{position:absolute;width:132px;height:132px;border-radius:50%;background:#fff8ea66;border:3px solid #fff8eaaa;transform:translate(-50%,-50%);left:calc(108px + var(--l));top:calc(100% - 108px - var(--b))}
@@ -60,12 +62,12 @@ button:focus-visible{outline:4px solid #ffc93c;outline-offset:2px}
 #pow canvas{width:54px;height:54px}
 #map{width:100%;border-radius:12px;display:block;background:#cfe6e6}
 @media(max-width:940px){#hud #bq{display:none}}
-@media(max-width:620px){#hud #bq{display:none}#hl div{grid-template-columns:104px 1fr}#hud canvas{max-width:36vw}#hud button{padding:4px 11px;font-size:16px;white-space:nowrap}#quest{top:calc(78px + var(--t));max-width:92vw}#pow{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){#hud #bq{display:none}#hl div{grid-template-columns:104px 1fr}#hud canvas{max-width:36vw}#hud button{padding:4px 11px;font-size:16px;white-space:nowrap}#quest{top:calc(78px + var(--t));left:auto;right:calc(10px + var(--r));transform:none;max-width:50vw;font-size:16px;padding:5px 12px}#pow{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="Kitty game view"></canvas>
-<div id="hud" hidden><canvas id="hc" width="600" height="132"></canvas><span class="sp"></span><button id="bm">Powers</button><button id="bq" aria-label="Sound on or off">Sound on</button><button id="bh">Help</button></div>
+<div id="hud" hidden><canvas id="hc" width="600" height="132"></canvas><span class="sp"></span><button id="bz" aria-label="Pause"><i></i><i></i></button><button id="bm">Powers</button><button id="bq" aria-label="Sound on or off">Sound on</button><button id="bh">Help</button></div>
 <div id="quest" hidden></div>
 <div id="stick" hidden><div id="base"><div id="knob"></div></div></div>
 <button class="pad" id="bp" hidden aria-label="Use power"></button>
@@ -76,6 +78,7 @@ button:focus-visible{outline:4px solid #ffc93c;outline-offset:2px}
 <p class="keys" id="kh"></p><a class="home" href="../">← Game Center</a></div></div>
 <div class="ov" id="msg" hidden><div class="box"><canvas id="mi" width="240" height="240" style="width:120px;height:120px"></canvas><h2 id="mt"></h2><p id="mp"></p><button id="mb">OK!</button></div></div>
 <div class="ov" id="menu" hidden><div class="box"><h2>Pick a power</h2><div id="pow"></div><canvas id="map" width="1000" height="270"></canvas><p class="keys" id="mc"></p><div class="row"><button id="mx">Keep playing</button><button id="mh" class="alt">Help</button><a class="home" href="../">← Game Center</a></div></div></div>
+<div class="ov" id="pause" hidden><div class="box" style="width:min(440px,100%)"><h2>Paused</h2><p>Take a break. Kitty will wait for you!</p><div class="row"><button id="zx">Keep playing</button><button id="zs" class="alt">Sound on</button><button id="zh" class="alt">Help</button><a class="home" href="../">← Game Center</a></div></div></div>
 <div class="ov" id="help" hidden><div class="box"><h2>How to play</h2><div id="hl"></div>
 <div class="row"><button id="hx">Got it!</button><button id="hs" class="alt">Sound on</button><button id="hk" class="alt"></button></div></div></div>
 <script>
@@ -189,7 +192,7 @@ const SND={jump:()=>tone(330,.18,.16,'triangle',0,620),coin:()=>{tone(988,.08,.1
 const snd=n=>SND[n]&&SND[n]();
 function music(id){song=id}
 const TUNE={phx:{b:.14,m:[0,4,7,0,9,7,12,0,11,0,7,9,0,4,2,0],c:[0,5,-3,2],r:330},world:{b:.27,m:[7,0,9,11,0,9,7,0,4,0,7,0,2,4,0,0, 7,0,9,12,0,11,9,0,7,0,4,7,0,0,0,0],c:[0,-3,-7,-5],r:262},shrine:{b:.34,m:[0,0,7,0,3,0,10,0,8,0,7,0,3,0,2,0],c:[0,-4,-7,-5],r:220},ice:{b:.3,m:[12,0,7,0,4,0,7,0,11,0,7,0,2,0,0,0,9,0,5,0,4,0,2,0,7,0,4,0,0,0,0,0],c:[0,-4,-7,-2],r:294},lava:{b:.21,m:[0,0,3,0,5,3,0,7,0,0,8,7,5,0,3,0],c:[0,0,-4,-5],r:196},dark:{b:.32,m:[0,7,0,8,0,0,3,0,2,0,0,5,0,3,0,0],c:[0,-2,-4,-5],r:233},arena:{b:.17,m:[0,3,0,7,0,6,0,3,0,3,7,0,10,0,7,3],c:[0,0,-4,-2],r:220}};
-function tick(){if(!ac||mute||mode==='title')return;if(nt<ac.currentTime-1)nt=ac.currentTime+.05;const T0=P&&P.ph>0?TUNE.phx:TUNE[song]||TUNE.arena;while(nt<ac.currentTime+.25){const i=beat%T0.m.length,at=nt-ac.currentTime,n=T0.m[i],c=T0.c[(beat>>3)%4];if(n)tone(T0.r*2**(n/12)*(song==='shrine'?1.5:1),T0.b*2.2,.055,'triangle',at);if(beat%4===0)tone(T0.r/2*2**(c/12),T0.b*3.4,.085,'sine',at);if(song.startsWith('arena')&&beat%2===0)tone(90,.07,.1,'square',at,50);beat++;nt+=T0.b}}
+function tick(){if(!ac||mute||mode==='title'||mode==='pause')return;if(nt<ac.currentTime-1)nt=ac.currentTime+.05;const T0=P&&P.ph>0?TUNE.phx:TUNE[song]||TUNE.arena;while(nt<ac.currentTime+.25){const i=beat%T0.m.length,at=nt-ac.currentTime,n=T0.m[i],c=T0.c[(beat>>3)%4];if(n)tone(T0.r*2**(n/12)*(song==='shrine'?1.5:1),T0.b*2.2,.055,'triangle',at);if(beat%4===0)tone(T0.r/2*2**(c/12),T0.b*3.4,.085,'sine',at);if(song.startsWith('arena')&&beat%2===0)tone(90,.07,.1,'square',at,50);beat++;nt+=T0.b}}
 setInterval(tick,90);
 /* ---------- helpers ---------- */
 function puff(x,y,n,c,sp=160,up=0){for(let i=0;i<n;i++){const a=R()*TAU,s=sp*(.3+R()*.7);fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-up,l:.35+R()*.4,m:.75,c,r:3+R()*6})}}
@@ -453,32 +456,34 @@ function hud(){const k=P.hp+'/'+maxHp()+'/'+V.coins+(near?near.x:'')+(V.gear?V.g
 function picon(c,id,w){c.clearRect(0,0,w,w);const p=POW.find(q=>q[0]===id);if(p&&A[p[2]])part(c,p[2],4,4,w-8,w-8);else{c.fillStyle='#8a7564';c.font=`700 ${w*.7}px Fredoka,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('?',w/2,w*.54)}}
 function mk(id,w=116){const c=document.createElement('canvas');c.width=c.height=w;picon(c.getContext('2d'),id,w);return c}
 function icon(){const b=$('bp');b.textContent='';if(V.sel)b.append(mk(V.sel));else b.textContent='Power'}
-function ui(){const p=mode!=='title';for(const i of['hud','quest','stick','bp','bs','bj'])$(i).hidden=!p;$('title').hidden=p;$('msg').hidden=mode!=='msg';$('menu').hidden=mode!=='menu';document.body.classList.toggle('nt',!touch);if(mode!=='play')for(const k in K)K[k]=0}
+function ui(){const p=mode!=='title';for(const i of['hud','quest','stick','bp','bs','bj'])$(i).hidden=!p;$('title').hidden=p;$('msg').hidden=mode!=='msg';$('menu').hidden=mode!=='menu';$('pause').hidden=mode!=='pause';document.body.classList.toggle('nt',!touch);if(mode!=='play')for(const k in K)K[k]=0}
 function say(a,b,pic){$('mt').textContent=a;$('mp').textContent=b;const c=$('mi').getContext('2d');c.clearRect(0,0,240,240);part(c,pic,4,4,232,232);mode='msg';msgAt=performance.now();ui();$('mb').focus({preventScroll:true})}
 let msgAt=0;
 $('mb').onclick=()=>{if(performance.now()-msgAt<350)return;mode='play';ui();if(boss&&boss.over){boss=null;P.cheer=1.5;P.inv=1}};
+function pause(){if(mode==='pause'){mode='play';ui();$('zx').blur();return}if(mode!=='play')return;mode='pause';save();ui();$('bz').blur();$('zx').focus({preventScroll:true})}
+$('bz').onclick=$('zx').onclick=pause;
 function menu(){if(mode==='menu'){mode='play';ui();return}if(mode!=='play')return;mode='menu';const w=$('pow');w.textContent='';for(const[id,n]of POW){const b=document.createElement('button'),h=V.has[id];b.append(mk(h?id:'?'),h?n:'Not yet');b.disabled=!h;b.className=V.sel===id?'on':'';b.onclick=()=>{V.sel=id;P.board=P.bike=0;save();icon();mode='play';ui()};w.append(b)}
  const m=$('map').getContext('2d'),cur={arenaS:'ice',arenaM:'lava',arenaX:'dark'}[mapId]||(['ice','lava','dark'].includes(mapId)?mapId:'world'),D=MAPS[cur],k=1000/D.w,oy=cur==='world'?0:Math.max(0,270-D.h*k);m.fillStyle={world:'#cfe6e6',ice:'#c9d8f2',lava:'#5a2634',dark:'#2a2850'}[cur];m.fillRect(0,0,1000,270);for(const q of D.solids){m.fillStyle={castle:'#7a6a96',snow:'#f4f8ff',basalt:'#2c2528',moss:'#2f7f7a'}[q.k]||'#6fae5c';m.fillRect(q.x*k,q.y*k+oy,q.w*k,q.h*k+oy)}m.fillStyle='#48b3d0';for(const q of D.water.concat(D.falls))m.fillRect(q.x*k,q.y*k+oy,q.w*k,q.h*k);m.fillStyle='#ff7a2c';for(const q of D.lava||[])m.fillRect(q.x*k,q.y*k+oy,q.w*k,270);
  const dot=(x,y,c,r)=>{m.fillStyle=c;m.strokeStyle='#3b2a20';m.lineWidth=3;m.beginPath();m.arc(x*k,y*k+oy,r,0,TAU);m.fill();m.stroke()};for(const d of D.doors)if(d.k!=='d'||V.open.bike)dot(d.x,d.y-60,DGL[d.k],10);const q=mapId===cur?P:mapId==='shrine'?{x:4150,y:2100}:mapId==='arena'?{x:9150,y:1300}:{x:mapId==='arenaX'?4850:5230,y:D===MAPS.ice?520:D===MAPS.dark?880:860};part(m,'idle',C(q.x*k-22,0,956),C(q.y*k-46+oy,0,220),44,50);
  $('mc').textContent={world:'Forest World',ice:'Snow World',lava:'Magma World',dark:'Dark Forest'}[cur]+'. The colored dots are doors. Crowns: '+beatN()+' of 3.'+(V.gear?' Weapon: '+gname(V.gear)+', '+V.gear.d+' hits left.':'');ui()}
 $('bm').onclick=menu;$('mx').onclick=menu;
-const sound=()=>{mute=!mute;for(const i of['bq','hs'])$(i).textContent=mute?'Sound off':'Sound on';$('bq').blur()};$('bq').onclick=$('hs').onclick=sound;
+const sound=()=>{mute=!mute;for(const i of['bq','hs','zs'])$(i).textContent=mute?'Sound off':'Sound on';$('bq').blur()};$('bq').onclick=$('hs').onclick=$('zs').onclick=sound;
 /* ---------- help ---------- */
 let hTouch=true;
 function helpText(){const T=hTouch,L=[['Moving'],['Move',T?'Slide your left thumb on the circle.':'Left and right arrow keys.'],['Jump',T?'Tap the blue Jump button.':'Press Space.'],['Glide','Hold Jump in the air.'],['Swim',T?'Push the circle up, or hold Jump. Waterfalls too!':'Hold the up arrow or Space. Waterfalls too!'],['Go in a door',T?'Stand at the door. The red button says Go in. Tap it.':'Stand at the door and press X.'],
- ['Fighting'],['Attack',T?'Tap the red button. Jumping on bad guys works too.':'Press X. Jumping on bad guys works too.'],['Weapons',(T?'Walk over one to pick it up. To trade, tap Swap.':'Walk over one to pick it up. To trade, press X.')+' They wear out only when you hit bad guys. The last hit goes BOOM!'],['Phoenix feather','Touch the glowing red feather to become Phoenix Kitty for 15 seconds. Nothing can hurt you, and you can fly!'],['Kings','Wait until the king sits down dizzy. Then hit him!'],
+ ['Fighting'],['Attack',T?'Tap the red button. Jumping on bad guys works too.':'Press X. Jumping on bad guys works too.'],['Weapons',(T?'Walk over one to pick it up. To trade, tap Swap.':'Walk over one to pick it up. To trade, press X.')+' They wear out only when you hit bad guys. The last hit goes BOOM!'],['Pause',T?'Tap the button with two lines at the top. The game also pauses when you leave it.':'Press P or Escape. The game also pauses when you leave it.'],['Phoenix feather','Touch the glowing red feather to become Phoenix Kitty for 15 seconds. Nothing can hurt you, and you can fly!'],['Kings','Wait until the king sits down dizzy. Then hit him!'],
  ['Powers'],['1. Get one','Open chests and beat kings. The first power is in the shrine by the lake.'],['2. Pick one',T?'Tap Powers at the top and choose.':'Press E and choose.'],['3. Use it',T?'Tap the round white button above Jump.':'Press C.'],['Timer','The bar on the left shows the time left. When it ends, you can use the power again right away.'],
  ['Good to know'],['Yellow arrow','It shows where to go next.'],['Stone lamps','Touch one to save and fill your hearts.']];
  const o=$('hl');o.textContent='';for(const q of L){if(q.length===1){const e=document.createElement('h3');e.textContent=q[0];o.append(e)}else{const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span');b.textContent=q[0];p.textContent=q[1];d.append(b,p);o.append(d)}}
  $('hk').textContent=T?'Show keyboard':'Show touch'}
 function help(){if(!$('help').hidden){$('help').hidden=true;if(mode==='help'){mode='play';ui()}return}if(mode==='menu')mode='play';if(mode==='msg')return;hTouch=touch;helpText();if(mode==='play')mode='help';ui();$('help').hidden=false;$('help').scrollTop=0}
-for(const i of['bh','th','mh','hx'])$(i).onclick=help;$('hk').onclick=()=>{hTouch=!hTouch;helpText()};
+for(const i of['bh','th','mh','hx','zh'])$(i).onclick=help;$('hk').onclick=()=>{hTouch=!hTouch;helpText()};
 function start(n){audio();if(n){V=fresh();for(const m in MAPS){MAPS[m].coins.forEach(c=>c.length=2);MAPS[m].gates.forEach(q=>q.up=q.off=0)}save()}P=null;mode='play';const c=V.cp;enter(c[0],c[1],c[2]);if(mode==='play')P.hp=maxHp();icon();ui()}
 $('go').onclick=()=>start(!had);$('new').onclick=()=>{const b=$('new');if(b.dataset.s)start(true);else{b.dataset.s=1;b.textContent='Sure? Tap again'}};
 /* ---------- input ---------- */
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',KeyZ:'j',KeyX:'s',KeyJ:'s',KeyC:'p',KeyK:'p'};
 const press=k=>{K[k]=1;if(k in E)E[k]=.13};
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;audio();if(touch){touch=false;ui()}if(!e.repeat&&(e.code==='KeyH'||!$('help').hidden&&(e.code==='Escape'||e.code==='KeyE'))){help();return}if((e.code==='KeyE'||e.code==='Escape')&&!e.repeat){menu();return}const k=KM[e.code];if(!k)return;if(mode==='play'){e.preventDefault();if(!e.repeat){press(k)}}});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;audio();if(touch){touch=false;ui()}if(!e.repeat&&(e.code==='KeyH'||!$('help').hidden&&(e.code==='Escape'||e.code==='KeyE'))){help();return}if(!e.repeat&&$('help').hidden&&(e.code==='KeyP'||e.code==='Escape'&&mode!=='menu')){pause();return}if((e.code==='KeyE'||e.code==='Escape')&&!e.repeat){menu();return}const k=KM[e.code];if(!k)return;if(mode==='play'){e.preventDefault();if(!e.repeat){press(k)}}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 addEventListener('pointerdown',e=>{audio();if(e.pointerType==='touch'&&!touch){touch=true;ui()}},true);
@@ -492,11 +497,11 @@ function size(){const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,
 addEventListener('resize',size);size();
 /* ---------- loop ---------- */
 let last=0,acc=0,auto=true;
-function frame(n){requestAnimationFrame(frame);if(!auto)return;const d=Math.min(.1,(n-last)/1000||0);last=n;acc+=d;while(acc>=1/60){acc-=1/60;if(mode==='play')step(1/60);else t+=1/60}
+function frame(n){requestAnimationFrame(frame);if(!auto)return;const d=Math.min(.1,(n-last)/1000||0);last=n;acc+=d;while(acc>=1/60){acc-=1/60;if(mode==='play')step(1/60);else if(mode!=='pause')t+=1/60}
  if(mode==='title'){cam.x=3080+Math.sin(t*.12)*160;cam.y=2100-H*.6;clampCam()}draw();if(mode!=='title')hud()}
 const had=load();mapId='world';M=MAPS.world;enter('world',3450,2100);mode='title';if(had){$('go').textContent='Keep playing';$('new').hidden=false}
 $('kh').textContent=touch?'Move with your left thumb. Buttons are on the right.':'Move: arrow keys. Jump and glide: Space. Spin: X. Power: C. Map: E. Help: H.';ui();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(ac)ac.suspend()}else if(ac)ac.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play')pause();save();if(ac)ac.suspend()}else if(ac)ac.resume()});
 requestAnimationFrame(frame);
 window.G={K,E,press,step,draw:()=>{draw();if(mode!=='title')hud()},get P(){return P},get V(){return V},get boss(){return boss},get mode(){return mode},get map(){return mapId},MAPS,get foes(){return foes},get shots(){return shots},get mine(){return mine},get peds(){return peds},get clone(){return clone},get feath(){return feath},attack,get balls(){return balls},manual(){auto=false},enter,ok(){msgAt=0;$('mb').onclick()},start};
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
