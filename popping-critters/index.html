@@ -181,11 +181,11 @@ async function host(){leave();net.on=net.host=1;const id=run;screen='host';menu(
   p.on('open',()=>{if(net.peer!==p)return;net.code=code;net.st='';if(screen==='host')menu()});p.on('connection',c=>{if(net.peer===p)greet(c)});p.on('disconnected',()=>{if(net.peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},1500)});
   p.on('error',e=>{if(net.peer!==p)return;if(e.type==='unavailable-id'&&n<6){p.destroy();go(n+1)}else if(!net.code)netSay('I could not start the game. Check your Wi-Fi and try again.')})};go(0)}
 function greet(c){c.last=Date.now();c.on('data',d=>{c.last=Date.now();if(!d||typeof d!=='object')return;
-  if(d.hi){const nm=String(d.hi.name||'').slice(0,10)||'Friend',old=net.cs.find(x=>x!==c&&x.tok===d.hi.tok);if(old){old.gone=1;net.cs=net.cs.filter(x=>x!==old);try{old.close()}catch{}}
+  if(d.hi){let nm=String(d.hi.name||'').slice(0,10);const old=net.cs.find(x=>x!==c&&x.tok===d.hi.tok);if(old){old.gone=1;net.cs=net.cs.filter(x=>x!==old);try{old.close()}catch{}}
    c.tok=String(d.hi.tok);
    if(S&&screen==='game'){const i=S.pl.findIndex(p=>p.tok===c.tok);if(i<0){c.send({no:'That game already started. Wait for the next one.'});return}c.i=i;c.hi=1;S.pl[i].cpu=false;S.pl[i].remote=true;net.cs.push(c);c.send({v:view(i)});return}
    if(net.cs.length>=3){c.send({no:'That game is full.'});return}
-   c.kind=freeKind((+d.hi.kind||0)%8,lobby().map(l=>l.kind));c.name=lobby().some(l=>l.name===nm)?nm.slice(0,8)+' 2':nm;c.hi=1;net.cs.push(c);sfx.squeak();lobbyOut();return}
+   c.kind=freeKind((+d.hi.kind||0)%8,lobby().map(l=>l.kind));nm||=NAMES[c.kind];c.name=lobby().some(l=>l.name===nm)?nm.slice(0,8)+' 2':nm;c.hi=1;net.cs.push(c);sfx.squeak();lobbyOut();return}
   if(!S||c.i===undefined)return;
   if(d.ans&&c.wait){const w=c.wait;c.wait=null;w(d.ans);return}
   const p=S.pl[c.i];if(S.cur!==c.i||busy||S.win>=0||p.auto)return void c.send({v:view(c.i)});
@@ -198,7 +198,7 @@ setInterval(()=>{const now=Date.now();if(net.host)net.cs.slice().forEach(c=>{if(
 async function join(code,again=0){const id=++run;if(!again){leave();S=null}net.on=1;net.code=code;netSay(again?'Connecting again...':'Looking for the game...');try{await loadPeer()}catch{netSay('This needs internet. Check your Wi-Fi and try again.');return}
  if(net.peer)net.peer.destroy();const p=net.peer=new Peer();let ok=0;const bad=t=>{if(net.peer!==p||ok)return;again?lost(again):(netSay(t),leaveQuiet())},to=setTimeout(()=>bad('I could not find that game. Check the code.'),12000);
  p.on('error',e=>{clearTimeout(to);bad(e.type==='peer-unavailable'?'No game has that code. Check the letters.':'I could not connect. Check your Wi-Fi.')});
- p.on('open',()=>{const c=net.c=p.connect(PRE+code,{reliable:true});c.last=Date.now();c.on('open',()=>{ok=1;clearTimeout(to);net.tries=0;c.send({hi:{tok:TOK,name:myName(NAMES[set.kinds[0]]),kind:set.kinds[0]}})});c.on('data',d=>{c.last=Date.now();if(net.c===c)hear(d)});c.on('close',()=>{if(net.c===c)lost()})})}
+ p.on('open',()=>{const c=net.c=p.connect(PRE+code,{reliable:true});c.last=Date.now();c.on('open',()=>{ok=1;clearTimeout(to);net.tries=0;c.send({hi:{tok:TOK,name:myName(''),kind:set.kinds[0]}})});c.on('data',d=>{c.last=Date.now();if(net.c===c)hear(d)});c.on('close',()=>{if(net.c===c)lost()})})}
 function leaveQuiet(){const t=net.st;if(net.peer)net.peer.destroy();Object.assign(net,{on:0,peer:null,c:null});net.st=t}
 function lost(){if(!net.on||net.host)return;const code=net.code;net.c=null;net.tries=(net.tries||0)+1;if(net.tries>8){leave();S=null;ask('<h2>The game is not there anymore</h2><p>The person who started it may have closed it.</p><button class="big" data-v="1">OK</button>').then(home);return}busy=true;if(S){say('Lost the connection. Trying again...');draw()}else netSay('Trying again...');setTimeout(()=>{if(net.on&&!net.c)join(code,1)},2000)}
 let gid=0;
