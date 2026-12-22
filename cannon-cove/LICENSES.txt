@@ -23,3 +23,4 @@ THE SOFTWARE.
 
 rapier.js: Rapier by Dimforge, Apache License 2.0, https://github.com/dimforge/rapier
 Fonts: Rammetto One and Grandstander, SIL Open Font License 1.1
+Art: painted with Higgsfield for this game

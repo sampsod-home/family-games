@@ -1,6 +1,6 @@
 /* Cannon Cove physics: no drawing here, so the same rules run in the game and in the level tester. */
 export const G = 16, SPEED = 30, STEP = 1 / 60, GROUND = -2.75;
-export const MUZZLE = { x: 0, y: -0.95, z: 7.6 };
+export const MUZZLE = { x: 0, y: -0.6, z: 7.6 };
 /* d = density, f = friction, brk = how hard a knock breaks it (0 = never) */
 export const KIND = {
   p: { name: 'jar',    d: .8, f: .6,  brk: 4.5, shape: 'cyl', r: .4,  h: .96 },

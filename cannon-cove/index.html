@@ -18,7 +18,7 @@
 :root{color-scheme:light;--ink:#0b3346;--sail:#fff;--red:#e8442e;--redd:#a92715;--sun:#ffc931;--sea:#0d8fa6;--pale:#dff3f5;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}
-body{margin:0;position:fixed;inset:0;overflow:hidden;background:#4fb8d8;color:var(--ink);font:600 17px/1.4 Grandstander,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;position:fixed;inset:0;overflow:hidden;background:#4fb8d8 url(bg0p.webp?v=3) center/cover;color:var(--ink);font:600 17px/1.4 Grandstander,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 h1,h2,.big{font-family:"Rammetto One",Grandstander,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0}
@@ -64,6 +64,7 @@ svg{display:block}
 
 #title{align-content:space-between;justify-items:center;pointer-events:none}
 #title>*{pointer-events:auto}
+#title h1 img{display:block;width:min(520px,82vw,calc(31vh*1.5));height:auto;animation:drop .7s cubic-bezier(.2,1.5,.4,1)}@keyframes drop{from{transform:translateY(-40px) scale(.7);opacity:0}}
 #title h1{font-size:min(clamp(46px,13vw,104px),19vh);color:#fff;-webkit-text-stroke:clamp(12px,2.6vw,20px) var(--ink);paint-order:stroke fill;text-align:center;line-height:.98;margin-top:3vh}
 #title .row{margin-bottom:max(3vh,8px)}
 #title #play{font-size:27px;min-height:70px;padding:18px 46px 9px}
@@ -90,6 +91,32 @@ svg{display:block}
 .page h3{margin:6px 0 0;font:800 22px/1 Grandstander,sans-serif}
 @media(max-width:620px){#title h1{margin-top:66px}}
 @media(max-height:460px){#balls{font-size:20px;padding:4px 13px 1px 8px;gap:6px;bottom:6px}#balls i{width:22px;height:22px}#title h1{font-size:17vh;margin-top:0}}
+
+/* glossy painted look */
+.ic{display:inline-block;width:1.5em;height:1.5em;background:url(icons.webp?v=3) 0 0/400% 200%;flex:none;vertical-align:middle}
+button{background:linear-gradient(#ff8a5c,#f0492c 48%,#d92f16 52%,#ef5230);border:3px solid #fff3d2;border-radius:18px;box-shadow:0 5px 0 #8f1f0d,0 9px 14px #0005,inset 0 2px 0 #ffd0b8;text-shadow:0 2px 2px #7a1a0a}
+button.alt{background:linear-gradient(#4fd6e6,#17a3bd 48%,#0c86a0 52%,#1ba6bf);box-shadow:0 5px 0 #07566a,0 9px 14px #0005,inset 0 2px 0 #c8f8ff;text-shadow:0 2px 2px #064556}
+button:active{box-shadow:0 1px 0 #8f1f0d}button.alt:active{box-shadow:0 1px 0 #07566a}
+.chip,#balls,.home{background:linear-gradient(#1d5878,#0c3148);border:3px solid #ffd277;box-shadow:0 4px 0 #071f2e,0 8px 12px #0005,inset 0 2px 0 #5fa0c0}
+.chip{min-height:50px;padding:5px 14px 1px}.home{padding:10px 16px 4px}
+.boost button{width:68px;height:68px;border-radius:20px;background:radial-gradient(circle at 35% 25%,#fff,#ffe9b4 55%,#f0b95a);border:3px solid #fff8e4;box-shadow:0 5px 0 #a8691c,0 9px 12px #0005}
+.boost button.on{background:radial-gradient(circle at 35% 25%,#fff,#b9ff9e 55%,#4fc63a);box-shadow:0 5px 0 #2b7d1c,0 0 18px #c8ff9e}
+.boost button.lock{background:linear-gradient(#8fb0bf,#5d8292);box-shadow:0 5px 0 #3d5c69}.boost button.lock .ic{filter:grayscale(.8) brightness(.75)}
+.boost .ic{width:50px;height:50px}.boost b{border:2px solid #fff}
+#balls{padding:4px 20px 1px 12px}#balls.low{background:linear-gradient(#ff7a55,#cc2a12)}
+.card{background:linear-gradient(#fffdf4,#ffeec6);border:6px solid #d98f35;box-shadow:0 0 0 4px #7a4312,0 18px 40px #0007,inset 0 0 0 3px #ffe08f;animation:drop .4s cubic-bezier(.2,1.5,.4,1)}
+.stars .ic{width:84px;height:84px}.stars .ic:nth-child(2){width:108px;height:108px}.coinline .ic{width:36px;height:36px}
+.page{background:linear-gradient(#bdeaf2,#e9f8ee)}
+.isle{background-size:cover!important;background-position:center 30%!important;border:4px solid #fff3d2;box-shadow:0 6px 0 #0b334633}.isle h3{text-shadow:0 2px 0 #0b3346,0 0 10px #0b3346;font-size:24px}
+.grid button{background:linear-gradient(#fffef8,#ffe6b0);border:2px solid #fff;text-shadow:none;color:var(--ink);box-shadow:0 4px 0 #9a6a2a,0 6px 8px #0004}
+.grid button:disabled{background:#0b3346a6;border-color:#ffffff40;color:#ffffffb0}.grid button.now{background:linear-gradient(#ffe98f,#ffb31f)}
+.item{background:linear-gradient(#fffef8,#fff0cf);border:3px solid #eab765;box-shadow:0 5px 0 #c58c3f}.item .ic{width:78px;height:78px;border-radius:0;box-shadow:none}.item .ic{background-size:400% 200%}.item button .ic{width:24px;height:24px}.isle h3{margin:2px 0 16px}
+.item button:disabled{background:#d5cdb8;text-shadow:none;border-color:#fff8}
+.item .gun{width:58px;height:150px;border-radius:0;box-shadow:none;background:url(guns.webp?v=3) 0 0/400% 100%}
+#tip{background:linear-gradient(#fffdf4,#ffeec6);border:3px solid #d98f35;box-shadow:0 6px 14px #0005}
+@media(max-width:430px){.boost button{width:58px;height:58px;min-height:58px;border-radius:17px}.boost .ic{width:42px;height:42px}.stars .ic{width:70px;height:70px}.stars .ic:nth-child(2){width:92px;height:92px}}
+@media(max-width:620px){#title h1{margin-top:58px}}
+@media(max-height:460px){#title h1 img{width:min(330px,60vw)}}
 </style>
 </head>
 <body>
@@ -108,7 +135,7 @@ svg{display:block}
 <div class="scr" id="title">
   <a class="home" href="../">Game Center</a>
   <button id="snd" class="alt" aria-label="Sound"></button>
-  <h1>Cannon<br>Cove</h1>
+  <h1><img src="logo.webp?v=3" alt="Cannon Cove" width="897" height="600"></h1>
   <div class="row"><button id="play" disabled>Loading</button><button class="alt" id="toMap">Levels</button><button class="alt" id="toShop">Shop</button></div>
 </div>
 
@@ -120,7 +147,7 @@ svg{display:block}
 <div class="scr dim" id="end" hidden><div class="card"><h2 id="eh"></h2><div class="stars" id="es"></div><p id="ep"></p><div class="coinline" id="ec"></div><div class="row" id="eb"></div></div></div>
 <div class="scr dim" id="halt" hidden><div class="card"><h2>Paused</h2><div class="row"><button id="go">Keep playing</button><button class="alt" id="redo">Start over</button><button class="alt" data-go="map">Levels</button><button class="alt" id="snd2">Sound</button></div></div></div>
 
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=3"></script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>

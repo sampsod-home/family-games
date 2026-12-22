@@ -1,5 +1,5 @@
 /* Lets Cannon Cove open without internet. Tries the network first, so updates always show. */
-const NAME='cannon-cove-v2', FILES=['./','game.js?v=2','art.js?v=2','sim.js?v=2','levels.js?v=2','three.js','rapier.js','title.woff2','text.woff2','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const NAME='cannon-cove-v3', FILES=['./','game.js?v=3','art.js?v=3','sim.js?v=3','levels.js?v=3','three.js?v=3','rapier.js','title.woff2','text.woff2','manifest.json','icon-180.png','icon-192.png','icon-512.png','blocks.webp?v=3','mats.webp?v=3','guns.webp?v=3','carriage.webp?v=3','fx.webp?v=3','icons.webp?v=3','logo.webp?v=3','bg0w.webp?v=3','bg0p.webp?v=3','bg1w.webp?v=3','bg1p.webp?v=3','bg2w.webp?v=3','bg2p.webp?v=3','bg3w.webp?v=3','bg3p.webp?v=3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('cannon-cove-')&&n!==NAME).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(NAME).then(k=>k.put(e.request,c))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
