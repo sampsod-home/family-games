@@ -63,6 +63,7 @@ const near=(a,o,rc,hi)=>{const d=(o.x-a.x)*a.f;return d>-46&&d<rc+C[o.id].w*.7&&
 function press(a,n,z){const e=n&~a.pi,fw=a.f>0?R:L;let k='';if(e&S)k='S';else if(e&O)k=n&D?'D':n&fw?'F':'O';else if(e&K)k='K';else if(e&P)k='P';if(k){a.b=k;a.bt=18}else if(!z&&a.bt>0&&--a.bt===0)a.b='';a.pi=n}
 function tick(s,i,n){const a=s.F[i],o=s.F[1-i],c=C[a.id],g=!air(a);a.t++;if(a.inv>0)a.inv--;if(a.sT>0&&--a.sT===0&&a.s!=='atk')a.str='';if(a.cT>0&&--a.cT===0||(a.cc&&a.s==='idle'&&a.t>1))a.cc=0,a.jg=0;if(a.g<100&&a.s!=='block')a.g=Math.min(100,a.g+.35);
  const free=a.s==='idle'||a.s==='crouch',go=s.ph==='fight';
+ if(a.s==='held'&&(a.t>80||!(o.s==='atk'&&o.k==='S'&&o.con===1))){set(a,a.hp>0?'hurt':'fall');a.stun=16;a.vx=0}
  if(a.s==='win'||a.s==='ko'||a.s==='held')return;
  if(!go&&s.ph!=='ko'){a.b='';if(free)set(a,'idle');return}
  if(!go)n=0;
@@ -86,7 +87,7 @@ function tick(s,i,n){const a=s.F[i],o=s.F[1-i],c=C[a.id],g=!air(a);a.t++;if(a.in
  a.x+=a.vx}
 function attack(s,a,o,i,g){const m=move(a.id,a.k),t=a.t,mid=pre(a.id,a.str)&&a.fin<0,kd=m.kind||'hit',hx=a.x+a.f*Math.min(m.rc,Math.abs(o.x-a.x)-10),hy=FLOOR+Math.min(a.y,o.y)-(a.k==='K'?150:175);
  const con=r=>{if(r){a.con=r;a.sT=34}},E=m.s+m.a+m.r;
- if(a.con&&a.b&&a.b!=='S'){const ns=a.str+a.b,nm=/^[PK]$/.test(a.k);if(pre(a.id,ns)||(nm&&(/^[OFD]$/.test(a.b)||ns.length<4))){if(kd!=='rush'||t>m.s+2){a.sT=34;start(s,a,a.b);return}}}
+ if(a.con&&kd!=='super'&&a.b&&a.b!=='S'){const ns=a.str+a.b,nm=/^[PK]$/.test(a.k);if(pre(a.id,ns)||(nm&&(/^[OFD]$/.test(a.b)||ns.length<4))){if(kd!=='rush'||t>m.s+2){a.sT=34;start(s,a,a.b);return}}}
  if(a.con&&a.b==='S'&&a.m>=1000&&/^[PKOF]$/.test(a.k)){start(s,a,'S');return}
  const act=t>=m.s&&t<m.s+m.a;
  if(kd==='hit'){a.vx=t<m.s?a.f*3:0;if(act&&!a.con&&near(a,o,m.rc-8,m.hi))con(strike(s,a,o,m,{dm:m.dm,st:mid?33:m.st,kb:mid?4:m.kb,fin:a.fin,up:a.fin>=0?-9:0,big:a.fin>=0||a.str.length>2,x:hx,y:hy}))}
@@ -99,7 +100,7 @@ function attack(s,a,o,i,g){const m=move(a.id,a.k),t=a.t,mid=pre(a.id,a.str)&&a.f
  else if(kd==='turn'){a.vx=0;if(t===m.s)say('rise',{i});if((a.str.length>1)&&t===m.s+3&&!a.con&&near(a,o,m.rc,m.hi))con(strike(s,a,o,m,{dm:m.dm,up:-12,kb:8,fin:a.fin,big:1,sp:1,x:hx,y:hy}))}
  else if(kd==='pull'){a.vx=0;if(t===m.s)say('pull',{i});if(act&&!a.con&&near(a,o,m.rc,m.hi)){const r=strike(s,a,o,m,{dm:m.dm,st:36,kb:0,fin:a.fin,sp:1,x:o.x,y:FLOOR-150});if(r){con(r);if(r===1)o.vx=(a.x-o.x+a.f*110)*.14}}}
  else if(kd==='super'){const d=Math.abs(o.x-a.x);if(t<m.s){a.vx=d>150?a.f*19:0}else a.vx=0;
-  if(t===m.s&&!a.con){if(near(a,o,m.rc,m.hi)&&canHit(o)){if(o.s==='block'&&!air(o)){strike(s,a,o,m,{dm:320,kb:14,sp:1,x:hx,y:hy});a.con=2}else{a.con=1;set(o,'held');o.y=Math.min(0,o.y);o.vx=o.vy=0;o.f=a.x>o.x?1:-1;say('lock',{i})}}}
+  if(t===m.s&&!a.con){if(near(a,o,m.rc,m.hi)&&canHit(o)){if(o.s==='block'&&!air(o)){strike(s,a,o,m,{dm:320,kb:14,sp:1,x:hx,y:hy});a.con=2}else{a.con=1;a.inv=70;s.Z=[];set(o,'held');o.y=Math.min(0,o.y);o.vx=o.vy=0;o.f=a.x>o.x?1:-1;say('lock',{i})}}}
   if(a.con===1&&t>m.s&&t<m.s+56&&(t-m.s)%7===0){const e=22+C[a.id].pw*1.4;o.hp=Math.max(1,o.hp-Math.round(e));o.cc++;o.cT=70;s.hold=3;say('hit',{i,x:o.x+(rnd(s)-.5)*90,y:FLOOR-110-rnd(s)*160,big:0,d:Math.round(e),c:o.cc,sp:1,su:1})}
   if(a.con===1&&t===m.s+58&&o.s==='held'){set(o,'hurt');o.cc=Math.min(o.cc,4);hurt(s,a,o,m,{dm:(110+C[a.id].pw*6)/.6,up:-16,kb:12,big:1,sp:1,x:o.x,y:FLOOR-180});s.hold=16;say('boom',{i,x:o.x})}}
  if(a.t>=E&&(!air(a))){if(a.s==='atk'){set(a,'idle');a.wd=0;a.vx=0;a.k=''}}}
