@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build Bay</title>
+<meta name="theme-color" content="#17120d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Build Bay">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17120d;--panel:#241c15;--line:#44362a;--ink:#fff8ee;--soft:#d2c3b0;--teal:#1fc7b6;--sun:#ffcf24;--red:#ff5a45;--pad:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Barlow,"Avenir Next","Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Avenir Next Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:600 17px/1.15 Barlow,"Avenir Next",sans-serif;min-height:46px;padding:9px 16px;border:1px solid var(--line);border-radius:10px;background:#33281e;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--teal);border-color:var(--teal);color:#04201d;font-weight:700}
+button.stop{background:var(--red);border-color:var(--red);color:#260500;font-weight:700}
+button.on{background:var(--sun);border-color:var(--sun);color:#241b00}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:var(--teal)}
+[hidden]{display:none!important}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal);touch-action:none}
+.lv{display:inline-flex;gap:4px;align-items:center;font-weight:600;white-space:nowrap}
+.lv i{width:13px;height:13px;border-radius:50%;background:#0006;border:2px solid #fff8}
+.lv i.f{background:var(--sun);border-color:var(--sun)}
+.lv b{margin-left:5px;font-weight:600}
+/* home */
+#home,#pack{min-height:100%;padding-bottom:max(40px,env(safe-area-inset-bottom))}
+.hero{position:relative;min-height:min(52vh,460px);display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:calc(16px + env(safe-area-inset-top)) var(--pad) 26px;background:linear-gradient(90deg,#17120dee,#17120d55 55%,#17120d00),linear-gradient(0deg,#17120d,#17120d00 45%),url(hero.webp) 72% 40%/cover}
+.hero h1{font-size:clamp(52px,9vw,88px)}
+.hero p{max-width:34ch;font-size:19px;text-shadow:0 1px 6px #000}
+.top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;gap:10px}
+.top a,.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#17120dcc;border:1px solid #fff4;color:var(--ink);text-decoration:none;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.pk{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.pk .ph{aspect-ratio:16/10;background-size:cover;background-position:center;width:100%}
+.pk .tx{padding:14px 16px 16px;display:grid;gap:8px;width:100%}
+.pk h2{font-size:29px}
+.pk p{font-weight:500;color:var(--soft);line-height:1.4}
+.pk .bar{height:7px;border-radius:9px;background:#0007;overflow:hidden}.pk .bar i{display:block;height:100%;background:var(--teal)}
+.pk small{font-size:15px;color:var(--soft)}
+/* pack */
+.phead{min-height:min(38vh,330px);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:calc(74px + env(safe-area-inset-top)) var(--pad) 20px;position:relative;background-size:cover;background-position:center 40%}
+.phead h1{font-size:clamp(40px,7vw,64px)}
+.kits{display:grid;gap:10px;margin-top:14px}
+.kt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;text-align:left;padding:14px 16px;background:var(--panel);border-radius:14px}
+.kt h3{font-size:25px}.kt p{color:var(--soft);grid-column:1/-1;font-weight:500;line-height:1.4}
+.kt .meta{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.stars{display:inline-flex;gap:3px}.stars svg{width:22px;height:22px}
+/* bench */
+#bench{height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) 348px;grid-template-areas:"bar bar" "stage side" "tray side" "acts side";background:#17120d}
+#bar{grid-area:bar;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) var(--pad) 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+#bar h2{font-size:26px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{grid-area:stage;position:relative;background:url(bench.webp) center/cover;overflow:hidden}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#say{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#100c08ee;border:1px solid #fff3;border-radius:10px;padding:8px 14px;font-weight:600;max-width:92%;text-align:center;pointer-events:none;line-height:1.3}
+#tray{grid-area:tray;display:flex;gap:8px;overflow-x:auto;padding:10px var(--pad);background:#2c2219;border-top:1px solid var(--line);touch-action:pan-x}
+.it{position:relative;flex:0 0 104px;padding:6px 4px 7px;display:grid;justify-items:center;align-content:end;gap:3px;font-size:14px;text-align:center;touch-action:pan-x;border-radius:12px;background:#3a2e23}
+.it svg{width:78px;height:50px;pointer-events:none;overflow:visible}
+.it em{position:absolute;top:4px;right:6px;font:700 15px Barlow,sans-serif;color:var(--sun)}
+.it u{position:absolute;top:4px;left:6px;text-decoration:none;background:var(--teal);color:#04201d;border-radius:6px;padding:0 6px;font-weight:700;font-size:13px}
+.slot{flex:1 0 210px;display:grid;gap:6px;align-content:start}
+.slot h3{font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.slot h3 button,.ask{min-height:32px;padding:3px 10px;font-size:14px}
+.slot div{display:flex;flex-wrap:wrap;gap:6px}.slot div button{flex:1 1 46%;padding:6px;font-size:15px}
+#acts{grid-area:acts;display:flex;gap:8px;padding:8px var(--pad) max(10px,env(safe-area-inset-bottom));background:#2c2219;overflow-x:auto}
+#acts button{flex:none}#acts .go,#acts .stop{min-width:132px;font-size:19px}
+#side{grid-area:side;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right)) 24px 16px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
+#side h3{font-size:22px;margin-bottom:6px}
+.goal{display:grid;grid-template-columns:24px 1fr;gap:9px;padding:4px 0;line-height:1.35}
+.goal svg{width:24px;height:24px}.goal.ok{color:var(--teal);font-weight:600}
+.card{background:#fff8ee;color:#221a12;border-radius:14px;padding:14px;display:grid;gap:8px;line-height:1.42}
+.card h3{color:#221a12;margin:0!important}
+.card .pic{display:flex;gap:12px;align-items:center}.card .pic svg{flex:0 0 92px;height:62px;overflow:visible}
+.card .sym{background:#e9dcc8;border-radius:8px;padding:6px 10px;display:flex;align-items:center;gap:10px;font-size:15px}.card .sym svg{width:84px;height:36px;overflow:visible}
+.why{border-top:1px solid #d9c8b0;padding-top:8px}
+.think button{width:100%;text-align:left;margin-top:7px}
+.ctl{display:grid;gap:2px}.ctl label{font-weight:600}
+.warn{color:#ffb4a8;font-weight:600}
+#arena{width:100%;border-radius:12px;display:block;background:#efe9dd;touch-action:none}
+dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);padding:22px;max-width:min(94vw,560px);width:100%;max-height:90dvh;overflow:auto;border:1px solid var(--line)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:32px;margin-bottom:10px}dialog p+p{margin-top:10px}
+dialog.wide{max-width:min(96vw,900px)}
+dialog .row{margin-top:18px}
+dialog .choice{display:grid;gap:3px;width:100%;text-align:left;margin-top:8px}.choice small{font:500 15px/1.35 Barlow,sans-serif}
+.plan{background:#fffdf7;border-radius:12px;width:100%;max-height:62dvh;display:block}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+@media (max-width:860px),(orientation:portrait){
+ #bench{height:auto;min-height:100dvh;grid-template:auto auto auto auto 1fr/minmax(0,1fr);grid-template-areas:"bar" "stage" "tray" "acts" "side"}
+ #stage{aspect-ratio:10.4/7.4;max-height:62dvh;width:100%}
+ #bar{position:sticky;top:0;z-index:5}#side{border-left:0;overflow:visible}
+}
+@media (max-width:520px){#bar h2{font-size:21px}#bar button{padding:8px 10px;font-size:15px}.it{flex-basis:86px}.it svg{width:66px;height:42px}#acts .go,#acts .stop{min-width:120px}}
+@media (max-height:500px) and (orientation:landscape){#tray{padding-block:5px}.it svg{height:28px}#acts{padding-block:4px}#bench{grid-template-columns:minmax(0,1fr) 290px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+ <header class="hero"><div class="top"><a href="../">Game Center</a><button id="mute">Sound on</button></div>
+  <h1>Build Bay</h1><p>Real parts. Real science. Pick a pack, build it, and make it work.</p>
+  <div class="row"><button class="go" id="cont">Start</button><button id="setx">Explanations</button><button id="book">Parts book</button></div></header>
+ <div class="wrap"><h2 style="font-size:34px;margin-top:22px">Choose your pack</h2><div class="packs" id="packs"></div></div>
+</main>
+<main id="pack" hidden></main>
+<main id="bench" hidden>
+ <div id="bar"><button id="bk">Back</button><h2 id="ttl"></h2><button id="ex2">Explain</button></div>
+ <div id="stage"></div><div id="tray"></div><div id="acts"></div><aside id="side"></aside>
+</main>
+<dialog id="dlg"></dialog>
+<noscript>Build Bay needs JavaScript.</noscript>
+<script src="engine.js?v=1"></script>
+<script src="kits.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
