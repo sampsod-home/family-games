@@ -845,6 +845,10 @@ function music(){
 const S={mode:'menu',ph:'',pt:0,paused:false,score:0,level:1,k:1,wv:0,E:1,lives:3,mis:3,mt:'H',las:0,t:0,sv:58,white:0,kills:0,from:0}, P0=window.P0={x:300,y:600,b:0,safe:0,cd:0,gun:1,wing:0,shield:0,dead:0,roll:0,big:1,gt:'T',wcd:0,laser:0,lt:0,lmax:5,sr:0}, keys={};
 const DIFF=[{lives:6,bv:.72,cd:1.5,hp:.65},{lives:4,bv:1,cd:1,hp:1},{lives:3,bv:1.18,cd:.75,hp:1.3}];
 let foes=[],shots=[],rock=[],holes=[],bad=[],fx=[],gifts=[],beams=[],haz=[],boss=null,next=0,diveT=3,formT=3,shake=0,msgT=0,drag=null,dropN=0,best=+load('best')||0,D=DIFF[1];
+/* the score is kept level by level: the best points of every level you beat, saved right away. lvs[0] is the best score from before this was added */
+let lvs=null;try{lvs=JSON.parse(load('lvs'))}catch(e){}
+if(!lvs||typeof lvs!=='object'){lvs=best?{0:best}:{};save('lvs',JSON.stringify(lvs))}
+const total=but=>Object.entries(lvs).reduce((a,[k,v])=>+k===but?a:a+(+v||0),0);
 let open=clamp(+load('open')||1,1,HOME),pick=open,dn=load('diff')===null?1:clamp(+load('diff'),0,2),touch=matchMedia('(pointer:coarse)').matches;
 const TYPE={drone:{hp:1,pt:50,r:15},jet:{hp:1,pt:100,r:16},strike:{hp:2,pt:150,r:18},ace:{hp:3,pt:300,r:20},heli:{hp:6,pt:400,r:20},seek:{hp:1,pt:30,r:9,mini:1},wasp:{hp:1,pt:40,r:13,mini:1},meteor:{hp:7,pt:120,r:22,mini:1}};
 $('auto').checked=load('auto')===null?touch:load('auto')==='1';$('auto').onchange=e=>save('auto',e.target.checked?1:0);
@@ -862,7 +866,7 @@ function ui(){
   $('pick').replaceChildren(...Array.from({length:top},(_,i)=>{const n=i+1,b=document.createElement('button');b.textContent=n;b.disabled=n>open;b.setAttribute('aria-pressed',n===pick);b.setAttribute('aria-label',`Level ${n}, ${place(n)}`);b.onclick=()=>{pick=n;scene(n);const x=$('pick').scrollLeft;ui();$('pick').scrollLeft=x};return b}));
   {const e=$('pick').children[pick-1];if(e)$('pick').scrollLeft=e.offsetLeft-$('pick').clientWidth/2+e.offsetWidth/2}
   $('roll').hidden=load('won')!=='1';
-  $('place').textContent=`${place(pick)}. ${pick>=HOME?'The grand finale.':world(pick)+'.'}`+(best?` Best score: ${best.toLocaleString()}.`:'')+(xpL>1?` Pilot level ${xpL}.`:'');
+  $('place').textContent=`${place(pick)}. ${pick>=HOME?'The grand finale.':world(pick)+'.'}`+(total()?` Your score: ${total().toLocaleString()}.`:'')+(lvs[pick]?` Your best on this level: ${lvs[pick].toLocaleString()}.`:'')+(best>total()?` Best score: ${best.toLocaleString()}.`:'')+(xpL>1?` Pilot level ${xpL}.`:'');
   $('wipe').hidden=open<2&&xpL<2&&!stars;$('sure').hidden=true;
   $('how').hidden=touch&&!0;if(touch){$('how').hidden=false;$('how').textContent='Drag your finger anywhere to fly. Your guns shoot by themselves. Tap the round buttons for missiles, the laser and abilities.'}
 }
@@ -908,15 +912,17 @@ function gallery(i,set=gset){
 function leaveGallery(){if(showOnly)return;usePlane(pi);gfoe=null;bad=[];Object.assign(P0,{gt:'T',gun:1,shield:0,wing:0});shots=[];S.mode='menu';if(location.hash==='#planes')location.hash='menu';show()}
 function phase(p){S.ph=p;S.pt=0}
 function level(n){
-  S.level=n;S.k=1+5.6*Math.pow(Math.min(98,n-1)/98,.6);S.wv=0;S.from=S.score;S.kills=S.lost=0;scene(n);foes=[];bad=[];shots=[];rock=[];holes=[];gifts=[];beams=[];haz=[];gems=[];boss=null;next=0;S.white=1;S.sv=58;
+  S.level=n;S.k=1+5.6*Math.pow(Math.min(98,n-1)/98,.6);S.wv=0;S.from=S.score=total(n);S.kills=S.lost=0;scene(n);foes=[];bad=[];shots=[];rock=[];holes=[];gifts=[];beams=[];haz=[];gems=[];boss=null;next=0;S.white=1;S.sv=58;
   Object.assign(P0,{x:W/2,y:H+70,b:0,safe:3,dead:0,roll:0,big:1,wing:0,laser:0});S.gave=S.gaveA=0;S.slow=S.mag=0;S.decoy=null;if(PLN.g&&P0.gt==='T'){P0.gt=PLN.g;P0.gun=Math.max(2,P0.gun)}P0.sr=0;P0.shield=Math.max(P0.shield,(PLN.sh||0)+Math.min(3,up(2))+Math.floor(Math.max(0,up(2)-3)/3));S.mis=Math.min(12,S.mis+(PLN.ms||0));S.las0=S.las;phase('intro');say('Level '+n,n%10===1&&n<LAST?world(n):place(n),2.4);show();
   if(n>=HOME){$('fire').hidden=$('zap').hidden=$('abil').hidden=$('pz').hidden=true;floor=[{s:carrier,x:W/2,y:-330,k:1.9}];S.sv=150;P0.y=H+80;P0.shield=0;phase('win');say('Level 100','Welcome home, ace!',4)}
 }
 function begin(n=pick){wakeUp();D=DIFF[dn];Object.assign(S,{mode:'play',paused:false,score:0,lives:D.lives,mis:3,mt:'H',las:0,ab:'',abn:0});P0.gt='T';P0.gun=n>6?3:n>2?2:1;P0.shield=0;fx=[];level(n)}
 function retry(){wakeUp();S.score=S.from;S.las=S.las0||0;S.mode='play';S.lives=D.lives;S.mis=Math.max(3,S.mis);P0.gun=S.level>6?3:S.level>2?2:1;P0.shield=1;fx=[];level(S.level)}
-function squad(){
-  S.wv++;S.E=(S.k-1)*3+S.wv;const n=Math.floor(S.E),z0=S.level+S.wv;if(S.wv>1)say('Wave '+S.wv);
-  const heli=S.level>1&&S.wv%2===0?Math.min(3,1+Math.floor((S.level-2)/3)):0, rows=[['ace',2+Math.min(2,Math.floor(n/3))],['strike',n<3?4:6],['jet',n<2?6:8],['drone',8]];if(n>7&&!heli)rows.splice(2,0,['jet',8]);
+/* every wave comes in groups, one after another: two on levels 1 to 4, three after that */
+const groups=l=>l<5?2:3;
+function squad(more){
+  if(more)S.gr++;else{S.wv++;S.gr=1}S.E=(S.k-1)*3+S.wv;const last=S.gr>=groups(S.level),n=Math.floor(S.E),z0=S.level+S.wv+(S.gr-1)*3;if(S.wv>1&&!more)say('Wave '+S.wv);
+  const heli=last&&S.level>1&&(S.wv%2===0||S.level>10)?Math.min(3,1+Math.floor((S.level-2)/3)):0, rows=[['ace',2+Math.min(2,Math.floor(n/3))],['strike',n<3?4:6],['jet',n<2?6:8],['drone',8]];if(n>7&&!heli)rows.splice(2,0,['jet',8]);
   const gap=Math.min(48,(PW-70)/8);let d=.3;
   rows.forEach(([k,c],r)=>{for(let i=0;i<c;i++){
     const s=(r+z0)%2?1:-1,K3=(r+z0)%4,m=W/2,a=PW/2,z=i%2?1:-1;
@@ -925,7 +931,7 @@ function squad(){
   for(let i=0;i<heli;i++)foes.push({k:'heli',m:role('heli'),...TYPE.heli,r:S.level>1?28:20,x:W/2,y:-60,a:Math.PI,st:'hover',t:-3-i,ph:i*2.1,fc:1.5+i*.5,hit:0});
   /* from level 11 on, squads line up in different shapes */
   if(S.level>10){const y=z0%4;for(const e of foes)if(e.sx!==undefined){if(y===1)e.sy+=Math.abs(e.sx)*.2-14;if(y===2)e.sy+=Math.sin(e.sx*.035)*20;if(y===3)e.sx+=e.sx<0?-26:26}}
-  diveT=5.4;formT=6;
+  if(more)snd('gr',520,780,.22,'triangle',.08);diveT=more?3.6:5.4;formT=more?4:6;
 }
 function spawnBoss(){
   const n=S.level,b=bossFor(n),big=(n<11?235+25*(n-1):(190+19*(n-1))*1.55)*D.hp;S.E=(S.k-1)*3+3;
@@ -940,11 +946,11 @@ function show(){
 }
 function pause(on){if(S.mode!=='play'||S.ph==='win')return;keepXp();S.paused=on;drag=null;for(const k in keys)keys[k]=false;show()}
 const record=()=>{keepXp();const top=S.score>best;if(top){best=S.score;save('best',best)}return top};
-function end(){const top=record();S.mode='over';show();$('ot').textContent=top?'New best!':'Game over';$('os').textContent=`You scored ${S.score.toLocaleString()} and got to level ${S.level}, ${place(S.level)}. You can try this level again.`+(S.ph==='boss'?` Tip: the ${bossFor(S.level).n} does the same things in the same order. Hit it hard when stars spin around it!`:'');$('again').textContent='Try this level again'}
+function end(){const top=record();S.mode='over';show();$('ot').textContent=top?'New best!':'Game over';$('os').textContent=`You scored ${S.score.toLocaleString()} and got to level ${S.level}, ${place(S.level)}. The points from the levels you beat are saved. You can try this level again.`+(S.ph==='boss'?` Tip: the ${bossFor(S.level).n} does the same things in the same order. Hit it hard when stars spin around it!`:'');$('again').textContent='Try this level again'}
 function clear(){
-  const n=S.level,b=1000*n+S.lives*200,got=n+1>open?PLANES.find(p=>p.at===n):null,nm=bossFor(n).n;S.score+=b;if(n+1>open){open=n+1;save('open',open)}pick=n+1;record();save('tot',tot);if(S.lives<DIFF[0].lives)S.lives++;S.mis=Math.min(12,S.mis+2);
+  const n=S.level,b=1000*n+S.lives*200,got=n+1>open?PLANES.find(p=>p.at===n):null,nm=bossFor(n).n;S.score+=b;const pts=S.score-S.from,old=+lvs[n]||0;if(pts>old){lvs[n]=pts;save('lvs',JSON.stringify(lvs))}S.score=total();if(n+1>open){open=n+1;save('open',open)}pick=n+1;record();save('tot',tot);if(S.lives<DIFF[0].lives)S.lives++;S.mis=Math.min(12,S.mis+2);
   S.mode='clear';const won=S.lost?S.lost>1?1:2:3;addStars(won);scene(n+1);S.sv=58;Object.assign(P0,{x:W/2,y:H*.3,b:0,roll:0,big:1.7,safe:0});show();
-  $('ot').textContent=n%10===0?`World ${n/10} clear!`:`Level ${n} clear!`;$('os').textContent=`You beat the ${nm} and shot down ${S.kills} planes. Bonus: ${b.toLocaleString()} points, 1 extra jet and 2 missiles. `+(n===LAST?'You did it! Level 100 is waiting for you.':`Next stop: ${place(n+1)}${n%10===0?', in '+world(n+1):''}.`);
+  $('ot').textContent=n%10===0?`World ${n/10} clear!`:`Level ${n} clear!`;$('os').textContent=`You beat the ${nm} and shot down ${S.kills} planes. Bonus: 1 extra jet and 2 missiles. This level: ${pts.toLocaleString()} points${old&&pts<=old?`, your best is ${old.toLocaleString()}`:old?', a new best':''}. Your score: ${S.score.toLocaleString()}. It is saved. `+(n===LAST?'You did it! Level 100 is waiting for you.':`Next stop: ${place(n+1)}${n%10===0?', in '+world(n+1):''}.`);
   $('again').textContent=n===LAST?'Go to level 100':'Planes and upgrades';
   $('ew').replaceChildren(...[0,1,2].map(i=>{const e=document.createElement('span');e.textContent='★';e.className=i<won?'on':'';e.style.animationDelay=i*.28+'s';if(i<won)setTimeout(()=>snd('st'+i,[660,880,1175][i],[880,1175,1568][i],.22,'triangle',.13),150+i*280);return e}));
   $('ew').setAttribute('aria-label',`${won} of 3 stars`);$('et').textContent=(won===3?'Perfect! You never got shot down.':won===2?'Great! Do not get shot down and you win 3.':'You made it! Get shot down less to win more.')+` You have ${stars} star${stars===1?'':'s'} to use.`;$('prize').hidden=!got;if(got)$('prize').replaceChildren(pic(got.sp),Object.assign(document.createElement('p'),{textContent:`New plane: ${got.n}! ${got.t}`}))}
@@ -987,10 +993,10 @@ const pilot2=(x,y)=>{X.save();X.translate(x,y);X.rotate(Math.PI/2);X.scale(.9,.9
 const guide=on=>{$('guide').hidden=!on;$('start').hidden=on;if(on){$('list').replaceChildren(...[['The giant laser','',['las']],['Guns','Pick one up and it replaces your gun. Get the same one again to make it stronger.',GKEYS.map(k=>'g'+k)],['Missiles','Pick one up and it changes your missiles. You also get 2 more.',MKEYS],['XP gems','Planes drop these. Fill the bar on the left to get a prize and a star.',GEMS],['Abilities','Pick one up and use it when you need it. A new kind replaces the old one.',AKEYS],['Helpers','',['shield','wing']]].flatMap(([t,d,ks])=>{const h3=document.createElement('h3'),p=document.createElement('p');h3.textContent=t;p.textContent=d;return[h3,...(d?[p]:[]),...ks.map(k=>{const e=document.createElement('div'),x=document.createElement('p'),b=document.createElement('b');const gm=k.s;b.textContent=gm?k.n:info(k)[0];x.append(b,document.createElement('br'),gm?`${k.v} XP. ${['Drops the most.','Not too rare.','Rare.','Very rare!'][GEMS.indexOf(k)]}`:info(k)[1]);e.append(pic(gm||BADGE[k]),x);return e})]}));$('guide').scrollTop=0;$('gb').focus({preventScroll:true})}};
 /* start over: asks two times before it erases anything */
 let ask=0;
-const sure=k=>{ask=k;$('sure').hidden=!k;$('start').hidden=!!k;if(!k){ui();return}$('st').textContent=k===1?'Start over?':'Are you really sure?';$('sp').textContent=k===1?`This takes you back to level 1. You lose your ${PLANES.filter((_,i)=>has(i)).length} planes, your upgrades, your stars and your pilot level. Your best score stays.`:'This is the last question. After this, nobody can bring your planes and stars back.';$('sy').textContent=k===1?'Yes, start over':'Erase it all';$('sn').focus({preventScroll:true})};
+const sure=k=>{ask=k;$('sure').hidden=!k;$('start').hidden=!!k;if(!k){ui();return}$('st').textContent=k===1?'Start over?':'Are you really sure?';$('sp').textContent=k===1?`This takes you back to level 1. You lose your ${PLANES.filter((_,i)=>has(i)).length} planes, your upgrades, your stars, your pilot level and your score. Your best score stays.`:'This is the last question. After this, nobody can bring your planes and stars back.';$('sy').textContent=k===1?'Yes, start over':'Erase it all';$('sn').focus({preventScroll:true})};
 $('wipe').onclick=()=>sure(1);$('sn').onclick=()=>sure(0);
 $('sy').onclick=()=>{if(ask===1){$('sy').disabled=true;sure(2);setTimeout(()=>$('sy').disabled=false,900);return}if(ask!==2)return;
-  open=pick=1;xpL=1;xp=0;stars=0;ups={};tot=0;save('open',1);save('stars',0);save('ups','{}');save('tot',0);keepXp();usePlane(0);try{localStorage.removeItem('wb-won')}catch(e){}scene(1);sure(0);say('A new start!','Good luck, pilot',1.8)};
+  open=pick=1;xpL=1;xp=0;stars=0;ups={};tot=0;lvs={};save('lvs','{}');save('open',1);save('stars',0);save('ups','{}');save('tot',0);keepXp();usePlane(0);try{localStorage.removeItem('wb-won')}catch(e){}scene(1);sure(0);say('A new start!','Good luck, pilot',1.8)};
 $('badges').onclick=()=>guide(true);$('see').onclick=()=>{gset='mine';if(location.hash==='#planes')gallery(pi);else location.hash='planes'};
 $('gprev').onclick=()=>gallery(gi-1);$('gnext').onclick=()=>gallery(gi+1);$('gb2').onclick=leaveGallery;$('tm').onclick=()=>gset!=='mine'&&gallery(pi,'mine');$('te').onclick=()=>gset!=='foes'&&gallery(0,'foes');
 $('gu').onclick=()=>{pi=gi;save('plane',gi);gallery(gi)};
@@ -1004,13 +1010,16 @@ $('again').onclick=()=>{if(S.paused){wakeUp();pause(false)}else if(S.mode==='cle
 $('menu').onclick=()=>{if(S.mode!=='menu')record();S.mode='menu';S.paused=false;S.white=0;S.sv=58;Object.assign(P0,{shield:0,wing:0,laser:0,dead:0,roll:0,big:1,safe:0});msgT=.01;foes=[];bad=[];boss=null;shots=[];rock=[];holes=[];gifts=[];beams=[];haz=[];gems=[];keepXp();scene(pick);show()};
 $('pz').onclick=()=>pause(true);
 $('nf').onsubmit=e=>{e.preventDefault();who=$('nm').value.trim().slice(0,10);save('who',who);$('nm').blur();wakeUp();credits()};
-$('roll').onclick=()=>{wakeUp();S.score=best;credits()};$('skip').onclick=()=>won();
+$('roll').onclick=()=>{wakeUp();S.score=Math.max(best,total());credits()};$('skip').onclick=()=>won();
 cv.addEventListener('pointerdown',()=>{if(S.mode==='credits'){if(CR.end>1.5)won();else CR.fast=true}});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>CR&&(CR.fast=false));
 addEventListener('keydown',e=>{if(S.mode!=='credits')return;if(e.code==='Escape'||CR.end>1.5&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();won()}else if(e.code==='Space'){keys.f=true;e.preventDefault()}});
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'f'};
 addEventListener('keydown',e=>{if(S.mode!=='play'||e.metaKey||e.ctrlKey)return;if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat)return pause(!S.paused);if(S.paused)return;if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault()}if((e.code==='KeyX'||e.code==='KeyM')&&!e.repeat)salvo();if((e.code==='KeyZ'||e.code==='KeyL')&&!e.repeat)zap();if(e.code==='KeyC'&&!e.repeat)ability()});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false});
-addEventListener('blur',()=>pause(true));document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);ac&&ac.suspend()}else ac&&ac.resume()});
+addEventListener('blur',()=>pause(true));addEventListener('pagehide',()=>{keepXp();save('tot',tot)});
+/* ask the browser not to clear the saved game */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);ac&&ac.suspend()}else ac&&ac.resume()});
 for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.panel'))e.preventDefault()},{passive:false});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;if(load('auto')===null)$('auto').checked=true;show()}},true);
@@ -1050,7 +1059,7 @@ function salvo(){
   for(let i=0;i<n;i++)rock.push({k,x:P0.x+(i-m)*('BIDV'.includes(k)?34:k==='C'?30:7),y:P0.y-(n<3?20:0),a:(i-m)*{H:.32,Z:.2,B:.1,C:.12,I:.1,D:.1,V:.1}[k],v:k==='B'?90:140,t:0,w:R(TAU)});
   snd('m',k==='B'?120:180,k==='B'?300:700,.4,'sawtooth',.1)}
 /* the giant laser: shooting down enemies fills its bar (S.las goes from 0 to 1). A full bar burns for 3 seconds and follows the jet */
-const LASER=3, LW=27, FULLBAR=60; /* points to fill the bar: 1 for each enemy, 2 for leaders and floating ones */
+const LASER=3, LW=27, FULLBAR=90; /* points to fill the bar: 1 for each enemy, 2 for leaders and floating ones */
 function charge(n){if(P0.laser>0||S.las>=1)return;S.las=Math.min(1,S.las+n/FULLBAR);S.lasF=S.t+.3;if(S.las>.999){S.las=1;snd('lr',440,1320,.5,'triangle',.16);if(!S.told){S.told=1;say('Giant laser ready!',touch?'Tap Fire laser':'Press Z to fire it',2.2)}else fx.push({k:4,x:clamp(P0.x,L+80,L+PW-80),y:P0.y-52,vx:0,vy:-24,r:0,t:0,d:1.6,s:'Laser ready!'})}}
 function zap(){if(!live()||S.ph==='die'||S.paused||P0.dead||P0.laser>0||S.las<1)return;S.las=0;P0.laser=P0.lmax=PLN.lm||LASER;P0.lt=0;shake=calm?0:.5;snd('y',140,1500,.5,'sawtooth',.13)}
 function burn(dt){
@@ -1172,7 +1181,7 @@ const GEMS=[
 let gems=[],xpL=Math.max(1,+load('xpl')||1),xp=+load('xp')||0;
 /* first time with stars: keep unused points, and give one star for each level already beaten */
 let stars=load('stars');if(stars===null||stars===''||isNaN(stars)){stars=Math.max(0,xpL-1-Object.values(ups).flat().reduce((a,b)=>a+(+b||0),0))+open-1;save('stars',stars)}stars=+stars;
-const need=()=>Math.min(160,20+xpL*10), keepXp=()=>{save('xp',xp);save('xpl',xpL)};
+const need=()=>Math.min(320,30+xpL*20), keepXp=()=>{save('xp',xp);save('xpl',xpL)};
 const pickGem=(lucky=1)=>{const w=GEMS.map((q,i)=>i?q.odds*lucky:q.odds);let x=R(w.reduce((a,b)=>a+b,0));for(let i=0;i<4;i++)if((x-=w[i])<0)return i;return 0};
 const spill=(x,y,i)=>gems.push({i,x,y,vx:R(-50,50),vy:R(-70,-10),t:R(1)});
 function gain(v,x,y){
@@ -1201,7 +1210,7 @@ function take(k,p){
 }
 const drop=(k,x,y)=>gifts.push({k,x:clamp(x,L+20,L+PW-20),y,t:0});
 function kill(e){boom(e.x,e.y,e.k==='ace'||e.k==='heli'?1.4:e.k==='seek'?.5:1);const m=e.st==='dive'?2:1;S.score+=e.pt*m;if(TYPE[e.k].mini)return;S.kills++;tot++;charge(e.k==='ace'||e.k==='heli'?2:1);spill(e.x,e.y,pickGem(e.k==='ace'||e.k==='heli'?2.2:1));if(m>1)fx.push({k:4,x:e.x,y:e.y,vx:0,vy:-30,r:0,t:0,d:.8,s:'+'+e.pt*2});
-  if(!S.gaveA&&S.kills>=14){S.gaveA=1;drop(AKEYS[Math.floor(R(4))],e.x,e.y)}else if(e.k==='heli'&&R()<.55||e.k==='ace'&&R()<.2||++dropN%26===0)drop(lucky(),e.x,e.y)}
+  if(!S.gaveA&&S.kills>=14){S.gaveA=1;drop(AKEYS[Math.floor(R(4))],e.x,e.y)}else if(e.k==='heli'&&R()<.55||e.k==='ace'&&R()<.12||++dropN%34===0)drop(lucky(),e.x,e.y)}
 function hurt(){const p=P0;if(p.safe>0||p.dead||S.god||!live())return;if(p.shield){p.shield--;p.safe=1.4;snd('s',500,120,.4,'sawtooth',.14);say(p.shield?'Shield hit! '+p.shield+' left':'Shield lost');return}
   boom(p.x,p.y,2);shake=calm?0:1;S.lives--;S.lost++;p.dead=1.6;p.laser=0;S.slow=S.mag=0;if(p.gun>1)p.gun--;else p.gt=PLN.g||'T';p.wing=0}
 
@@ -1334,7 +1343,9 @@ function step(dt){
   if(!p.dead&&p.safe<=0){for(const e of foes)if(!e.gone&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+8){e.gone=1;kill(e);hurt()}if(boss&&(onBoss(p.x,p.y-20)||onBoss(p.x-18,p.y)||onBoss(p.x+18,p.y)))hurt()}
   for(const g of gifts){g.t+=dt;g.y+=88*dt;if(!p.dead&&Math.hypot((g.x-p.x)*.9,g.y-p.y)<33){g.gone=g.got=1;take(g.k,p)}if(g.y>H+30){g.gone=1;}}
   const ok=o=>!o.gone;foes=foes.filter(ok);shots=shots.filter(ok);rock=rock.filter(ok);bad=bad.filter(ok);gifts=gifts.filter(ok);
-  if(S.ph==='waves'&&!foes.length&&(next+=dt)>1.6){next=0;if(S.wv<waves(S.level))squad();else{phase('warn');bad=[];{const b=bossFor(S.level);say('Warning!',(S.level===LAST?'Ultimate boss: ':S.level%10===0?'World boss: ':'Boss: ')+b.n+'. '+b.w,2.6)};for(let i=0;i<3;i++)setTimeout(()=>snd('w'+i,330,220,.45,'sawtooth',.1),i*600);if(S.mis<3)S.mis=3}}
+  /* the next group flies in as soon as the last few are off the line */
+  if(S.ph==='waves'&&S.wv&&S.gr<groups(S.level)){if(foes.length<=5&&!foes.some(e=>e.st==='form'||e.st==='in')||!foes.length){if((next+=dt)>.35){next=0;squad(true)}}else next=0}
+  else if(S.ph==='waves'&&!foes.length&&(next+=dt)>1.6){next=0;if(S.wv<waves(S.level))squad();else{phase('warn');bad=[];{const b=bossFor(S.level);say('Warning!',(S.level===LAST?'Ultimate boss: ':S.level%10===0?'World boss: ':'Boss: ')+b.n+'. '+b.w,2.6)};for(let i=0;i<3;i++)setTimeout(()=>snd('w'+i,330,220,.45,'sawtooth',.1),i*600);if(S.mis<3)S.mis=3}}
 }
 
 /* ---------- drawing ---------- */
@@ -1593,10 +1604,10 @@ let safeT=0,safeB=0;
 const fit=()=>{size();const c=getComputedStyle($('hud')),k=W/innerWidth;safeT=Math.max(0,(parseFloat(c.top)||10)-10)*k;safeB=safeT?20*k:0;if(ground)for(const s of sky)s.x=R(W)};
 addEventListener('resize',fit);fit();scene(pick);show();
 function boot(d){
-  if(d&&d.mode==='play'&&d.lives>0){dn=d.dn??dn;begin(d.level);S.score=S.from=d.score;S.lives=d.lives;S.mis=d.mis;S.las=clamp(+d.las||0,0,1);S.ab=ABIL[d.ab]?d.ab:'';S.abn=S.ab?d.abn||0:0;P0.gun=d.gun||1;P0.gt=GUNS[d.gt]?d.gt:'T';S.mt=MISS[d.mt]?d.mt:'H';pause(true)}
+  if(d&&d.mode==='play'&&d.lives>0){dn=d.dn??dn;begin(d.level);S.score=d.score;S.lives=d.lives;S.mis=d.mis;S.las=clamp(+d.las||0,0,1);S.ab=ABIL[d.ab]?d.ab:'';S.abn=S.ab?d.abn||0:0;P0.gun=d.gun||1;P0.gt=GUNS[d.gt]?d.gt:'T';S.mt=MISS[d.mt]?d.mt:'H';pause(true)}
   let prev=performance.now();
   const loop=now=>{let dt=Math.min(.05,(now-prev)/1000);prev=now;if(!S.paused)while(dt>0){step(Math.min(dt,1/60));dt-=1/60}draw();music();requestAnimationFrame(loop)};
-  if(window.jetTest)window.G={charge,MINI,WORLDS,team,TYPE,LIVE,PAL,drawFoe,drawB:(b,x,y)=>{b.x=x;b.y=y;drawBoss(b)},partsOf,S,P0,keys,step,draw,begin,spawnBoss,salvo,zap,ability,AKEYS,gallery,drop,take,spill,lvl,place,world,bossFor,credits,CR:()=>CR,up:v=>{ups[pi]=v},haz:()=>haz,fake:n=>{xpL=n},MV,B2,T,bossSk:n=>bossFor(n).sk,theme:i=>theme(i),land:()=>LAND,ground:()=>ground,SHOT,SK,X,prog:()=>[open,stars,xpL,JSON.stringify(ups),pi],setBoss:b=>boss=b,buy,cost,stars:n=>{if(n!==undefined)addStars(n-stars);return stars},slim,won:()=>clear(),gems:()=>gems,xp:()=>[xpL,xp],GKEYS,MKEYS,holes:()=>holes,usePlane,unlock:n=>{open=n;ui()},level,size:fit,set:n=>dn=n,get:()=>({foes,bad,boss,gifts,beams,fx,H,W})};else requestAnimationFrame(loop);
+  if(window.jetTest)window.G={lvs:()=>lvs,total,clear:()=>clear(),charge,MINI,WORLDS,team,TYPE,LIVE,PAL,drawFoe,drawB:(b,x,y)=>{b.x=x;b.y=y;drawBoss(b)},partsOf,S,P0,keys,step,draw,begin,spawnBoss,salvo,zap,ability,AKEYS,gallery,drop,take,spill,lvl,place,world,bossFor,credits,CR:()=>CR,up:v=>{ups[pi]=v},haz:()=>haz,fake:n=>{xpL=n},MV,B2,T,bossSk:n=>bossFor(n).sk,theme:i=>theme(i),land:()=>LAND,ground:()=>ground,SHOT,SK,X,prog:()=>[open,stars,xpL,JSON.stringify(ups),pi],setBoss:b=>boss=b,buy,cost,stars:n=>{if(n!==undefined)addStars(n-stars);return stars},slim,won:()=>clear(),gems:()=>gems,xp:()=>[xpL,xp],GKEYS,MKEYS,holes:()=>holes,usePlane,unlock:n=>{open=n;ui()},level,size:fit,set:n=>dn=n,get:()=>({foes,bad,boss,gifts,beams,fx,H,W})};else requestAnimationFrame(loop);
   if(S.mode==='menu')route();
 }
 const hot=window.claude&&window.claude.hot;
