@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Street Legends</title>
+<meta name="description" content="A one-on-one fighting game with twelve fighters from all over the world.">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14101c">
+<style>
+@font-face{font-family:"Racing Sans One";src:url(art/racing.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(art/barlow600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:800;src:url(art/barlow800.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--night:#14101c;--panel:#241d31;--sun:#ffc928;--ink:#14101c;--two:#4cc3ff;--pop:#d8342c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:#fff;font:600 18px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
+h1,h2{font-family:"Racing Sans One",Barlow,sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}p{margin:0}
+:focus-visible{outline:4px solid var(--two);outline-offset:3px}
+.sc{position:fixed;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.bt{min-height:54px;padding:8px 26px;border:0;background:var(--sun);color:var(--ink);font:400 24px/1.1 "Racing Sans One",sans-serif;transform:skewX(-8deg)}.bt>*{display:inline-block;transform:skewX(8deg)}.bt.g{background:#000a;color:#fff;box-shadow:inset 0 0 0 2px #fff}.bt:active{transform:skewX(-8deg) scale(.96)}.bt:disabled{opacity:.4}
+/* title */
+#title{display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#0000 30%,#14101cd9 60%,var(--night) 72%),url(art/line9.jpg) 45% 0/auto max(64vh,43.2vw) no-repeat var(--night)}
+#title h1{font-size:clamp(58px,11vw,150px);line-height:.84;text-shadow:0 5px 0 #000,0 0 40px #000;transform:skewX(-6deg);transform-origin:0 100%}
+#title .m{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 10px}#title .s{display:flex;flex-wrap:wrap;gap:4px 26px}#title .s button{border:0;background:none;padding:10px 0;font-weight:800;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+/* pick */
+#pick{display:grid;grid-template-columns:1fr minmax(330px,480px) 1fr;padding:0;overflow:hidden;background:#0b0812 url(art/bgm.jpg) center/cover}
+.sd{position:relative;overflow:hidden;border:0;padding:0;text-align:left;background:none}.sd video,.sd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}.sd.b video,.sd.b img{transform:scaleX(-1)}
+.sd:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(#0000,#0d0a14f2 70%)}.sd .n{position:absolute;z-index:1;left:22px;right:22px;bottom:max(20px,env(safe-area-inset-bottom))}.sd.b .n{text-align:right}
+.sd strong{display:block;font:400 clamp(30px,4.3vw,58px)/1 "Racing Sans One",sans-serif}.sd em{font-style:normal;display:block}.sd .pl{position:absolute;z-index:1;top:max(16px,env(safe-area-inset-top));left:20px;background:var(--sun);color:var(--ink);font-weight:800;padding:2px 12px}.sd.b .pl{left:auto;right:20px;background:var(--two)}.sd .ok{position:absolute;z-index:1;top:42%;left:0;right:0;text-align:center;font:400 52px/1 "Racing Sans One",sans-serif;color:var(--sun);text-shadow:0 3px 12px #000}
+.md{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 18px;background:#14101ce0;text-align:center;overflow:auto}.md h2{font-size:clamp(30px,3.6vw,46px)}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0 6px}.tl button{aspect-ratio:4/4.7;border:3px solid #0000;background:center 20%/cover;transform:skewX(-6deg);position:relative}.tl .lk{filter:grayscale(1) brightness(.28)}.tl [data-a]{border-color:var(--sun)}.tl [data-b]{border-color:var(--two)}.tl [data-a][data-b]{border-color:var(--sun) var(--two) var(--two) var(--sun)}
+.ar{display:flex;align-items:center;justify-content:center;gap:10px}.ar button{border:0;background:#fff2;width:52px;height:46px;font-size:22px;font-weight:800}.ar span{flex:1}.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media(max-width:760px) and (orientation:portrait){#pick{grid-template-columns:1fr 1fr;grid-template-rows:42% 1fr}.md{grid-column:1/-1;grid-row:2;justify-content:flex-start}.sd.b{grid-column:2;grid-row:1}.tl{grid-template-columns:repeat(6,1fr);gap:7px}.sd .n{left:12px;right:12px;bottom:8px}.sd em{font-size:15px;line-height:1.2}}
+@media(max-height:500px){.md{gap:7px;padding:8px 14px}.md h2{display:none}.tl{grid-template-columns:repeat(6,1fr);gap:6px}.bt{min-height:46px;font-size:21px}.ar button{height:42px}#title h1{font-size:64px}#title .m{margin:10px 0 0}}
+/* fly */
+#fly{padding:0;background:#07051a;overflow:hidden}#fly canvas{position:absolute;inset:0;width:100%;height:100%}#fly .rt{position:absolute;left:24px;bottom:max(20px,env(safe-area-inset-bottom));font-size:24px;font-weight:800;text-shadow:0 2px 6px #000}
+#fly .av{position:absolute;inset:0;opacity:0;transition:opacity .6s;pointer-events:none}#fly.in .av{opacity:1;pointer-events:auto}#fly .av>img{width:100%;height:100%;object-fit:cover;transform:scale(1.14);transition:transform 6s cubic-bezier(.1,.6,.3,1)}#fly.in .av>img{transform:none}
+#fly .fc{position:absolute;right:0;top:0;height:100%;width:min(44%,75vh);background:center 20%/cover;clip-path:polygon(26% 0,100% 0,100% 100%,0 100%);transform:translateX(104%);transition:transform .55s .35s cubic-bezier(.2,.9,.2,1)}#fly.in .fc{transform:none}
+#fly .tx{position:absolute;left:0;bottom:0;width:62%;padding:80px 20px max(24px,env(safe-area-inset-bottom)) max(26px,env(safe-area-inset-left));background:linear-gradient(#14101c00,#14101cee 55%)}#fly .tx h2{font-size:clamp(34px,6vw,80px);color:var(--sun)}#fly .tx p{font-size:clamp(18px,2.4vw,26px);margin:6px 0 16px}
+#fly .sk{position:absolute;right:20px;top:max(16px,env(safe-area-inset-top))}#fly.in .sk,#fly.in .rt{display:none}
+@media(orientation:portrait){#fly .fc{width:70%;height:62%}#fly .tx{width:100%}}
+/* fight */
+#fight{padding:0;background:linear-gradient(#0b0812 50%,#2a2038);overflow:hidden;touch-action:none}#cv{position:absolute;display:block;touch-action:none}
+.pad,.bts{position:absolute;touch-action:none;z-index:2}.pad{border-radius:50%;background:radial-gradient(circle,#0006 30%,#0009);box-shadow:inset 0 0 0 2px #fff6}.pad i{position:absolute;width:0;height:0;border:calc(var(--u)*.13) solid #0000;opacity:.65}.pad i.on{opacity:1;filter:drop-shadow(0 0 6px var(--sun))}
+.pad .l{left:9%;top:50%;translate:0 -50%;border-right-color:#fff;border-left:0}.pad .r{right:9%;top:50%;translate:0 -50%;border-left-color:#fff;border-right:0}.pad .u{top:9%;left:50%;translate:-50%;border-bottom-color:#fff;border-top:0}.pad .d{bottom:9%;left:50%;translate:-50%;border-top-color:#fff;border-bottom:0}
+.pad b{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17%;border-radius:50%;background:#fff5}
+.bts b{position:absolute;border-radius:50%;display:grid;place-items:center;font:400 calc(var(--u)*.27)/1 "Racing Sans One",sans-serif;color:#fff;box-shadow:inset 0 0 0 3px #fff9;text-shadow:0 1px 3px #0008;width:var(--u);height:var(--u);opacity:.86}.bts b.on{opacity:1;scale:.92}
+.bts .p{background:#1f6fd6}.bts .k{background:#c2321f}.bts .o{background:#d98a00}.bts .b{background:#3d4a5c}.bts .s{background:#6c6480;opacity:.5}.bts .s.rdy{background:#8a35e0;opacity:1;animation:pu .7s infinite alternate}@keyframes pu{to{box-shadow:inset 0 0 0 3px #fff,0 0 26px #b77bff}}
+#pz{position:absolute;z-index:3;left:50%;translate:-50%;top:max(4px,env(safe-area-inset-top));width:120px;height:74px;border:0;background:none}
+/* box */
+#box{display:grid;place-items:center;background:#0d0a14c7;z-index:9}#box>div{width:min(640px,100%);max-height:100%;overflow:auto;background:var(--panel);padding:26px;border-top:6px solid var(--sun)}#box h2{font-size:40px;margin-bottom:12px}#box p{margin-bottom:12px}#box .row{justify-content:flex-start;margin-top:18px}#box .big{font:400 78px/1 "Racing Sans One",sans-serif;letter-spacing:.08em;color:var(--sun)}
+#box input{width:210px;font:400 48px/1 "Racing Sans One",sans-serif;padding:8px 12px;background:#0006;border:2px solid #fff;color:#fff;letter-spacing:.08em}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px}dt{font-weight:800;color:var(--sun)}dd{margin:0}#box table{border-collapse:collapse;width:100%}#box td{padding:5px 10px 5px 0;border-bottom:1px solid #fff2}
+#ld{position:fixed;inset:auto 0 0;height:6px;z-index:20;background:#0008}#ld i{display:block;height:100%;width:0;background:var(--sun)}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+#ctl{position:static;transition:opacity .3s}</style>
+</head>
+<body>
+<main>
+<section class="sc" id="title"><h1>Street<br>Legends</h1><div class="m"><button class="bt" data-go="story"><span>Story</span></button><button class="bt" data-go="cpu"><span>Quick fight</span></button><button class="bt" data-go="two"><span>Two players, one iPad</span></button><button class="bt" data-go="net"><span>Two players, two iPads</span></button></div><div class="s"><button data-go="how">How to play</button><button data-go="lv" id="lv"></button><button data-go="snd" id="snd"></button><a id="home" href="../" hidden>Game Center</a></div></section>
+<section class="sc" id="pick" hidden><button class="sd a" data-side="0"><img alt=""><video muted loop playsinline preload="none"></video><span class="pl"></span><span class="ok"></span><span class="n"><strong></strong><em></em></span></button><div class="md"><h2>Pick your fighter</h2><div class="tl"></div><p id="ps" role="status"></p><div class="ar" id="arena"><button aria-label="Place before">◀</button><span></span><button aria-label="Next place">▶</button></div><div class="row"><button class="bt" id="go"><span>Fight!</span></button><button class="bt g" data-go="menu"><span>Back</span></button></div></div><button class="sd b" data-side="1"><img alt=""><video muted loop playsinline preload="none"></video><span class="pl"></span><span class="ok"></span><span class="n"><strong></strong><em></em></span></button></section>
+<section class="sc" id="fly" hidden><canvas></canvas><p class="rt"></p><button class="bt g sk"><span>Skip</span></button><div class="av"><img alt=""><div class="fc"></div><div class="tx"><h2></h2><p></p><button class="bt go"><span>Fight!</span></button></div></div></section>
+<section class="sc" id="fight" hidden><canvas id="cv"></canvas><button id="pz" aria-label="Stop the game for a moment"></button><div id="ctl"></div></section>
+<section class="sc" id="box" hidden><div role="dialog" aria-modal="true"></div></section>
+</main>
+<div id="ld" hidden><i></i></div>
+<script src="data.js"></script><script src="sim.js"></script><script src="fx.js"></script><script src="snd.js"></script><script src="game.js"></script>
+</body>
+</html>
