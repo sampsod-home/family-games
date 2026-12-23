@@ -512,7 +512,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode===
 function size(){const q=$('stage'),w=q.clientWidth||innerWidth,h=q.clientHeight||innerHeight,d=Math.min(devicePixelRatio||1,2);H=(w>h?620:Math.min(1000,560*h/w))/v('zoom');W=H*w/h;cv.width=w*d;cv.height=h*d;sc=cv.height/H;if(P)snapCam()}
 addEventListener('resize',size);{let n=0;try{n=+localStorage.getItem(KEY+'-lv')||0}catch(e){}load(n)}reset(1);mode=GAME?'title':'play';tools(!GAME&&innerWidth>=900);snapCam();ui();note();
 let last=0,acc=0,auto=true;
-function frame(n){requestAnimationFrame(frame);if(!auto)return;acc+=Math.min(.1,(n-last)/1000||0);last=n;while(acc>=1/60){acc-=1/60;moves(1/60);if(mode==='play')step(OPT.slow/60);else if(mode==='win'||mode==='title')t+=1/60}if(mode==='title'){t+=0;cam.x=20+Math.sin(performance.now()/6000)*16;cam.y=hill(300)-H*.66;clampCam()}music();draw()}
+function frame(n){requestAnimationFrame(frame);if(!auto)return;acc+=Math.min(.1,(n-last)/1000||0);last=n;while(acc>=1/60){acc-=1/60;moves(1/60);if(mode==='play')step(OPT.slow/60);else{if(mode==='win'||mode==='title')t+=1/60;for(const p of fx){p.l-=1/60;p.x+=p.vx/60;p.y+=p.vy/60}fx=fx.filter(p=>p.l>0)}}if(mode==='title'){t+=0;cam.x=20+Math.sin(performance.now()/6000)*16;cam.y=hill(300)-H*.66;clampCam()}music();draw()}
 requestAnimationFrame(frame);
 /* when a new version loads, Kitty stays where he was */
 if(GAME&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
