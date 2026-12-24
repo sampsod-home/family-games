@@ -35,7 +35,7 @@ let WK=1;const walk=(a,i)=>{const A=ATL[C[a.id].n].a;if(!A.w1)return;const w=V.w
  else if(a.s==='idle'&&w.on){const q=w.ph*2%1,to=w.d>0?1-q:q;if(to<.06||to>.94||w.r>9){w.on=0;w.r=0;w.ph=0}else{w.r=(w.r||0)+1;w.ph=(w.ph+w.d*Math.min(to,.09)/2+2)%1}}else{w.on=0;w.r=0}
  const t=m&&a.wd?(a.wd===a.f?.022:-.045):0;w.ln+=(t-w.ln)*.16};
 /* when each fighter comes in. one with a show (en) goes first */
-const inAt=i=>{const E=q=>!!ATL[C[S.F[q].id].n].a.en,o=1-i;return E(i)?(E(o)&&i?26:4):E(o)?112:i?62:4};
+const inAt=i=>{const E=q=>!!ATL[C[S.F[q].id].n].a.en,o=1-i;return(S.F[i].id==='juliana'?36:0)+(E(i)?(E(o)&&i?26:4):E(o)?112:i?62:4)};
 function run(ev){V.t++;if(S.ph==='intro'&&S.r===1)for(const i of[0,1])if(S.pt===inAt(i)+(i&&inAt(1)<60?76:12))V.nb={i,t:V.t};for(const a of S.F)if(a.s==='dash'&&ATL[C[a.id].n].a.df&&a.t%4===1&&!S.hold)FX.dust(2,a.x+a.dd*a.f*20,655);walk(S.F[0],0);walk(S.F[1],1);if(V.sh>0)V.sh*=.86;for(let i=0;i<2;i++){if(V.fl[i]>0)V.fl[i]--;const a=S.F[i];V.hp[i]+=(a.hp-V.hp[i])*(a.cc?.02:.09)}
  if(!S.hold&&!S.flash)for(const a of S.F)if(a.s==='atk'){const m=SIM.move(a.id,a.k,a.lv);if(m.kind==='rush'&&a.t>m.s&&a.t<m.s+m.a||m.kind==='super'&&a.t<m.s)FX.trail(a.id,a.x,655+a.y,a.f,'rush');if(m.kind==='up'&&a.t>2&&a.t<m.s+m.a)FX.trail(a.id,a.x+a.f*40,640+a.y,a.f,'up');if(m.kind==='turn'&&a.t>m.s&&a.t<m.s+m.a&&V.t%4===0)FX.add('ring',{x:a.x,y:655-150,r:50,r1:130,sy:1.3,w:7,c:FX.EL[a.id][1],l:.3});
   if(m.kind==='pull'&&a.t<m.s+m.a&&V.t%2===0)FX.add('ring',{x:a.x+a.f*170,y:600-Math.random()*200,r:220,r1:30,sy:.28,w:9,c:FX.EL[a.id][V.t%4?1:0],l:.35});if(m.kind==='super'&&a.con===1&&a.t<m.s+56){const o=S.F[1-S.F.indexOf(a)];if(V.t%3===0)FX.lash(a.id,o.x,470+(Math.random()-.5)*170,a.f)}}
@@ -124,9 +124,13 @@ function body(a,i){if(ATL[C[a.id].n].hu&&wheel(a,i))return;const[fi,fl]=pose(a),
  /* first round: both fighters drop in */
  let p=null;if(S.ph==='intro'&&S.r===1){/* they walk in from the sides, one a little after the other; the pictures follow the ground so the feet do not slide */
   const u=S.pt-inAt(i),T=88;if(u<0)return;const E=ATL[C[a.id].n].a.en;
-  if(E){/* walks in, then two spinning kicks, a handstand kick, and into the stance, still moving to her place */const D0=a.f>0?a.x-140:1540-a.x,W=40,R=Math.min(D0*.55,230),A=ATL[C[a.id].n].a,L=A['w'+WK]||A.w1,n=E[0].length;
+  if(E&&a.id==='juliana'){/* walks in, then two spinning kicks, a handstand kick, and into the stance, still moving to her place */const D0=a.f>0?a.x-140:1540-a.x,W=40,R=Math.min(D0*.55,230),A=ATL[C[a.id].n].a,L=A['w'+WK]||A.w1,n=E[0].length;
    if(u<W){const px=R*u/W;x-=a.f*(D0-px);p=L[0][Math.floor(((px-R)/L[1]%1+1)%1*L[0].length)%L[0].length]}
    else if(u<W+162){const v=(u-W)/130,e=Math.min(1,v);x-=a.f*(D0-R)*(1-e*(1.35-.35*e*e));p=E[0][Math.min(n-1,v<1?Math.floor(v*52):52+Math.floor((u-W-130)/2))]}}
+  else if(E){/* walks in with real steps, stops, shows what he can do on one spot, then one more step to his place */const D0=a.f>0?a.x-140:1540-a.x,A=ATL[C[a.id].n].a,L=A.w1,n=E[0].length,Q=Math.min(L[1]/2,D0*.55),R=D0-Q,v=clamp(4.8,6.2,(3.4+C[a.id].sp*.24)*C[a.id].ws),W=Math.round(R/v),T1=W+146,pic=q=>L[0][Math.floor((q%1+1)%1*L[0].length)%L[0].length];
+   if(u<W){const px=R*u/W;x-=a.f*(D0-px);p=pic((px-R)/L[1])}
+   else if(u<T1){x-=a.f*Q;p=E[0][Math.min(n-1,Math.floor((u-W)/144*n))]}
+   else{const px=Math.min(Q,(u-T1)*v);if(px<Q){x-=a.f*(Q-px);p=pic(px/L[1])}}}
   else 
   if(u<T){const D0=a.f>0?a.x-140:1540-a.x,go=1-(1-u/T)**1.3,px=D0*go;x-=a.f*(D0-px);const A=ATL[C[a.id].n].a,v0=(3.4+C[a.id].sp*.24)*5;if(A.w1){const L=A['w'+WK]||A.w1;p=L[0][Math.floor(((px-D0)/L[1]%1+1)%1*L[0].length)%L[0].length]}else p=fr(a.id,'walk',((px-D0)/v0%8+8)%8)}}
  const F=p!=null?ATL[C[a.id].n].f[p]:f,Ax=p!=null?F[6]:ax,Ay=p!=null?F[3]:ay,c=c0[F[8]||0];if(S.hold&&V.fl[i])x+=(V.t%2?5:-5);
