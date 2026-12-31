@@ -2,7 +2,7 @@ import * as T from './three.js';
 import R from './rapier.js';
 import PILE from './pile.js';
 /* Bounty Drop: a token shooter and pusher machine.
-   Shoot tokens past the claws, land prizes on the dial, shoot the ball, spin the drum, tip it over for the super spin. */
+   Shoot tokens at the claws, land prizes on the dial, shoot the ball, spin the drum, tip it over for the super spin. */
 const $=q=>document.querySelector(q),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),pick=a=>a[Math.random()*a.length|0],mod=(a,n)=>((a%n)+n)%n;
 const weigh=w=>{let r=Math.random()*w.reduce((a,b)=>a+b);const i=w.findIndex(v=>(r-=v)<0);return i<0?w.length-1:i};
 const NAMES=['Gantry','Spanner','The Long Tow','Madam Static','The Boiler Brothers','Old Ninety','Vesper Quill','Dustport','The Glasswing'];
@@ -15,7 +15,7 @@ const OLD=read('bountyrun'),SD=read('bountydrop2')||(OLD?{plays:OLD.bank,tix:Mat
 const S={plays:Math.max(SD.plays??60,30),tix:SD.tix||0,cards:SD.cards||Array(9).fill(0),sets:SD.sets||0,lamps:SD.lamps||0,side:SD.side||0,
  nc:SD.nc||0,nb:SD.nb||0,ct:SD.ct||0,idle:9, // tokens played since the last card and ball, and seconds of play since the last card
  q:0,qt:0,tk:0,tkt:0,        // tokens and tickets waiting to be paid out, as shown on the red displays
- wa:0,t:0,ph:0,cool:0,regen:0,kick:0,ring:0,half:0,
+ wa:0,t:0,ph:0,park:true,cool:0,regen:0,kick:0,ring:0,half:0,
  mode:'play',todo:[],party:null,held:false,bt:3,bonus:false,
  dial:{pos:0,q:0,on:false,a:0,b:0,t:0,d:1,flash:0,at:0},
  ball:{k:0,kt:0,on:false,hold:false,p:0,ht:0,fly:null,rows:[]},
@@ -123,7 +123,7 @@ const DISC=cnv(1024,1024,x=>disc(x,1024));head.redraw('go');
 box(11.8,2.1,.3,black,0,13.35,-2.4,{rx:.06});box(11.8,.3,2.4,black,0,12.35,-3.3);
 
 /* ---------- the claw wheel and prize dial ---------- */
-const DX=-.45,WY=5,N=10,WR=2.62,WZ=-3.85;
+const CLAW=.15,DX=-.45,WY=5,N=10,WR=2.62,WZ=-3.85;
 const ringM=new T.MeshBasicMaterial({color:'#3f86ff',transparent:true,opacity:.95,toneMapped:false});const ringG=new T.Mesh(new T.RingGeometry(1.7,2.3,72),ringM);ringG.position.set(DX,WY,ZB+.06);sc.add(ringG);
 const halo=new T.Mesh(new T.PlaneGeometry(7.4,7.4),new T.MeshBasicMaterial({map:tex(cnv(256,256,x=>{x.fillStyle=rad(x,128,128,128,'rgba(255,255,255,1)','rgba(255,255,255,.9)','rgba(255,255,255,.35)','rgba(255,255,255,0)');x.fillRect(0,0,256,256)})),transparent:true,depthWrite:false,toneMapped:false,opacity:.5}));halo.position.set(DX,WY,ZB+.03);sc.add(halo);
 const wheel=new T.Group;wheel.position.set(DX,WY,WZ);sc.add(wheel);
@@ -132,8 +132,8 @@ const clawM=[];
 {const sh=new T.Shape;[[-.2,-.62],[-.27,.08],[-.52,0],[-.44,.24],[-.52,.5],[-.25,.4],[0,.56],[.25,.4],[.52,.5],[.44,.24],[.52,0],[.27,.08],[.2,-.62]].forEach((p,i)=>i?sh.lineTo(...p):sh.moveTo(...p));const g=new T.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2});
  const m=new T.MeshStandardMaterial({color:'#2f7bff',roughness:.5,metalness:0,envMapIntensity:.12,emissive:'#2f7bff',emissiveIntensity:.4});clawM.push(m);
  const ht=tex(cnv(256,256,x=>x.drawImage(ART.helm,8,8,240,240))),hm=new T.MeshBasicMaterial({map:ht,transparent:true,opacity:.42,toneMapped:false,depthWrite:false});
- const net=tex(cnv(256,160,x=>{x.fillStyle='rgba(225,236,255,.2)';x.fillRect(12,12,232,136);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;for(let i=0;i<=9;i++){x.beginPath();x.moveTo(12+i*25.7,12);x.lineTo(40+i*19.5,148);x.stroke()}for(let i=0;i<=5;i++){x.beginPath();x.moveTo(12+i*5,12+i*27);x.lineTo(244-i*5,12+i*27);x.stroke()}x.lineWidth=9;x.strokeStyle='#fff';x.strokeRect(12,12,232,30)})),nm=new T.MeshBasicMaterial({map:net,transparent:true,toneMapped:false,depthWrite:false,opacity:.6});
- for(let i=0;i<N;i++){const a=i*TAU/N,c=new T.Group;const b=new T.Mesh(g,m);b.castShadow=true;c.add(b);const h=new T.Mesh(new T.PlaneGeometry(.62,.62),hm);h.position.set(0,.24,.14);c.add(h);c.position.set(Math.cos(a)*(WR-.22),Math.sin(a)*(WR-.22),0);c.rotation.z=a-Math.PI/2;wheel.add(c);
+ const net=tex(cnv(256,160,x=>{x.fillStyle='rgba(225,236,255,.2)';x.fillRect(12,12,232,136);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;for(let i=0;i<=9;i++){x.beginPath();x.moveTo(12+i*25.7,12);x.lineTo(40+i*19.5,148);x.stroke()}for(let i=0;i<=5;i++){x.beginPath();x.moveTo(12+i*5,12+i*27);x.lineTo(244-i*5,12+i*27);x.stroke()}x.lineWidth=9;x.strokeStyle='#fff';x.strokeRect(12,12,232,30)})),nm=new T.MeshBasicMaterial({map:net,transparent:true,toneMapped:false,depthWrite:false,opacity:.12});
+ for(let i=0;i<N;i++){const a=i*TAU/N,c=new T.Group;const b=new T.Mesh(g,m);b.castShadow=true;c.add(b);const h=new T.Mesh(new T.PlaneGeometry(.62,.62),hm);h.position.set(0,.24,.14);c.add(h);c.position.set(Math.cos(a)*(WR-.22),Math.sin(a)*(WR-.22),0);c.rotation.z=a-Math.PI/2;c.scale.x=.78;wheel.add(c);
   const e=a+Math.PI/N,k=new T.Mesh(new T.PlaneGeometry(.78,.46),nm);k.position.set(Math.cos(e)*2.1,Math.sin(e)*2.1,.06);k.rotation.z=e-Math.PI/2;wheel.add(k)}}
 // 24 stops, clockwise from the top
 const STOP=Array.from({length:24},(_,i)=>i===0?'card':i===8||i===16?'ball':i%4===0?'t4':i%2?'k5':'t2');
@@ -244,11 +244,12 @@ const pay=n=>{S.tix+=n;S.tk+=n;return n},tickets=n=>pay(n*mult());
 const count=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
 // shoot a token along the rail and up at the claws
 function shoot(){if(S.cool>0||S.mode!=='play'||S.todo.length)return;if(!S.party&&S.plays<1){say('More plays coming');return}
- if(S.party)S.party.go=true;else{S.plays--;S.nc++;S.nb++}S.idle=0;S.cool=.36;S.kick=1;fly.push({t:0});snd(180,520,.16,'sawtooth',.03);snd(90,60,.12,'sine',.12)}
+ if(S.party)S.party.go=true;else{S.plays--;S.nc++;S.nb++}S.idle=0;S.cool=.5;S.kick=1;fly.push({t:0});snd(180,520,.16,'sawtooth',.03);snd(90,60,.12,'sine',.12)}
 function strike(){let bd=9;for(let i=0;i<N;i++){const d=Math.abs(mod(S.wa+i*TAU/N-3*Math.PI/2+Math.PI,TAU)-Math.PI);bd=Math.min(bd,d)}
  const s=Math.random()<.5?-1:1;
- if(bd<.135){dropCoin(DX+s*.4,2.4,s*rnd(1,4),0);snd(240,130,.14,'triangle',.09);S.ring=-.4;say('Hit a claw',.8);return}
- dropCoin(DX+rnd(-.6,.6),2.6,rnd(-2.5,2.5),0);S.ring=1;hit.intensity=70;S.dial.q++;if(S.bonus){S.q+=2;S.bonus=false;S.bt=rnd(7,12);say('Bonus token: 2 extra',1)}tune([659,880],.06)}
+ // like the real machine: the claws are the targets, and a token between two claws wins nothing
+ if(bd>=CLAW){dropCoin(DX+s*.4,2.9,s*rnd(1,3),0);snd(240,130,.14,'triangle',.05);say('Missed',.7);return}
+ dropCoin(DX+rnd(-.6,.6),2.4,rnd(-2.5,2.5),0);snd(520,260,.12,'triangle',.1);S.ring=1;hit.intensity=70;S.dial.q++;if(S.bonus){S.q+=2;S.bonus=false;S.bt=rnd(7,12);say('Bonus token: 2 extra',1)}tune([659,880],.06)}
 function dialStep(dt){const d=S.dial;d.flash-=dt;
  if(!d.on){if(d.q>0&&d.flash<=0&&S.mode==='play'&&!S.todo.length){d.q--;d.on=true;d.t=0;d.a=Math.floor(d.pos);const i=nextStop();d.at=i;const turn=S.party?12:24;d.b=d.a+turn+mod(i-d.a-turn,24);d.d=S.party?.42:1.05}else d.pos+=dt*13;return}
  d.t+=dt/d.d;const e=1-Math.pow(1-Math.min(1,d.t),2.2),p=d.a+(d.b-d.a)*e;if(Math.floor(p)!==Math.floor(d.pos))snd(700+mod(p,24)*22,680+mod(p,24)*22,.035,'square',.018);d.pos=p;
@@ -264,16 +265,20 @@ function ballStep(dt){const b=S.ball;if((b.kt+=dt)>.13){b.kt=0;b.k++;ladder.redr
  if(f.back&&f.t>f.T*1.9){b.fly=null;b.p=0;say('Too soft. Pull it back further',1.8)}
  else if(f.end&&!f.back&&f.t>f.T+1.5){b.fly=null;b.on=false;b.win=null;ladder.redraw('d'+Math.random());$('#power').hidden=true;S.mode='play'}}
 /* bonus spin drum and super spin wheel */
-function startDrum(){S.mode='drum';S.lamps=Math.min(5,S.lamps+1);const d=S.drum;d.i=weigh([14,9,12,17,16,7,14,15]);d.from=mod(d.th,TAU);d.to=-TAU*4-d.i*TAU/8;while(d.to>d.from-TAU*3)d.to-=TAU;d.t=0;d.d=4.2;d.on=true;d.wait=0;d.tick=0;say('Bonus spin!',1.6,1)}
-function startSuper(){S.mode='super';const d=S.wheel;d.i=weigh([12,20,9,15,5,20,9,15]);S.drum.th=mod(S.drum.th,TAU);d.on=false;d.wait=0;d.t=0;d.phase=0;d.d=5.4;say('SUPER SPIN!',2.4,1);tune([392,523,659,784,1047,1319])}
+function startDrum(){S.mode='drum';S.lamps=Math.min(5,S.lamps+1);const d=S.drum;d.th=mod(d.th,TAU);d.v=-SPIN;roll(d);say('Bonus spin! Press to stop it',2,1)}
+function startSuper(){S.mode='super';const d=S.wheel;S.drum.th=mod(S.drum.th,TAU);d.on=false;d.wait=0;d.phase=0;say('SUPER SPIN!',2.4,1);tune([392,523,659,784,1047,1319])}
 const ease=t=>1-Math.pow(1-t,3.2);
-function spin(d,dt,cb){d.t=Math.min(1,d.t+dt/d.d*(d.fast?3:1));d.th=d.from+(d.to-d.from)*ease(d.t);const k=Math.floor(d.th/(TAU/8)+.5);if(k!==d.tick){d.tick=k;snd(900,700,.04,'square',.03)}if(d.t>=1){d.on=false;d.fast=false;cb()}}
+// the reel and the super wheel roll until the button is pressed. Then they slow down over three more clicks and settle there, so the timing decides the prize
+const SPIN=TAU*.95;
+function roll(d){d.on=true;d.stop=false;d.age=0;d.wait=0;d.tick=0}
+function brake(d){if(!d.on||d.stop||d.age<.6)return;const s=Math.sign(d.v),w=TAU/8;d.stop=true;d.from=d.th;d.to=Math.round(d.th/w)*w+s*3*w;d.i=mod(s*Math.round(d.to/w),8);d.t=0;d.d=2*Math.abs(d.to-d.from)/SPIN;snd(300,140,.12,'square',.06)}
+function spin(d,dt,cb){d.age+=dt;if(d.stop){d.t=Math.min(1,d.t+dt/d.d);d.th=d.from+(d.to-d.from)*(1-(1-d.t)**2)}else d.th+=d.v*dt*Math.min(1,d.age/.5);const k=Math.floor(d.th/(TAU/8)+.5);if(k!==d.tick){d.tick=k;snd(900,700,.04,'square',.03)}if(d.stop&&d.t>=1){d.on=false;cb()}}
 function win(p){hit.intensity=150;if(p[2]==='tok'){S.q+=p[3];say(p[3]+' tokens!',2.4,1);tune([523,659,784,1047])}else if(p[2]==='tix'){const n=tickets(p[3]);say(count(n,'ticket')+'!',2.6,1);tune(n>=400?[523,659,784,1047,1319,1568]:[523,659,784,1047])}
  else if(p[2]==='party')party(p[3]);else{S.todo.unshift('super');say('Super spin!',2,1);tune([523,784,1047,1568])}save()}
 function spinStep(dt){
  if(S.mode==='drum'){const d=S.drum;if(d.on)spin(d,dt,()=>win(FACE[d.i]));else if((d.wait+=dt)>1.9){S.mode='play';if(S.lamps>=5&&!S.todo.includes('super'))S.todo.unshift('super')}}
  const w=S.wheel,up=S.mode==='super'&&w.phase<2;S.tilt=clamp(S.tilt+(up?dt:-dt)/1.5,0,1);
- if(S.mode==='super'){if(w.phase===0&&S.tilt>=1){w.phase=1;w.from=S.drum.th;w.to=Math.floor(S.drum.th/TAU)*TAU+TAU*5+w.i*TAU/8;w.t=0;w.on=true;w.tick=0}
+ if(S.mode==='super'){if(w.phase===0&&S.tilt>=1){w.phase=1;w.th=S.drum.th;w.v=SPIN;roll(w);say('Press to stop it',1.6)}
   else if(w.phase===1){if(w.on){spin(w,dt,()=>win(WEDGE[w.i]));S.drum.th=w.th}else if((w.wait+=dt)>2.3){w.phase=2;if(S.lamps>=5)S.lamps=0;save()}}else if(w.phase===2&&S.tilt<=0)S.mode='play'}}
 function party(x){S.party={x:Math.max(x,mult()),t:10,go:false};$('#party').hidden=false;$('#px').textContent='x'+S.party.x;say('PARTY TIME! Free plays, tickets x'+S.party.x,3,1);tune([523,659,784,1047,784,1047,1319,1568],.09)}
 let beat=0;function partyStep(dt){const p=S.party;if(!p)return;if(p.go&&S.mode==='play'){p.t-=dt;beat-=dt;if(beat<=0){beat=.16;p.n=(p.n||0)+1;const s=[262,330,392,523,392,330,294,349,440,587,440,349][p.n%12];snd(s,s,.13,'triangle',.05);if(p.n%2)snd(s/2,s/2,.12,'square',.018)}}
@@ -282,7 +287,7 @@ let wt;function got(i){const nw=!S.cards[i];S.cards[i]++;pay(50);$('#msg').class
 function turnIn(){if(!S.cards.every(n=>n>0))return;S.cards=S.cards.map(n=>n-1);S.sets++;pay(5000);say('Super card bonus: 5,000 tickets!',4,1);tune([523,659,784,1047,784,1047,1319,1568]);hit.intensity=200;drawCards();save()}
 
 /* ---------- step ---------- */
-function step(dt){S.t+=dt;S.cool-=dt;S.idle+=dt;if(S.mode!=='play')S.idle=0;if(S.idle<4)S.ct+=dt;S.kick*=.86;hit.intensity*=.94;S.ring*=.955;if(mtimer>0&&(mtimer-=dt)<=0)$('#msg').className='';
+function step(dt){S.t+=dt;S.cool-=dt;S.idle+=dt;const wd=S.mode==='drum'?S.drum:S.wheel;if(S.mode==='ball'?S.ball.hold||S.ball.fly:S.mode!=='play'&&!(wd.on&&!wd.stop))S.idle=0;if(S.idle<4)S.ct+=dt;S.kick*=.86;hit.intensity*=.94;S.ring*=.955;if(mtimer>0&&(mtimer-=dt)<=0)$('#msg').className='';
  S.wa=mod(S.wa-dt*(S.party?.75:.52),TAU);
  if(S.held&&S.mode==='play')shoot();
  S.bt-=dt;if(S.bt<0){S.bonus=!S.bonus;S.bt=S.bonus?4:rnd(6,11)}
@@ -294,7 +299,7 @@ function step(dt){S.t+=dt;S.cool-=dt;S.idle+=dt;if(S.mode!=='play')S.idle=0;if(S
  for(const f of fly){f.t+=dt/.4;if(f.t>=1){f.dead=1;strike()}}for(let i=fly.length;i--;)if(fly[i].dead)fly.splice(i,1);
  S.qt-=dt;if(S.q>0&&S.qt<=0&&coins.length<270){S.q--;S.qt=S.q>20?.09:.13;dropCoin(rnd(-3.6,3.3),rnd(2.4,3),rnd(-1,1),-2);clink(.02)}
  S.tkt-=dt;if(S.tk>0&&S.tkt<=0){S.tkt=.05;S.tk-=Math.max(1,Math.round(S.tk/30))}
- S.ph+=dt*1.55;const want=-2.45+(S.party?2.3:1.8)*(.5-.5*Math.cos(S.ph)),z=front();pusher.setNextKinematicTranslation({x:0,y:PH,z:z+clamp(want-z,-.05,.05)-PD});W.step();
+ const run=S.idle<5||S.q>0||S.dial.on||S.dial.q>0,np=S.ph+dt*1.55;if(run)S.park=false;else if(Math.floor(np/TAU)>Math.floor(S.ph/TAU)){S.park=true;S.ph=0}if(!S.park)S.ph=np;const want=-2.45+(S.party?2.3:1.8)*(.5-.5*Math.cos(S.ph)),z=front();pusher.setNextKinematicTranslation({x:0,y:PH,z:z+clamp(want-z,-.05,.05)-PD});W.step();
  for(let i=coins.length;i--;){const c=coins[i],p=c.b.translation();if(!c.out&&p.y<-.75){c.out=.01;if(Math.abs(p.x)<HX+.15){pay(1);if(++S.half%4!==0)S.plays++;clink(.05)}}if(c.out)c.out+=dt;if(c.out>1.5||p.y<-5||p.z>5.6&&c.out>.5){W.removeRigidBody(c.b);coins.splice(i,1)}}
  for(let i=cards.length;i--;){const c=cards[i],p=c.b.translation();if(p.y<-1.1){sc.remove(c.m);W.removeRigidBody(c.b);cards.splice(i,1);got(c.i)}}}
 
@@ -302,7 +307,7 @@ function step(dt){S.t+=dt;S.cool-=dt;S.idle+=dt;if(S.mode!=='play')S.idle=0;if(S
 const O=new T.Object3D,WHITE=new T.Color('#ffffff'),IDLE=new T.Color('#8c9bb4'),TMP=new T.Color,V=new T.Vector3;
 const HOT=new T.Color('#ffb060');
 function draw(){let n=0;for(const c of coins){if(n>=NC)break;const p=c.b.translation(),q=c.b.rotation();O.position.set(p.x,p.y,p.z);O.quaternion.set(q.x,q.y,q.z,q.w);O.scale.setScalar(1);O.updateMatrix();cm.setMatrixAt(n,O.matrix);cm.setColorAt(n++,CC[c.k])}
- for(const f of fly){const k=f.t<.68?f.t/.68:1;rail.getPointAt(k,V);if(f.t>.68)V.y+=(f.t-.68)/.32*.75;O.position.copy(V);O.rotation.set(0,.7,-f.t*16);O.rotateX(Math.PI/2);O.scale.setScalar(.8);O.updateMatrix();cm.setMatrixAt(n,O.matrix);cm.setColorAt(n++,WHITE)}cm.count=n;cm.instanceMatrix.needsUpdate=true;cm.instanceColor.needsUpdate=true;
+ for(const f of fly){const k=f.t<.68?f.t/.68:1;rail.getPointAt(k,V);if(f.t>.68)V.y+=(f.t-.68)/.32*.75;O.position.copy(V);O.rotation.set(0,.7,-f.t*16);O.rotateX(Math.PI/2);O.scale.setScalar(.62);O.updateMatrix();cm.setMatrixAt(n,O.matrix);cm.setColorAt(n++,WHITE)}cm.count=n;cm.instanceMatrix.needsUpdate=true;cm.instanceColor.needsUpdate=true;
  for(const c of cards){const p=c.b.translation(),q=c.b.rotation();c.m.position.set(p.x,p.y,p.z);c.m.quaternion.set(q.x,q.y,q.z,q.w)}
  pm.position.z=pusher.translation().z;wheel.rotation.z=S.wa;
  const c=SIDE[S.side],hue=S.party&&!calm?TMP.setHSL(mod(S.t*.45,1),.9,.6):null;
@@ -325,12 +330,12 @@ const pick2=()=>Math.floor(S.t*2)%2?'--':'==';
 function drawCards(){const b=$('#cards');b.textContent='';NAMES.forEach((n,i)=>{const e=document.createElement('button');e.className=S.cards[i]?'':'no';e.setAttribute('aria-label',n+(S.cards[i]?', '+S.cards[i]+' collected':', not found yet'));e.append(cnv(180,240,x=>x.drawImage(cardArt[i],0,0,180,240)));if(S.cards[i]>1){const k=document.createElement('i');k.textContent=S.cards[i];e.append(k)}e.onclick=()=>show(i);b.append(e)});$('#turn').hidden=!S.cards.every(n=>n>0)}
 function show(i){if(!S.cards[i]){say('Not found yet');return}const v=$('#view'),d=document.createElement('div'),x=document.createElement('button');v.textContent='';x.textContent='Close';d.append(cnv(480,640,g=>g.drawImage(cardArt[i],0,0)),x);v.append(d);v.hidden=false;v.onclick=()=>v.hidden=true;x.focus()}
 function paint(){const c=SIDE[S.side];dial.redraw('s'+S.side);badges.forEach(b=>b.redraw('s'+S.side));ladder.redraw('s'+S.side+Math.random());clawM.forEach(m=>{m.color.set(c.main).multiplyScalar(.26);m.emissive.set(c.main)});$('#side').textContent=SIDE[1-S.side].name+' side'}
-let lt=-1;function ui(){if(S.tix!==lt){lt=S.tix;$('#tix').textContent=S.tix.toLocaleString()}if(S.mode==='ball')$('#pfill').style.width=Math.round(S.ball.p*100)+'%';if(S.party)$('#pt').textContent=Math.max(0,Math.ceil(S.party.t))}
+let lt=-1;function ui(){if(S.tix!==lt){lt=S.tix;$('#tix').textContent=S.tix.toLocaleString()}const lb=S.mode==='ball'?'PULL':S.mode==='play'?'SHOOT':'STOP';if(lb!==ui.l)$('#fire').textContent=ui.l=lb;if(S.mode==='ball')$('#pfill').style.width=Math.round(S.ball.p*100)+'%';if(S.party)$('#pt').textContent=Math.max(0,Math.ceil(S.party.t))}
 let dpr=Math.min(devicePixelRatio||1,2);
-const FIT=[[-5.35,14.1,-2.3],[5.35,14.1,-2.3],[-5.0,-.6,4],[5.0,-.6,4],[-.6,-1.6,8.7]].map(p=>new T.Vector3(...p)),DIR=new T.Vector3(0,.3,1).normalize(),AT=new T.Vector3(0,5,0);let DIST=30,VO=[0,0];
+const FIT=[[-5.35,14.1,-2.3],[5.35,14.1,-2.3],[-5.0,-.6,4],[5.0,-.6,4],[-.6,-1.3,5.6]].map(p=>new T.Vector3(...p)),DIR=new T.Vector3(0,.3,1).normalize(),AT=new T.Vector3(0,5,0);let DIST=30,VO=[0,0];
 // the camera leans in on whichever game is running
-const SHOT={ball:[new T.Vector3(2.9,6.6,-2),.7],drum:[new T.Vector3(DX,8.2,-3),.68],super:[new T.Vector3(DX,7.9,-2),.7]},view={at:AT.clone(),k:1};
-function look(){const s=SHOT[S.mode]||[AT,1],r=calm?1:.06;view.at.lerp(s[0],r);view.k+=(s[1]-view.k)*r;cam.position.copy(view.at).addScaledVector(DIR,DIST*view.k);cam.lookAt(view.at)}
+const SHOT={play:[new T.Vector3(DX+.25,3.7,-1),.7],ball:[new T.Vector3(2.9,6.6,-2),.7],drum:[new T.Vector3(DX,8.2,-3),.68],super:[new T.Vector3(DX,7.9,-2),.7]},view={at:AT.clone(),k:1};
+function look(){const s=SHOT[S.mode],r=calm?1:.06;view.at.lerp(s[0],r);view.k+=(s[1]-view.k)*r;cam.position.copy(view.at).addScaledVector(DIR,DIST*view.k);cam.lookAt(view.at)}
 function size(){const w=innerWidth,h=innerHeight,port=w<=h;ren.setPixelRatio(dpr);ren.setSize(w,h,false);cam.aspect=w/h;cam.clearViewOffset();const a=$('#left').getBoundingClientRect(),b=$('#right').getBoundingClientRect(),r=port?[0,b.bottom+4,w,a.top+30]:[a.right+6,4,b.left-6,h-4],rw=r[2]-r[0],rh=r[3]-r[1];let lo=12,hi=80,bb;
  for(let i=0;i<22;i++){const d=(lo+hi)/2;cam.position.copy(AT).addScaledVector(DIR,d);cam.lookAt(AT);cam.updateMatrixWorld();cam.updateProjectionMatrix();bb=[9,9,-9,-9];for(const p of FIT){const q=p.clone().project(cam);bb=[Math.min(bb[0],q.x),Math.min(bb[1],q.y),Math.max(bb[2],q.x),Math.max(bb[3],q.y)]}if((bb[2]-bb[0])/2*w<=rw&&(bb[3]-bb[1])/2*h<=rh)hi=d;else lo=d}
  DIST=hi;const cx=(bb[0]+bb[2])/2,cy=(bb[1]+bb[3])/2,tx=(r[0]+r[2])/w-1,ty=1-(r[1]+r[3])/h;const q=new T.Vector3(DX,2.1,-1).project(cam);$('#msg').style.top=clamp((1-q.y+cy-ty)/2*h,60,h-160)+'px';$('#msg').style.left=(1+q.x-cx+tx)/2*w+'px';cam.setViewOffset(w,h,(cx-tx)*w/2,-(cy-ty)*h/2,w,h);cam.updateProjectionMatrix();draw()}
@@ -338,10 +343,11 @@ let prev=0,acc=0,sv=0,slow=0,nf=0;
 function loop(n){requestAnimationFrame(loop);const raw=(n-prev)/1000,dt=Math.min(.05,raw);prev=n;if(window.HOLD||document.hidden)return;if(live){acc+=dt;let k=0;while(acc>=1/60&&k++<3){step(1/60);acc-=1/60}if(k>=3)acc=0;if((sv+=dt)>4){sv=0;save()}}draw();ui();
  if(raw<.2){nf++;slow+=raw;if(nf===90){if(slow/90>.024&&dpr>1){dpr=Math.max(1,dpr-.35);size()}nf=slow=0}}}
 // one control for everything: tap or hold to shoot tokens, hold and let go to shoot the ball, tap to hurry a spin
-function down(){if(!live)return;wake();if(S.mode==='ball')pull(true);else if(S.mode==='drum')S.drum.fast=S.drum.on;else if(S.mode==='super')S.wheel.fast=S.wheel.on;else{S.held=true;shoot()}}
+function down(){if(!live)return;wake();if(S.mode==='ball')pull(true);else if(S.mode==='drum')brake(S.drum);else if(S.mode==='super')brake(S.wheel);else{S.held=true;shoot()}}
 function up(){S.held=false;pull(false)}
-$('#gl').addEventListener('pointerdown',e=>{e.preventDefault();down()});for(const k of['pointerup','pointercancel','blur'])addEventListener(k,up);
-addEventListener('keydown',e=>{if(e.code==='Space'&&live&&!e.target.closest('button,a')){e.preventDefault();if(!e.repeat)down()}if(e.key==='Escape')$('#view').hidden=true});addEventListener('keyup',e=>{if(e.code==='Space')up()});
+// only the round button does anything. A tap elsewhere on the machine is ignored
+$('#fire').addEventListener('pointerdown',e=>{e.preventDefault();down()});$('#fire').addEventListener('contextmenu',e=>e.preventDefault());$('#gl').addEventListener('pointerdown',e=>{e.preventDefault()});for(const k of['pointerup','pointercancel','blur'])addEventListener(k,up);
+addEventListener('keydown',e=>{if(e.code==='Space'&&live&&!e.target.closest('button:not(#fire),a')){e.preventDefault();if(!e.repeat)down()}if(e.key==='Escape')$('#view').hidden=true});addEventListener('keyup',e=>{if(e.code==='Space')up()});
 $('#turn').onclick=turnIn;$('#side').onclick=e=>{S.side=1-S.side;paint();save();e.currentTarget.blur()};
 const mi=()=>$('#mute').textContent=mute?'Sound off':'Sound on';mi();$('#mute').onclick=e=>{mute=!mute;mi();wake();save();e.currentTarget.blur()};
 $('#go').onclick=()=>{wake();$('#menu').hidden=true;live=true;$('#go').blur();say('Good hunting');tune([392,523,659,784])};
