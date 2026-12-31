@@ -268,10 +268,10 @@ function ballStep(dt){const b=S.ball;if((b.kt+=dt)>.13){b.kt=0;b.k++;ladder.redr
 function startDrum(){S.mode='drum';S.lamps=Math.min(5,S.lamps+1);const d=S.drum;d.th=mod(d.th,TAU);d.v=-SPIN;roll(d);say('Bonus spin! Press to stop it',2,1)}
 function startSuper(){S.mode='super';const d=S.wheel;S.drum.th=mod(S.drum.th,TAU);d.on=false;d.wait=0;d.phase=0;say('SUPER SPIN!',2.4,1);tune([392,523,659,784,1047,1319])}
 const ease=t=>1-Math.pow(1-t,3.2);
-// the reel and the super wheel roll until the button is pressed. Then they slow down over three more clicks and settle there, so the timing decides the prize
+// the reel and the super wheel roll until the button is pressed. Then they slow down over 2 to 6 more clicks, picked at random each time so nobody can count it out
 const SPIN=TAU*.95;
 function roll(d){d.on=true;d.stop=false;d.age=0;d.wait=0;d.tick=0}
-function brake(d){if(!d.on||d.stop||d.age<.6)return;const s=Math.sign(d.v),w=TAU/8;d.stop=true;d.from=d.th;d.to=Math.round(d.th/w)*w+s*3*w;d.i=mod(s*Math.round(d.to/w),8);d.t=0;d.d=2*Math.abs(d.to-d.from)/SPIN;snd(300,140,.12,'square',.06)}
+function brake(d){if(!d.on||d.stop||d.age<.6)return;const s=Math.sign(d.v),w=TAU/8;d.stop=true;d.from=d.th;d.to=Math.round(d.th/w)*w+s*(2+Math.floor(Math.random()*5))*w;d.i=mod(s*Math.round(d.to/w),8);d.t=0;d.d=2*Math.abs(d.to-d.from)/SPIN;snd(300,140,.12,'square',.06)}
 function spin(d,dt,cb){d.age+=dt;if(d.stop){d.t=Math.min(1,d.t+dt/d.d);d.th=d.from+(d.to-d.from)*(1-(1-d.t)**2)}else d.th+=d.v*dt*Math.min(1,d.age/.5);const k=Math.floor(d.th/(TAU/8)+.5);if(k!==d.tick){d.tick=k;snd(900,700,.04,'square',.03)}if(d.stop&&d.t>=1){d.on=false;cb()}}
 function win(p){hit.intensity=150;if(p[2]==='tok'){S.q+=p[3];say(p[3]+' tokens!',2.4,1);tune([523,659,784,1047])}else if(p[2]==='tix'){const n=tickets(p[3]);say(count(n,'ticket')+'!',2.6,1);tune(n>=400?[523,659,784,1047,1319,1568]:[523,659,784,1047])}
  else if(p[2]==='party')party(p[3]);else{S.todo.unshift('super');say('Super spin!',2,1);tune([523,784,1047,1568])}save()}
